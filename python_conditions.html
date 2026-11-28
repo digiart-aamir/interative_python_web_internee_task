@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Conditional Statements</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080d16;--panel:#101827;--line:#29354b;--muted:#8d9bb2;--cyan:#62d9ff;--green:#52e0a0;--orange:#ffad70}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:#eaf1fc}
+.hero{height:100svh;min-height:620px;position:relative;overflow:hidden;background:
+radial-gradient(ellipse at 50% 55%,#101e32 0%,#080d16 72%)}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#33445e 1px,transparent 1px);background-size:27px 27px;opacity:.17;pointer-events:none}
+.top{position:absolute;top:24px;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.brand{font-size:14px;letter-spacing:1px;color:#b6c4d8}
+.brand b{color:var(--cyan)}
+.tag{border:1px solid #28384d;border-radius:30px;padding:8px 12px;font-size:11px;color:#8fa6bf}
+.controls{position:absolute;top:82px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;width:94%}
+.ctrl{background:#101a29;border:1px solid #29374c;border-radius:10px;padding:9px 11px;display:flex;align-items:center;gap:8px;font-size:12px;color:#a8bad0}
+.ctrl label{color:#8495ac}
+.ctrl input,.ctrl select{background:transparent;color:#f1f5fc;border:0;outline:0;width:54px;font-size:14px}
+.ctrl select{width:60px}
+.ctrl select option{background:#111a29}
+.run,.step,.reset{border:0;border-radius:9px;padding:10px 17px;font-weight:600;cursor:pointer;font-size:12px}
+.run{background:var(--cyan);color:#07111c}
+.step{background:#19273a;color:#e4efff;border:1px solid #304158}
+.reset{background:transparent;border:1px solid #2b394e;color:#91a5bd}
+button:hover{filter:brightness(1.13)}
+.graph{position:absolute;left:0;right:0;top:150px;bottom:90px;width:100%;height:calc(100% - 240px)}
+svg{width:100%;height:100%;overflow:visible}
+.edge{fill:none;stroke:#26364d;stroke-width:2.2;stroke-linecap:round;transition:stroke .4s,opacity .4s}
+.edge.active{stroke:var(--cyan);stroke-width:3;filter:drop-shadow(0 0 7px #42c8ff80)}
+.edge.true.active{stroke:var(--green);filter:drop-shadow(0 0 7px #4ee5a280)}
+.edge.false.active{stroke:var(--orange);filter:drop-shadow(0 0 7px #ffae7080)}
+.node{fill:#101a2a;stroke:#2c3c53;stroke-width:1.7;transition:.3s}
+.node.active{stroke:var(--cyan);fill:#10293a;filter:drop-shadow(0 0 13px #40cfff50)}
+.node.true.active{stroke:var(--green);fill:#102a27;filter:drop-shadow(0 0 13px #4ee5a240)}
+.node.false.active{stroke:var(--orange);fill:#2b211a;filter:drop-shadow(0 0 13px #ffae7040)}
+.node.end.active{stroke:#d3e3ff;fill:#202d40}
+.ntext{font-size:15px;fill:#dce8f9;text-anchor:middle;font-weight:600}
+.nsub{font-size:11px;fill:#8295ae;text-anchor:middle}
+.edgeLabel{font-size:12px;fill:#8498b3}
+.dot{fill:var(--cyan);filter:drop-shadow(0 0 8px var(--cyan))}
+.dot.true{fill:var(--green);filter:drop-shadow(0 0 8px var(--green))}
+.dot.false{fill:var(--orange);filter:drop-shadow(0 0 8px var(--orange))}
+.status{position:absolute;bottom:27px;left:0;right:0;text-align:center;color:#8295ae;font-size:12px;letter-spacing:.3px}
+.status strong{color:#dce8fa}
+.result{color:var(--cyan)}
+.legend{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);display:flex;gap:20px;font-size:11px;color:#8b9eb6}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#53657c}
+.legend .lgT{background:var(--green)}.legend .lgF{background:var(--orange)}
+/* Theory */
+.learn{background:#fff;color:#202938;padding:70px 22px 90px}
+.article{max-width:850px;margin:auto}
+.kicker{color:#3289b5;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+h1{font-size:38px;letter-spacing:-1.4px;margin-bottom:15px;color:#172233}
+.intro{font-size:17px;line-height:1.8;color:#526074;margin-bottom:38px}
+section{margin:34px 0}
+h2{font-size:23px;margin-bottom:13px;color:#172233}
+h3{font-size:17px;margin:20px 0 9px;color:#253449}
+p,li{font-size:15px;line-height:1.85;color:#4b586a}
+ul{padding-left:23px;margin-top:8px}
+code{font-family:Consolas,monospace}
+pre{background:#f3f5f8;border:1px solid #e3e8ef;border-radius:10px;padding:16px 18px;margin:12px 0;overflow:auto;color:#243044;line-height:1.8;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:15px 0}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;font-size:14px;color:#4b586a}
+th{color:#243146;background:#f7f9fb}
+.note{border-left:3px solid #67bce4;padding:12px 16px;background:#f5faff;border-radius:0 8px 8px 0;margin:14px 0}
+.note p{color:#344b62}
+footer{border-top:1px solid #e8edf2;padding-top:25px;margin-top:45px;color:#7b8796;font-size:13px}
+@media(max-width:700px){
+.hero{min-height:640px}
+.top{top:16px}
+.controls{top:70px;gap:6px}
+.ctrl{padding:8px 9px}
+.run,.step,.reset{padding:9px 11px}
+.graph{top:180px;bottom:100px;height:calc(100% - 270px)}
+.status{bottom:20px;padding:0 12px}
+.legend{bottom:50px}
+.learn{padding:48px 20px 60px}
+h1{font-size:31px}
+.intro{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <div class="top">
+    <div class="brand"><b>PY</b> / VISUAL LEARNING</div>
+    <div class="tag">CONDITIONAL LOGIC</div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl"><label>Value</label><input id="val" type="number" value="8"></div>
+    <div class="ctrl"><label>Condition</label>
+      <select id="op">
+        <option value=">">&gt;</option>
+        <option value="<">&lt;</option>
+        <option value="==">==</option>
+        <option value="!=">!=</option>
+        <option value=">=">&gt;=</option>
+        <option value="<=">&lt;=</option>
+      </select>
+    </div>
+    <div class="ctrl"><label>Compare to</label><input id="target" type="number" value="5"></div>
+    <button class="run" id="run">▶ Run</button>
+    <button class="step" id="step">Step</button>
+    <button class="reset" id="reset">↺ Reset</button>
+  </div>
+
+  <div class="graph">
+    <svg viewBox="0 0 1000 500" id="svg" preserveAspectRatio="xMidYMid meet">
+      <!-- connections -->
+      <path class="edge" id="e1" d="M145 250 C210 250 245 250 315 250"/>
+      <path class="edge" id="e2" d="M465 240 C530 210 560 160 630 160"/>
+      <path class="edge true" id="e3" d="M465 270 C530 300 560 365 630 365"/>
+      <path class="edge true" id="e4" d="M765 160 C830 160 845 230 875 250"/>
+      <path class="edge false" id="e5" d="M765 365 C830 365 845 280 875 250"/>
+
+      <!-- labels -->
+      <text class="edgeLabel" x="545" y="185">True</text>
+      <text class="edgeLabel" x="545" y="335">False</text>
+
+      <!-- nodes -->
+      <g id="nStart">
+        <circle class="node" cx="100" cy="250" r="43"/>
+        <text class="ntext" x="100" y="255">Start</text>
+      </g>
+      <g id="nCheck">
+        <rect class="node" x="315" y="205" width="150" height="90" rx="18"/>
+        <text class="ntext" x="390" y="242">Condition</text>
+        <text class="nsub" id="expression" x="390" y="267">8 &gt; 5</text>
+      </g>
+      <g id="nTrue" class="true">
+        <rect class="node true" x="630" y="120" width="135" height="80" rx="18"/>
+        <text class="ntext" x="697" y="153">if block</text>
+        <text class="nsub" x="697" y="174">Condition True</text>
+      </g>
+      <g id="nFalse" class="false">
+        <rect class="node false" x="630" y="325" width="135" height="80" rx="18"/>
+        <text class="ntext" x="697" y="358">else block</text>
+        <text class="nsub" x="697" y="379">Condition False</text>
+      </g>
+      <g id="nEnd">
+        <circle class="node end" cx="915" cy="250" r="43"/>
+        <text class="ntext" x="915" y="255">End</text>
+      </g>
+
+      <circle id="particle" class="dot" r="6" cx="100" cy="250" opacity="0"/>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i></i> Waiting</span>
+    <span><i class="lgT"></i> True path</span>
+    <span><i class="lgF"></i> False path</span>
+  </div>
+
+  <div class="status" id="status">Edit the values, then press <strong>Run</strong> to see how Python decides.</div>
+</div>
+
+<div class="learn">
+<div class="article">
+  <div class="kicker">Python Fundamentals</div>
+  <h1>Conditional Statements</h1>
+  <p class="intro">Conditions allow Python to make decisions. They let your program choose what to do depending on whether something is True or False. This is how programs respond differently to different inputs.</p>
+
+  <section>
+    <h2>01 — What are conditions?</h2>
+    <p>A condition is an expression that Python checks. The result is always either <code>True</code> or <code>False</code>. Python uses that result to decide which code should execute.</p>
+    <pre><code>age = 20
+print(age &gt;= 18)   # True</code></pre>
+    <p>Because age is 20, the expression <code>age &gt;= 18</code> is True.</p>
+  </section>
+
+  <section>
+    <h2>02 — The if statement</h2>
+    <p>The <code>if</code> statement runs a block of code only when its condition is True. If the condition is False, Python skips that block.</p>
+    <pre><code>temperature = 30
+
+if temperature &gt; 25:
+    print("It's hot!")</code></pre>
+    <p>Since temperature is greater than 25, Python displays <code>It's hot!</code>.</p>
+  </section>
+
+  <section>
+    <h2>03 — if and else</h2>
+    <p>Use <code>else</code> when you want a different action if the if-condition is not satisfied. Only one of these two blocks will execute.</p>
+    <pre><code>age = 16
+
+if age &gt;= 18:
+    print("Adult")
+else:
+    print("Minor")</code></pre>
+    <p>Here, the condition is False, so Python executes the else block and prints Minor.</p>
+  </section>
+
+  <section>
+    <h2>04 — if, elif and else</h2>
+    <p>Use <code>elif</code> (short for "else if") when you need to check several conditions. Python checks them from top to bottom. The first True condition runs, and the remaining conditions are skipped.</p>
+    <pre><code>marks = 82
+
+if marks &gt;= 90:
+    print("A Grade")
+elif marks &gt;= 80:
+    print("B Grade")
+elif marks &gt;= 70:
+    print("C Grade")
+else:
+    print("Needs improvement")</code></pre>
+    <p>82 satisfies the second condition, so the output is B Grade.</p>
+  </section>
+
+  <section>
+    <h2>05 — Comparison operators</h2>
+    <p>Comparison operators compare values and produce a Boolean result (True or False).</p>
+    <table>
+      <thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+      <tr><td>&gt;</td><td>Greater than</td><td>8 &gt; 5 → True</td></tr>
+      <tr><td>&lt;</td><td>Less than</td><td>3 &lt; 5 → True</td></tr>
+      <tr><td>==</td><td>Equal to</td><td>5 == 5 → True</td></tr>
+      <tr><td>!=</td><td>Not equal to</td><td>5 != 2 → True</td></tr>
+      <tr><td>&gt;=</td><td>Greater than or equal to</td><td>5 &gt;= 5 → True</td></tr>
+      <tr><td>&lt;=</td><td>Less than or equal to</td><td>4 &lt;= 5 → True</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>06 — Logical operators</h2>
+    <p>Logical operators let you combine multiple conditions into one expression.</p>
+    <h3>and</h3>
+    <p>Both conditions must be True.</p>
+    <pre><code>age = 22
+
+if age &gt;= 18 and age &lt;= 60:
+    print("Eligible")</code></pre>
+    <h3>or</h3>
+    <p>At least one condition must be True.</p>
+    <pre><code>if day == "Saturday" or day == "Sunday":
+    print("Weekend")</code></pre>
+    <h3>not</h3>
+    <p>Reverses the Boolean result. True becomes False, and False becomes True.</p>
+    <pre><code>is_raining = False
+
+if not is_raining:
+    print("Go outside")</code></pre>
+  </section>
+
+  <section>
+    <h2>07 — Nested conditions</h2>
+    <p>A nested condition is an if statement placed inside another if statement. The inner decision is checked only if the outer condition is satisfied.</p>
+    <pre><code>age = 20
+has_id = True
+
+if age &gt;= 18:
+    if has_id:
+        print("Entry allowed")
+    else:
+        print("ID required")
+else:
+    print("Too young")</code></pre>
+  </section>
+
+  <section>
+    <h2>08 — Indentation matters</h2>
+    <p>Python uses indentation (spaces at the start of a line) to identify which statements belong inside a condition. Usually, four spaces are used for each indentation level.</p>
+    <pre><code>if score &gt; 50:
+    print("Passed")   # inside if
+print("Finished")    # outside if</code></pre>
+    <p>The Finished statement executes regardless of whether the condition is True or False.</p>
+  </section>
+
+  <section>
+    <h2>09 — Common mistakes</h2>
+    <ul>
+      <li>Using <code>=</code> instead of <code>==</code> for comparison.</li>
+      <li>Forgetting the colon <code>:</code> at the end of if, elif or else.</li>
+      <li>Incorrect indentation of the code inside a condition.</li>
+      <li>Using <code>else</code> with a condition (else does not take a condition).</li>
+      <li>Writing conditions that overlap or are in the wrong order.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>10 — A real-world example</h2>
+    <p>A program can use conditions to decide whether a student passes based on marks.</p>
+    <pre><code>marks = 67
+
+if marks &gt;= 80:
+    print("Excellent")
+elif marks &gt;= 50:
+    print("Passed")
+else:
+    print("Failed")</code></pre>
+    <p>Python checks the first condition. If it is False, it checks the second one. Since 67 is at least 50, the output is Passed.</p>
+  </section>
+
+  <div class="note"><p><strong>Remember:</strong> Conditions control the flow of your program. They let your code make decisions, choose between different paths, and respond to different situations.</p></div>
+  <footer>Python Learning · Interactive Conditional Logic</footer>
+</div>
+</div>
+
+<script>
+const val = document.getElementById("val");
+const op = document.getElementById("op");
+const target = document.getElementById("target");
+const expression = document.getElementById("expression");
+const status = document.getElementById("status");
+const particle = document.getElementById("particle");
+
+const edgeIds = ["e1","e2","e3","e4","e5"];
+const nodeIds = ["nStart","nCheck","nTrue","nFalse","nEnd"];
+let result = false, phase = 0, busy = false, timer = null;
+
+function evaluate(){
+  const a = Number(val.value);
+  const b = Number(target.value);
+  const valid = val.value !== "" && target.value !== "" && Number.isFinite(a) && Number.isFinite(b);
+  if(!valid){ result=false; expression.textContent="Enter valid numbers"; return false; }
+  const checks = {
+    ">":a>b, "<":a<b, "==":a===b, "!=":a!==b,
+    ">=":a>=b, "<=":a<=b
+  };
+  result = checks[op.value];
+  expression.textContent = `${a} ${op.value} ${b}`;
+  return true;
+}
+
+function clearGraph(){
+  edgeIds.forEach(id=>document.getElementById(id).classList.remove("active"));
+  nodeIds.forEach(id=>document.getElementById(id).classList.remove("active"));
+  particle.style.opacity=0;
+}
+function highlight(id){document.getElementById(id).classList.add("active")}
+function message(txt){status.innerHTML=txt}
+function reset(){
+  if(timer){clearTimeout(timer);timer=null}
+  busy=false;phase=0;clearGraph();
+  particle.setAttribute("cx",100);particle.setAttribute("cy",250);
+  message('Edit the values, then press <strong>Run</strong> to see how Python decides.');
+  evaluate();
+}
+function pathPoints(ids){
+  const paths={
+    e1:[[100,250],[390,250]],
+    e2:[[390,250],[697,160]],
+    e3:[[390,250],[697,365]],
+    e4:[[697,160],[915,250]],
+    e5:[[697,365],[915,250]]
+  };
+  return paths[ids];
+}
+function moveDot(edgeId,callback){
+  const pts=pathPoints(edgeId);
+  particle.style.opacity=1;
+  let t0=null;
+  const duration=650;
+  function frame(now){
+    if(!t0)t0=now;
+    let t=Math.min((now-t0)/duration,1);
+    let ease=t*t*(3-2*t);
+    let x=pts[0][0]+(pts[1][0]-pts[0][0])*ease;
+    let y=pts[0][1]+(pts[1][1]-pts[0][1])*ease;
+    particle.setAttribute("cx",x);
+    particle.setAttribute("cy",y);
+    if(t<1){requestAnimationFrame(frame)}
+    else{particle.style.opacity=0;callback?.()}
+  }
+  requestAnimationFrame(frame);
+}
+function step(){
+  if(busy)return;
+  if(phase===0){
+    clearGraph();evaluate();
+    phase=1;highlight("nStart");highlight("e1");
+    message("Program started — moving to the condition.");
+    moveDot("e1",()=>{busy=false});
+    busy=true;return;
+  }
+  if(phase===1){
+    highlight("nCheck");
+    evaluate();
+    if(result){
+      highlight("e2");highlight("nTrue");
+      message(`Condition <strong class="result">True</strong> — the if block will execute.`);
+      phase=2;moveDot("e2",()=>{busy=false});
+    }else{
+      highlight("e3");highlight("nFalse");
+      message(`Condition <strong style="color:var(--orange)">False</strong> — Python takes the else path.`);
+      phase=2;moveDot("e3",()=>{busy=false});
+    }
+    busy=true;return;
+  }
+  if(phase===2){
+    const route=result?"e4":"e5";
+    highlight(route);highlight("nEnd");
+    message("Decision complete — Python reaches the end.");
+    phase=3;moveDot(route,()=>{busy=false});
+    busy=true;return;
+  }
+  if(phase===3){reset()}
+}
+function run(){
+  if(timer){clearInterval(timer);timer=null;document.getElementById("run").textContent="▶ Run";return}
+  reset();
+  document.getElementById("run").textContent="❚❚ Pause";
+  timer=setInterval(()=>{
+    if(!busy)step();
+    if(phase>=3&&!busy){
+      clearInterval(timer);timer=null;
+      document.getElementById("run").textContent="▶ Run";
+    }
+  },850);
+}
+document.getElementById("run").addEventListener("click",run);
+document.getElementById("step").addEventListener("click",()=>{if(!timer)step()});
+document.getElementById("reset").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null}document.getElementById("run").textContent="▶ Run";reset()});
+[val,op,target].forEach(el=>el.addEventListener("input",()=>{reset()}));
+reset();
+</script>
+</body>
+</html>
