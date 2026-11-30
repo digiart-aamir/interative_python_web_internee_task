@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Python Libraries & Frameworks</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="explainer-header">
+
+        <div class="brand">
+            Python Libraries
+        </div>
+
+        <div class="controls">
+
+            <input
+                type="text"
+                id="arrayA"
+                value="2, 4, 6"
+                placeholder="Array A"
+                aria-label="First array"
+            >
+
+            <select id="operation" aria-label="Select operation">
+                <option value="add">Addition (+)</option>
+                <option value="subtract">Subtraction (-)</option>
+                <option value="multiply">Multiplication (×)</option>
+            </select>
+
+            <input
+                type="text"
+                id="arrayB"
+                value="1, 3, 5"
+                placeholder="Array B"
+                aria-label="Second array"
+            >
+
+            <button id="generateButton" disabled>
+                Generate
+            </button>
+
+        </div>
+
+        <span id="engineStatus">
+            Initializing Python...
+        </span>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Visualization -->
+        <section class="visualization-section">
+
+            <div class="visualization-heading">
+
+                <h1>How NumPy Works</h1>
+
+                <p>
+                    Explore how Python and NumPy perform numerical computation.
+                </p>
+
+            </div>
+
+
+            <!-- Main interactive workspace -->
+            <div id="visualization">
+
+                <svg
+                    id="numpyGraph"
+                    viewBox="0 0 1200 650"
+                    preserveAspectRatio="xMidYMid meet"
+                    role="img"
+                    aria-label="Interactive Python and NumPy computation visualization"
+                >
+
+                    <g id="connections"></g>
+
+                    <g id="computationNodes"></g>
+
+                </svg>
+
+
+                <!-- Explanation Sidebar -->
+                <aside
+                    id="explanationSidebar"
+                    class="explanation-sidebar"
+                    aria-hidden="true"
+                >
+
+                    <button
+                        id="closeExplanation"
+                        class="close-sidebar"
+                        aria-label="Close explanation"
+                    >
+                        ×
+                    </button>
+
+                    <span id="explanationCategory">
+                        NUMPY EXPLAINER
+                    </span>
+
+                    <h2 id="explanationTitle">
+                        Explore a Component
+                    </h2>
+
+                    <p id="explanationText">
+                        Click any node in the visualization to understand
+                        how it works.
+                    </p>
+
+                </aside>
+
+            </div>
+
+
+            <!-- Computation explanation -->
+            <div id="stepExplanation">
+                Explore the visualization by clicking its components.
+            </div>
+
+        </section>
+
+
+        <!-- Theory -->
+        <section class="theory-section">
+
+            <h2>Python Libraries & Frameworks</h2>
+
+            <!-- Python -->
+            <div class="theory-topic">
+
+                <h3>1. What is Python?</h3>
+
+                <p>
+                    Python is a high-level, interpreted, general-purpose
+                    programming language. It is known for its simple syntax
+                    and readability.
+                </p>
+
+                <p>
+                    Python is used in web development, automation,
+                    data science, artificial intelligence and machine learning.
+                    It provides the foundation for working with Python libraries.
+                </p>
+
+                <h4>Python Example</h4>
+
+                <pre><code>print("Hello, Python!")
+
+a = 10
+b = 20
+
+result = a + b
+
+print(result)</code></pre>
+
+            </div>
+
+
+            <!-- Python Libraries -->
+            <div class="theory-topic">
+
+                <h3>2. What are Python Libraries?</h3>
+
+                <p>
+                    Python libraries are collections of pre-written code,
+                    functions and modules that developers can reuse to
+                    perform different tasks without writing everything
+                    from scratch.
+                </p>
+
+                <h4>Why do we use Libraries?</h4>
+
+                <ul>
+                    <li>Save development time.</li>
+                    <li>Reduce repetitive coding.</li>
+                    <li>Provide ready-made functionality.</li>
+                    <li>Simplify complex programming tasks.</li>
+                </ul>
+
+                <h4>Common Python Libraries</h4>
+
+                <ul>
+                    <li><strong>NumPy:</strong> Numerical computing and array operations.</li>
+                    <li><strong>Pandas:</strong> Data analysis and manipulation.</li>
+                    <li><strong>Matplotlib:</strong> Data visualization and graphs.</li>
+                    <li><strong>OpenCV:</strong> Image and video processing.</li>
+                    <li><strong>Scikit-learn:</strong> Machine learning algorithms.</li>
+                </ul>
+
+            </div>
+
+
+            <!-- Python Frameworks -->
+            <div class="theory-topic">
+
+                <h3>3. What are Python Frameworks?</h3>
+
+                <p>
+                    A framework provides a structured foundation, tools
+                    and predefined rules for developing applications.
+                    It helps developers organize and build software
+                    applications more efficiently.
+                </p>
+
+                <h4>Common Python Frameworks</h4>
+
+                <ul>
+                    <li><strong>Django:</strong> Full-featured web development framework.</li>
+                    <li><strong>Flask:</strong> Lightweight web development framework.</li>
+                    <li><strong>FastAPI:</strong> Framework for building APIs.</li>
+                    <li><strong>TensorFlow:</strong> Machine learning and deep learning framework.</li>
+                </ul>
+
+            </div>
+
+
+            <!-- NumPy -->
+            <div class="theory-topic">
+
+                <h3>4. Introduction to NumPy</h3>
+
+                <p>
+                    NumPy stands for Numerical Python. It is a Python library
+                    designed for numerical computing. It provides powerful
+                    multidimensional arrays and efficient mathematical operations.
+                </p>
+
+                <p>
+                    NumPy is especially useful when working with large
+                    collections of numerical data.
+                </p>
+
+                <h4>Importing NumPy</h4>
+
+                <pre><code>import numpy as np</code></pre>
+
+                <p>
+                    Here, <strong>np</strong> is a short alias used to access
+                    NumPy functions and features.
+                </p>
+
+            </div>
+
+
+            <!-- Arrays -->
+            <div class="theory-topic">
+
+                <h3>5. Understanding NumPy Arrays</h3>
+
+                <p>
+                    An array is a data structure that stores multiple values
+                    in an organized way. NumPy arrays can contain one or
+                    multiple dimensions.
+                </p>
+
+                <h4>Creating an Array</h4>
+
+                <pre><code>import numpy as np
+
+numbers = np.array([2, 4, 6])
+
+print(numbers)</code></pre>
+
+                <h4>Accessing Array Elements</h4>
+
+                <pre><code>print(numbers[0])
+print(numbers[1])</code></pre>
+
+                <p>
+                    Array indexing starts from zero. Therefore, the first
+                    element is at index 0.
+                </p>
+
+            </div>
+
+
+            <!-- Operations -->
+            <div class="theory-topic">
+
+                <h3>6. NumPy Mathematical Operations</h3>
+
+                <p>
+                    NumPy supports mathematical operations such as addition,
+                    subtraction and multiplication. These operations can
+                    be applied element-wise to compatible arrays.
+                </p>
+
+                <h4>Example</h4>
+
+                <pre><code>import numpy as np
+
+a = np.array([2, 4, 6])
+b = np.array([1, 3, 5])
+
+addition = a + b
+subtraction = a - b
+multiplication = a * b
+
+print(addition)
+print(subtraction)
+print(multiplication)</code></pre>
+
+                <h4>Results</h4>
+
+                <pre><code>Addition:       [3 7 11]
+Subtraction:    [1 1 1]
+Multiplication: [2 12 30]</code></pre>
+
+            </div>
+
+
+            <!-- How NumPy Works -->
+            <div class="theory-topic">
+
+                <h3>7. How NumPy Works</h3>
+
+                <p>
+                    NumPy receives input arrays and performs the selected
+                    mathematical operation on their corresponding elements.
+                    It then produces a new output array containing the results.
+                </p>
+
+                <h4>Example: Addition</h4>
+
+                <pre><code>Array A: [2, 4, 6]
+Array B: [1, 3, 5]
+
+Operation: A + B
+
+Output: [3, 7, 11]</code></pre>
+
+                <p>
+                    This process is called element-wise computation.
+                    NumPy performs these operations efficiently using
+                    optimized numerical routines.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JavaScript Files -->
+    <script src="js/numpy-engine.js"></script>
+
+    <script src="js/numpy-visual.js"></script>
+
+    <script src="js/explanation.js"></script>
+
+</body>
+
+</html>
