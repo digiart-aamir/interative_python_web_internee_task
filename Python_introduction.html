@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyExplore - Introduction to Python</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fc;
+    color: #20243a;
+}
+
+/* HEADER */
+header {
+    height: 64px;
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-bottom: 1px solid #e7eaf2;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #6558d3;
+}
+
+.logo span {
+    color: #252943;
+}
+
+.lesson-label {
+    font-size: 12px;
+    color: #858ba0;
+    letter-spacing: 1px;
+}
+
+/* FIRST SCREEN FIX */
+.visual-section {
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    padding: 12px 5% 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HEADING */
+.heading {
+    text-align: center;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
+
+.heading h1 {
+    font-size: clamp(22px, 3vw, 34px);
+    margin-bottom: 5px;
+    color: #252943;
+}
+
+.heading p {
+    color: #737991;
+    font-size: 13px;
+}
+
+/* GRAPH */
+.graph-container {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(36, 44, 90, 0.05);
+}
+
+/* CONNECTOR LINES */
+.graph-svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+}
+
+.connection {
+    stroke: #cdd2e4;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    transition: 0.3s;
+}
+
+.connection.active {
+    stroke: #7568e5;
+    stroke-width: 5;
+}
+
+/* NODES */
+.node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 145px;
+    min-height: 82px;
+    border-radius: 17px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.25s, box-shadow 0.25s;
+    z-index: 2;
+    box-shadow: 0 5px 16px rgba(35, 45, 75, 0.08);
+}
+
+.node:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 8px 22px rgba(35, 45, 75, 0.13);
+}
+
+.node.active {
+    border-color: #35334e;
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 0 0 5px rgba(100, 90, 215, 0.12);
+}
+
+.node .emoji {
+    font-size: 24px;
+}
+
+.node h3 {
+    font-size: 14px;
+}
+
+.node small {
+    font-size: 10px;
+    opacity: 0.75;
+}
+
+/* NODE COLORS */
+.python-node {
+    left: 50%;
+    top: 50%;
+    width: 155px;
+    min-height: 90px;
+    background: #eee9ff;
+    color: #6546c7;
+}
+
+.interpreter {
+    left: 50%;
+    top: 14%;
+    background: #e1f1ff;
+    color: #1974b9;
+}
+
+.variables {
+    left: 20%;
+    top: 29%;
+    background: #ffe6f0;
+    color: #c4467e;
+}
+
+.datatypes {
+    left: 20%;
+    top: 72%;
+    background: #fff0dc;
+    color: #c17b26;
+}
+
+.operations {
+    left: 50%;
+    top: 86%;
+    background: #e3f8e9;
+    color: #27874c;
+}
+
+.libraries {
+    left: 80%;
+    top: 72%;
+    background: #fff7d8;
+    color: #aa8515;
+}
+
+.output {
+    left: 80%;
+    top: 29%;
+    background: #def8f7;
+    color: #168b88;
+}
+
+/* INFO PANEL */
+.info-panel {
+    flex-shrink: 0;
+    width: min(650px, 100%);
+    min-height: 66px;
+    margin: 10px auto 0;
+    padding: 10px 16px;
+    background: #ffffff;
+    border: 1px solid #e7eaf2;
+    border-left: 4px solid #7868dd;
+    border-radius: 12px;
+}
+
+.info-panel h3 {
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: #33344f;
+}
+
+.info-panel p {
+    color: #737991;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* THEORY SECTION */
+.theory-section {
+    padding: 60px 7%;
+    background: #ffffff;
+}
+
+.theory-title {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.theory-title h2 {
+    font-size: 30px;
+    color: #272a44;
+    margin-bottom: 10px;
+}
+
+.theory-title p {
+    color: #858ba0;
+    font-size: 14px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    padding: 25px;
+    border-radius: 17px;
+    background: #f8f9fd;
+    border: 1px solid #eceef5;
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(35, 45, 75, 0.07);
+}
+
+.card h3 {
+    color: #5f55c9;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #626980;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #f5f7fc;
+    color: #858ba0;
+    font-size: 12px;
+}
+
+/* SHORT DESKTOP SCREEN */
+@media (max-height: 700px) and (min-width: 651px) {
+    .visual-section {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .heading {
+        margin-bottom: 5px;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .heading p {
+        font-size: 11px;
+    }
+
+    .node {
+        min-height: 66px;
+        width: 125px;
+        padding: 7px;
+    }
+
+    .node .emoji {
+        font-size: 20px;
+    }
+
+    .node h3 {
+        font-size: 12px;
+    }
+
+    .node small {
+        font-size: 9px;
+    }
+
+    .python-node {
+        min-height: 76px;
+        width: 140px;
+    }
+
+    .info-panel {
+        min-height: 56px;
+        margin-top: 6px;
+        padding: 7px 12px;
+    }
+
+    .info-panel h3 {
+        font-size: 12px;
+    }
+
+    .info-panel p {
+        font-size: 11px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    header {
+        height: 58px;
+        padding: 0 4%;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .lesson-label {
+        display: none;
+    }
+
+    .visual-section {
+        height: auto;
+        min-height: calc(100dvh - 58px);
+        padding: 15px 3%;
+        overflow: visible;
+    }
+
+    .heading {
+        margin-bottom: 14px;
+    }
+
+    .heading h1 {
+        font-size: 25px;
+    }
+
+    .heading p {
+        font-size: 12px;
+    }
+
+    .graph-container {
+        flex: none;
+        height: 480px;
+        min-height: 480px;
+        border-radius: 15px;
+    }
+
+    .node {
+        width: 105px;
+        min-height: 72px;
+        padding: 9px 6px;
+        border-radius: 12px;
+    }
+
+    .node h3 {
+        font-size: 11px;
+    }
+
+    .node small {
+        font-size: 9px;
+    }
+
+    .node .emoji {
+        font-size: 20px;
+    }
+
+    .python-node {
+        width: 125px;
+        min-height: 82px;
+    }
+
+    .interpreter {
+        top: 13%;
+    }
+
+    .variables {
+        left: 19%;
+        top: 29%;
+    }
+
+    .datatypes {
+        left: 19%;
+        top: 72%;
+    }
+
+    .operations {
+        top: 86%;
+    }
+
+    .libraries {
+        left: 81%;
+        top: 72%;
+    }
+
+    .output {
+        left: 81%;
+        top: 29%;
+    }
+
+    .info-panel {
+        margin-top: 12px;
+        min-height: 90px;
+    }
+
+    .theory-section {
+        padding: 40px 5%;
+    }
+
+    .theory-title h2 {
+        font-size: 25px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🐍 Py<span>Explore</span></div>
+    <div class="lesson-label">PYTHON FUNDAMENTALS</div>
+</header>
+
+<!-- FIRST SCREEN -->
+<section class="visual-section">
+
+    <div class="heading">
+        <h1>Introduction to Python</h1>
+        <p>Explore the Python programming world through this interactive visual map.</p>
+    </div>
+
+    <div class="graph-container">
+
+        <svg class="graph-svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+            <path class="connection" id="line1" d="M500 120 L500 240"/>
+            <path class="connection" id="line2" d="M500 240 L200 180"/>
+            <path class="connection" id="line3" d="M500 240 L200 430"/>
+            <path class="connection" id="line4" d="M500 240 L500 510"/>
+            <path class="connection" id="line5" d="M500 240 L800 430"/>
+            <path class="connection" id="line6" d="M500 240 L800 180"/>
+        </svg>
+
+        <div class="node interpreter" data-step="1" onclick="showInfo(1)">
+            <div class="emoji">⚙️</div>
+            <h3>Interpreter</h3>
+            <small>Execute Python code</small>
+        </div>
+
+        <div class="node variables" data-step="2" onclick="showInfo(2)">
+            <div class="emoji">📦</div>
+            <h3>Variables</h3>
+            <small>Store information</small>
+        </div>
+
+        <div class="node datatypes" data-step="3" onclick="showInfo(3)">
+            <div class="emoji">🔠</div>
+            <h3>Data Types</h3>
+            <small>Kind of data</small>
+        </div>
+
+        <div class="node python-node active" data-step="0" onclick="showInfo(0)">
+            <div class="emoji">🐍</div>
+            <h3>Python</h3>
+            <small>Programming Language</small>
+        </div>
+
+        <div class="node operations" data-step="4" onclick="showInfo(4)">
+            <div class="emoji">➕</div>
+            <h3>Operations</h3>
+            <small>Process data</small>
+        </div>
+
+        <div class="node libraries" data-step="5" onclick="showInfo(5)">
+            <div class="emoji">🧰</div>
+            <h3>Libraries</h3>
+            <small>Reusable tools</small>
+        </div>
+
+        <div class="node output" data-step="6" onclick="showInfo(6)">
+            <div class="emoji">🖥️</div>
+            <h3>Output</h3>
+            <small>Display results</small>
+        </div>
+
+    </div>
+
+    <!-- INFORMATION BOX OUTSIDE THE GRAPH -->
+    <div class="info-panel">
+        <h3 id="info-title">🐍 Python Programming Language</h3>
+        <p id="info-text">
+            Python is a popular programming language used to create software,
+            websites, automation tools and AI applications.
+            Click any colourful node to explore more concepts.
+        </p>
+    </div>
+
+</section>
+
+<!-- THEORY BELOW FIRST SCREEN -->
+<section class="theory-section">
+
+    <div class="theory-title">
+        <h2>Python Fundamentals</h2>
+        <p>Learn the essential concepts of Python programming.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>🐍 What is Python?</h3>
+            <p>
+                Python is a high-level, general-purpose programming language known
+                for its simple and readable syntax. It is used in web development,
+                artificial intelligence, data science, automation and many other fields.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>⚙️ Python Interpreter</h3>
+            <p>
+                The Python interpreter reads and executes Python instructions.
+                It helps translate the code into actions that the computer
+                can perform.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>📦 Variables</h3>
+            <p>
+                Variables are named references used to store and work with data.
+                For example, <b>age = 20</b> assigns the value 20 to a variable
+                named age.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🔠 Data Types</h3>
+            <p>
+                Data types define the kind of value used in a program.
+                Common Python types include int, float, string, boolean
+                and list.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>➕ Operations</h3>
+            <p>
+                Operators perform actions on values. Python supports arithmetic,
+                comparison, assignment and logical operators for different tasks.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🧰 Python Libraries</h3>
+            <p>
+                Libraries contain reusable code that makes programming easier.
+                Libraries like NumPy, Pandas and Matplotlib help with
+                calculations, data analysis and visualization.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🖥️ Output</h3>
+            <p>
+                Output represents the result produced by a program.
+                Python uses the print() function to display information
+                on the screen.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🌍 Where Python is Used?</h3>
+            <p>
+                Python is used in AI, machine learning, websites,
+                desktop software, scientific computing, automation,
+                data analysis and education.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    PyExplore · Learn Python Visually
+</footer>
+
+<script>
+
+const information = [
+    {
+        title: "🐍 Python Programming Language",
+        text: "Python is a popular programming language used to create software, websites, automation tools and AI applications."
+    },
+    {
+        title: "⚙️ Python Interpreter",
+        text: "The interpreter executes Python instructions and makes it possible for a computer to perform the requested tasks."
+    },
+    {
+        title: "📦 Variables",
+        text: "Variables provide names for accessing stored values. They help programs remember and use information."
+    },
+    {
+        title: "🔠 Data Types",
+        text: "Data types describe information such as numbers, text and true or false values."
+    },
+    {
+        title: "➕ Operations",
+        text: "Operations allow Python to perform calculations, comparisons and logical tasks."
+    },
+    {
+        title: "🧰 Libraries",
+        text: "Libraries provide reusable tools and functions that help developers perform complex tasks more easily."
+    },
+    {
+        title: "🖥️ Output",
+        text: "Output is the information or result produced by a program and shown to the user."
+    }
+];
+
+function showInfo(index) {
+
+    document.querySelectorAll(".node").forEach(node => {
+        node.classList.remove("active");
+    });
+
+    document.querySelectorAll(".connection").forEach(line => {
+        line.classList.remove("active");
+    });
+
+    const selectedNode = document.querySelector(
+        '.node[data-step="' + index + '"]'
+    );
+
+    selectedNode.classList.add("active");
+
+    if (index > 0) {
+        document.getElementById("line" + index).classList.add("active");
+    }
+
+    document.getElementById("info-title").textContent =
+        information[index].title;
+
+    document.getElementById("info-text").textContent =
+        information[index].text;
+}
+
+</script>
+
+</body>
+</html>
