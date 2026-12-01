@@ -1,0 +1,1740 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seaborn - Python Library</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: #101114;
+    color: #eeeeef;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HEADER */
+
+.explainer-header {
+    min-height: 76px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #18191e;
+    border-bottom: 1px solid #303139;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.controls input,
+.controls select {
+    background: #25262d;
+    color: #eeeeef;
+    border: 1px solid #41424a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.controls input { width: 125px; }
+.controls select { width: 140px; }
+
+.controls input:focus,
+.controls select:focus {
+    border-color: #8b9cff;
+}
+
+.controls button {
+    background: #6479e8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.controls button:hover { background: #7b8df5; }
+
+.controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#engineStatus {
+    font-size: 12px;
+    color: #a5a6ad;
+}
+
+/* VISUALIZATION SECTION */
+
+.visualization-section {
+    height: 100vh;
+    min-height: 650px;
+    padding: 18px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.visualization-heading {
+    text-align: center;
+    padding: 5px 0 12px;
+    flex-shrink: 0;
+}
+
+.visualization-heading h1 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.visualization-heading p {
+    color: #a2a3aa;
+    font-size: 13px;
+}
+
+#visualization {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #15161b;
+    border: 1px solid #292a32;
+    border-radius: 10px;
+}
+
+#seabornGraph {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.visual-node { cursor: pointer; }
+
+.visual-node:hover { filter: brightness(1.3); }
+
+.flow-line {
+    stroke-linecap: round;
+    animation: flowGlow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flowGlow {
+    from { stroke-opacity: 0.35; }
+    to { stroke-opacity: 1; }
+}
+
+/* SIDEBAR */
+
+.explanation-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 330px;
+    max-width: 85%;
+    height: 100%;
+    padding: 65px 25px 25px;
+    background: #20222a;
+    border-left: 1px solid #414450;
+    box-shadow: -12px 0 35px rgba(0,0,0,0.35);
+    z-index: 10;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
+    overflow-y: auto;
+}
+
+.explanation-sidebar.active {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+#explanationCategory {
+    display: block;
+    color: #91a3ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+}
+
+#explanationTitle {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 18px;
+}
+
+#explanationText {
+    color: #c0c2cb;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.close-sidebar {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #343743;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+/* COMPUTATION STRIP */
+
+#stepExplanation {
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 13px 16px;
+    background: #191a20;
+    border: 1px solid #303139;
+    border-radius: 8px;
+    color: #c7c8ce;
+    font-size: 13px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* THEORY */
+
+.theory-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 65px 25px 100px;
+    line-height: 1.8;
+}
+
+.theory-section h2 {
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.theory-section h3 {
+    font-size: 21px;
+    margin-top: 32px;
+    margin-bottom: 10px;
+}
+
+.theory-section h4 {
+    font-size: 15px;
+    margin: 17px 0 8px;
+    color: #dedfe7;
+}
+
+.theory-section p {
+    color: #b8b9c0;
+    margin-bottom: 15px;
+}
+
+.theory-section ul {
+    color: #b8b9c0;
+    padding-left: 25px;
+    margin-bottom: 15px;
+}
+
+.theory-section li { margin-bottom: 5px; }
+
+.theory-section pre {
+    background: #1b1c22;
+    border: 1px solid #33343c;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    color: #b6d5ff;
+    margin: 15px 0;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.theory-section code {
+    color: #b6d5ff;
+    font-family: Consolas, monospace;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .explainer-header { justify-content: center; }
+    .controls { justify-content: center; }
+
+    #engineStatus {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+    .visualization-section {
+        height: 100vh;
+        min-height: 600px;
+        padding: 12px 10px;
+    }
+
+    .visualization-heading h1 { font-size: 21px; }
+
+    .explanation-sidebar {
+        width: 290px;
+        max-width: 90%;
+    }
+
+    #stepExplanation { font-size: 12px; }
+
+    .theory-section { padding: 45px 18px 70px; }
+    .theory-section h2 { font-size: 25px; }
+    .theory-section h3 { font-size: 19px; }
+}
+</style>
+
+<!-- D3 -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<!-- Pyodide -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="explainer-header">
+
+    <div class="brand">Python Library</div>
+
+    <div class="controls">
+
+        <input
+            type="text"
+            id="chartLabels"
+            value="A, B, C, D"
+            placeholder="Labels"
+            aria-label="Chart labels"
+        >
+
+        <select id="chartType" aria-label="Chart type">
+            <option value="bar">Bar Plot</option>
+            <option value="line">Line Plot</option>
+            <option value="scatter">Scatter Plot</option>
+            <option value="hist">Histogram</option>
+        </select>
+
+        <input
+            type="text"
+            id="chartValues"
+            value="12, 18, 9, 22"
+            placeholder="Values"
+            aria-label="Chart values"
+        >
+
+        <button id="generateButton" disabled>
+            Generate
+        </button>
+
+    </div>
+
+    <span id="engineStatus">Initializing Python...</span>
+
+</header>
+
+
+<main>
+
+    <!-- VISUALIZATION -->
+
+    <section class="visualization-section">
+
+        <div class="visualization-heading">
+            <h1>How Seaborn Works</h1>
+            <p>
+                Explore how Seaborn transforms structured data into statistical visualizations.
+            </p>
+        </div>
+
+        <div id="visualization">
+
+            <svg
+                id="seabornGraph"
+                viewBox="0 0 1400 650"
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+                aria-label="Interactive Seaborn workflow"
+            >
+                <g id="connections"></g>
+                <g id="computationNodes"></g>
+            </svg>
+
+            <!-- SIDEBAR -->
+
+            <aside
+                id="explanationSidebar"
+                class="explanation-sidebar"
+                aria-hidden="true"
+            >
+
+                <button
+                    id="closeExplanation"
+                    class="close-sidebar"
+                    aria-label="Close explanation"
+                >×</button>
+
+                <span id="explanationCategory">
+                    SEABORN EXPLAINER
+                </span>
+
+                <h2 id="explanationTitle">
+                    Explore a Component
+                </h2>
+
+                <p id="explanationText">
+                    Click any node to understand how Seaborn works.
+                </p>
+
+            </aside>
+
+        </div>
+
+        <div id="stepExplanation">
+            Loading the Python visualization workflow automatically...
+        </div>
+
+    </section>
+
+
+    <!-- THEORY -->
+
+    <section class="theory-section">
+
+        <h2>Python Library</h2>
+
+        <h3>1. What is Python?</h3>
+
+        <p>
+            Python is a high-level, interpreted, general-purpose
+            programming language. It is known for its readable syntax
+            and is widely used in web development, automation,
+            artificial intelligence and data science.
+        </p>
+
+        <pre><code>print("Hello, Python!")
+
+a = 10
+b = 20
+
+result = a + b
+
+print(result)</code></pre>
+
+
+        <h3>2. What are Python Libraries?</h3>
+
+        <p>
+            Python libraries are collections of reusable code,
+            functions and modules. They help developers perform
+            specific tasks without writing everything from scratch.
+        </p>
+
+        <ul>
+            <li><strong>NumPy:</strong> Numerical computing and arrays.</li>
+            <li><strong>Pandas:</strong> Data manipulation and analysis.</li>
+            <li><strong>Matplotlib:</strong> Graphs and data visualization.</li>
+            <li><strong>Seaborn:</strong> Statistical data visualization.</li>
+            <li><strong>Scikit-learn:</strong> Machine learning.</li>
+        </ul>
+
+
+        <h3>3. What are Python Frameworks?</h3>
+
+        <p>
+            Frameworks provide a structured foundation, tools
+            and predefined rules for building applications.
+        </p>
+
+        <ul>
+            <li><strong>Django:</strong> Web development.</li>
+            <li><strong>Flask:</strong> Lightweight web applications.</li>
+            <li><strong>FastAPI:</strong> API development.</li>
+            <li><strong>TensorFlow:</strong> Machine learning and deep learning.</li>
+        </ul>
+
+
+        <h3>4. Introduction to Seaborn</h3>
+
+        <p>
+            Seaborn is a Python data visualization library built
+            on top of Matplotlib. It provides a high-level interface
+            for creating attractive and informative statistical graphics.
+        </p>
+
+        <p>
+            Seaborn is especially useful for exploring relationships,
+            distributions, patterns and trends in datasets.
+        </p>
+
+        <h4>Installing Seaborn</h4>
+
+        <pre><code>pip install seaborn</code></pre>
+
+        <h4>Importing Seaborn</h4>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt</code></pre>
+
+        <p>
+            Here, <strong>seaborn</strong> is the library and
+            <strong>sns</strong> is its commonly used alias.
+            Matplotlib is also imported because Seaborn uses
+            Matplotlib as its underlying plotting system.
+        </p>
+
+
+        <h3>5. Seaborn and Matplotlib</h3>
+
+        <p>
+            Seaborn is built on Matplotlib, but both libraries
+            provide different levels of functionality.
+        </p>
+
+        <ul>
+            <li>Matplotlib provides detailed control over plots.</li>
+            <li>Seaborn offers a simpler interface for statistical graphics.</li>
+            <li>Seaborn includes attractive default themes and color palettes.</li>
+            <li>Both libraries can be used together.</li>
+        </ul>
+
+        <h4>Matplotlib Example</h4>
+
+        <pre><code>import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4]
+y = [10, 20, 15, 30]
+
+plt.plot(x, y)
+plt.show()</code></pre>
+
+        <h4>Seaborn Example</h4>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4]
+y = [10, 20, 15, 30]
+
+sns.lineplot(x=x, y=y, marker="o")
+
+plt.show()</code></pre>
+
+
+        <h3>6. Understanding Seaborn Dataset</h3>
+
+        <p>
+            Seaborn works especially well with structured data.
+            A dataset usually contains rows and columns, where
+            columns represent variables and rows represent observations.
+        </p>
+
+        <p>
+            Seaborn integrates with Pandas DataFrames, making
+            it easier to visualize datasets using column names.
+        </p>
+
+        <pre><code>import seaborn as sns
+import pandas as pd
+
+data = pd.DataFrame({
+    "Student": ["Ali", "Sara", "Hamna"],
+    "Marks": [85, 92, 78]
+})
+
+print(data)</code></pre>
+
+
+        <h3>7. Bar Plot</h3>
+
+        <p>
+            A bar plot is used to compare values across different
+            categories. Seaborn's barplot() can also estimate
+            a statistical value, such as a mean, when given
+            repeated observations.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+students = ["Ali", "Sara", "Hamna"]
+marks = [85, 92, 78]
+
+sns.barplot(x=students, y=marks)
+
+plt.title("Student Marks")
+plt.show()</code></pre>
+
+
+        <h3>8. Line Plot</h3>
+
+        <p>
+            A line plot connects observations to show trends
+            and changes. It is commonly used for time-based
+            and continuous data.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+sales = [20, 35, 30, 55]
+
+sns.lineplot(x=months, y=sales, marker="o")
+
+plt.title("Monthly Sales")
+plt.show()</code></pre>
+
+
+        <h3>9. Scatter Plot</h3>
+
+        <p>
+            A scatter plot displays individual observations as points.
+            It helps identify relationships between two numerical variables.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+hours = [1, 2, 3, 4, 5]
+marks = [45, 55, 65, 75, 90]
+
+sns.scatterplot(x=hours, y=marks)
+
+plt.xlabel("Study Hours")
+plt.ylabel("Marks")
+
+plt.show()</code></pre>
+
+
+        <h3>10. Histogram</h3>
+
+        <p>
+            A histogram displays the distribution of numerical data
+            by grouping values into intervals called bins.
+            It helps us understand how frequently values occur.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+marks = [45, 50, 55, 60, 65, 70, 75, 80]
+
+sns.histplot(marks, bins=5, kde=True)
+
+plt.title("Marks Distribution")
+plt.show()</code></pre>
+
+
+        <h3>11. Heatmap</h3>
+
+        <p>
+            A heatmap represents values using different colors.
+            It is commonly used to visualize correlation matrices
+            and relationships between numerical variables.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+import pandas as pd
+
+data = pd.DataFrame({
+    "Math": [80, 90, 70],
+    "Science": [75, 85, 65],
+    "English": [90, 80, 85]
+})
+
+correlation = data.corr()
+
+sns.heatmap(
+    correlation,
+    annot=True,
+    cmap="coolwarm"
+)
+
+plt.show()</code></pre>
+
+
+        <h3>12. Seaborn Themes and Colors</h3>
+
+        <p>
+            Seaborn provides built-in themes and color palettes
+            to improve the appearance of visualizations.
+        </p>
+
+        <pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.set_theme(style="darkgrid")
+
+data = [10, 20, 30, 40, 50]
+
+sns.histplot(data, color="purple")
+
+plt.show()</code></pre>
+
+        <h4>Common Seaborn Styles</h4>
+
+        <ul>
+            <li><strong>darkgrid:</strong> Dark background with grid lines.</li>
+            <li><strong>whitegrid:</strong> White background with grid lines.</li>
+            <li><strong>dark:</strong> Dark background without grid emphasis.</li>
+            <li><strong>white:</strong> Clean white background.</li>
+            <li><strong>ticks:</strong> Minimal style with axis ticks.</li>
+        </ul>
+
+
+        <h3>13. Seaborn with Pandas</h3>
+
+        <p>
+            Pandas is commonly used to load, organize and clean
+            datasets, while Seaborn is used to visualize the data.
+        </p>
+
+        <pre><code>import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+data = pd.DataFrame({
+    "Subject": ["Math", "Science", "English"],
+    "Marks": [85, 90, 78]
+})
+
+sns.barplot(
+    data=data,
+    x="Subject",
+    y="Marks"
+)
+
+plt.show()</code></pre>
+
+
+        <h3>14. Seaborn in Data Science and AI</h3>
+
+        <p>
+            Seaborn helps data scientists explore datasets before
+            building machine learning models. Visualizations can
+            reveal distributions, outliers, relationships and patterns.
+        </p>
+
+        <ul>
+            <li>Exploratory Data Analysis (EDA).</li>
+            <li>Visualizing feature distributions.</li>
+            <li>Analyzing correlations between variables.</li>
+            <li>Identifying patterns and outliers.</li>
+            <li>Comparing groups in a dataset.</li>
+            <li>Preparing data for machine learning.</li>
+        </ul>
+
+
+        <h3>15. Real-World Applications</h3>
+
+        <p>
+            Seaborn is useful in healthcare analytics, financial
+            analysis, scientific research, business intelligence,
+            education and machine learning projects.
+        </p>
+
+    </section>
+
+</main>
+
+
+<!-- PYTHON + SEABORN ENGINE -->
+
+<script>
+
+let pyodide = null;
+let seabornReady = false;
+let currentChartImage = null;
+let workflowReady = false;
+
+const statusElement =
+    document.getElementById("engineStatus");
+
+const generateButton =
+    document.getElementById("generateButton");
+
+
+/* INITIALIZE PYTHON AND SEABORN */
+
+async function initializeSeaborn() {
+
+    try {
+
+        statusElement.textContent = "Loading Python...";
+
+        if (typeof loadPyodide !== "function") {
+            throw new Error("Pyodide did not load.");
+        }
+
+        pyodide = await loadPyodide();
+
+        statusElement.textContent = "Loading Matplotlib and Pandas...";
+
+        await pyodide.loadPackage([
+            "matplotlib",
+            "pandas"
+        ]);
+
+        statusElement.textContent = "Installing Seaborn...";
+
+        await pyodide.loadPackage("micropip");
+
+        await pyodide.runPythonAsync(`
+import micropip
+await micropip.install("seaborn")
+`);
+
+        await pyodide.runPythonAsync(`
+import seaborn as sns
+import matplotlib.pyplot as plt
+import pandas as pd
+`);
+
+        seabornReady = true;
+
+        statusElement.textContent =
+            "Python + Seaborn Ready";
+
+        statusElement.style.color = "#65d99b";
+
+        generateButton.disabled = false;
+
+        updateStepExplanation(
+            "Python, Matplotlib and Seaborn are ready. Generating the initial visualization automatically."
+        );
+
+        // Automatically generate initial chart
+        await generateVisualization();
+
+    } catch (error) {
+
+        seabornReady = false;
+
+        statusElement.textContent =
+            "Loading Error: " + error.message;
+
+        statusElement.style.color = "#ffb86b";
+
+        generateButton.disabled = true;
+
+        updateStepExplanation(
+            "Seaborn could not load. Check your internet connection and refresh the page."
+        );
+
+        console.error("Seaborn initialization error:", error);
+
+    }
+
+}
+
+
+/* READ USER INPUT */
+
+function readChartInput() {
+
+    const labelsInput =
+        document.getElementById("chartLabels").value;
+
+    const valuesInput =
+        document.getElementById("chartValues").value;
+
+    const type =
+        document.getElementById("chartType").value;
+
+    if (!labelsInput.trim() || !valuesInput.trim()) {
+        throw new Error("Please enter both labels and values.");
+    }
+
+    const labels = labelsInput
+        .split(",")
+        .map(item => item.trim());
+
+    const values = valuesInput
+        .split(",")
+        .map(item => Number(item.trim()));
+
+    if (labels.length !== values.length) {
+        throw new Error(
+            "The number of labels and values must be equal."
+        );
+    }
+
+    if (labels.some(label => label.length === 0)) {
+        throw new Error("Labels cannot be empty.");
+    }
+
+    if (values.some(value => !Number.isFinite(value))) {
+        throw new Error("Please enter valid numerical values.");
+    }
+
+    if (type === "hist" && values.length < 2) {
+        throw new Error("Histogram requires at least two values.");
+    }
+
+    return {
+        labels,
+        values,
+        type
+    };
+
+}
+
+
+/* GENERATE PYTHON CODE */
+
+function buildPythonCode(data) {
+
+    const labels =
+        JSON.stringify(data.labels);
+
+    const values =
+        JSON.stringify(data.values);
+
+    let chartCode = "";
+
+    if (data.type === "bar") {
+
+        chartCode = `
+sns.barplot(x=labels, y=values, color="#6479e8")
+plt.xlabel("Categories")
+plt.ylabel("Values")
+`;
+
+    }
+
+    else if (data.type === "line") {
+
+        chartCode = `
+sns.lineplot(
+    x=labels,
+    y=values,
+    marker="o",
+    color="#6479e8"
+)
+plt.xlabel("Categories")
+plt.ylabel("Values")
+`;
+
+    }
+
+    else if (data.type === "scatter") {
+
+        chartCode = `
+sns.scatterplot(
+    x=list(range(len(values))),
+    y=values,
+    color="#6479e8",
+    s=100
+)
+plt.xticks(range(len(labels)), labels)
+plt.xlabel("Categories")
+plt.ylabel("Values")
+`;
+
+    }
+
+    else if (data.type === "hist") {
+
+        chartCode = `
+sns.histplot(
+    x=values,
+    bins=min(5, len(values)),
+    kde=True,
+    color="#6479e8"
+)
+plt.xlabel("Values")
+plt.ylabel("Frequency")
+`;
+
+    }
+
+    return `
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+import io
+import base64
+
+sns.set_theme(style="whitegrid")
+
+labels = ${labels}
+values = ${values}
+
+plt.figure(figsize=(6, 3.5))
+
+${chartCode}
+
+plt.title("Seaborn Visualization")
+plt.tight_layout()
+
+buffer = io.BytesIO()
+
+plt.savefig(
+    buffer,
+    format="png",
+    dpi=100,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+buffer.seek(0)
+
+chart_image = base64.b64encode(
+    buffer.read()
+).decode("utf-8")
+
+plt.close("all")
+
+chart_image
+`;
+
+}
+
+
+/* RUN ACTUAL SEABORN PYTHON CODE */
+
+async function runSeaborn(data) {
+
+    if (!seabornReady || !pyodide) {
+        throw new Error("Seaborn is not ready yet.");
+    }
+
+    const pythonCode =
+        buildPythonCode(data);
+
+    const result =
+        await pyodide.runPythonAsync(pythonCode);
+
+    return {
+        image: result
+    };
+
+}
+
+
+/* UPDATE CODE DISPLAY */
+
+function updatePythonCode(data) {
+
+    const codeElement =
+        document.getElementById("generatedPythonCode");
+
+    if (codeElement) {
+        codeElement.textContent =
+            buildPythonCode(data).trim();
+    }
+
+}
+
+
+/* UPDATE COMPUTATION MESSAGE */
+
+function updateStepExplanation(message) {
+
+    const element =
+        document.getElementById("stepExplanation");
+
+    if (element) {
+        element.textContent = message;
+    }
+
+}
+
+
+/* GENERATE VISUALIZATION */
+
+async function generateVisualization() {
+
+    const button =
+        document.getElementById("generateButton");
+
+    try {
+
+        const data = readChartInput();
+
+        // Update workflow with selected data
+        if (workflowReady) {
+            drawVisualization(data);
+        }
+
+        updatePythonCode(data);
+
+        if (!seabornReady) {
+            throw new Error(
+                "Wait for Python and Seaborn to finish loading."
+            );
+        }
+
+        button.disabled = true;
+
+        updateStepExplanation(
+            "Seaborn is processing your data and creating a statistical visualization."
+        );
+
+        const result = await runSeaborn(data);
+
+        currentChartImage = result.image;
+
+        // Display actual Python-generated chart
+        if (workflowReady) {
+            drawVisualization(data, result.image);
+        }
+
+        updateStepExplanation(
+            "Visualization generated successfully using actual Python Seaborn and Matplotlib."
+        );
+
+        statusElement.textContent =
+            "Python + Seaborn Ready";
+
+        statusElement.style.color = "#65d99b";
+
+    } catch (error) {
+
+        updateStepExplanation(error.message);
+
+        statusElement.textContent =
+            error.message;
+
+        statusElement.style.color = "#ffb86b";
+
+        console.error("Chart generation error:", error);
+
+    } finally {
+
+        button.disabled = !seabornReady;
+
+    }
+
+}
+
+
+/* GENERATE BUTTON */
+
+generateButton.addEventListener(
+    "click",
+    generateVisualization
+);
+
+
+/* START PYTHON ENGINE AUTOMATICALLY */
+
+initializeSeaborn();
+
+</script>
+
+
+<!-- D3 WORKFLOW VISUALIZATION -->
+
+<script>
+
+/* SVG SETUP */
+
+const svg = d3.select("#seabornGraph");
+
+const WIDTH = 1400;
+const HEIGHT = 650;
+
+svg.attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+
+const workspace = svg.append("g");
+
+const connectionLayer = workspace.append("g");
+
+const nodeLayer = workspace.append("g");
+
+
+/* ZOOM AND PAN */
+
+const zoom = d3.zoom()
+    .scaleExtent([0.5, 2])
+    .on("zoom", event => {
+        workspace.attr("transform", event.transform);
+    });
+
+svg.call(zoom);
+
+
+/* ARROW MARKER */
+
+const defs = svg.append("defs");
+
+defs.append("marker")
+    .attr("id", "connectionArrow")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 9)
+    .attr("refY", 5)
+    .attr("markerWidth", 7)
+    .attr("markerHeight", 7)
+    .attr("orient", "auto")
+    .append("path")
+    .attr("d", "M 0 0 L 10 5 L 0 10 z")
+    .attr("fill", "#8294ff");
+
+
+/* DRAW CONNECTION */
+
+function drawConnection(path, delay = 0, color = "#8294ff") {
+
+    const line = connectionLayer.append("path")
+        .attr("class", "flow-line")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", color)
+        .attr("stroke-width", 2.5)
+        .attr("marker-end", "url(#connectionArrow)");
+
+    const length =
+        line.node().getTotalLength();
+
+    line
+        .attr("stroke-dasharray", length)
+        .attr("stroke-dashoffset", length)
+        .transition()
+        .delay(delay)
+        .duration(1000)
+        .ease(d3.easeCubicOut)
+        .attr("stroke-dashoffset", 0);
+
+}
+
+
+/* CREATE NODE */
+
+function createNode(
+    x, y, w, h,
+    title, subtitle, category
+) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", `translate(${x},${y})`);
+
+    node.append("rect")
+        .attr("width", w)
+        .attr("height", h)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", "#6478d9")
+        .attr("stroke-width", 1.5);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 32)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 16)
+        .attr("font-weight", 600)
+        .text(title);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 57)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 12)
+        .text(subtitle);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", h - 15)
+        .attr("fill", "#8294ff")
+        .attr("font-size", 10)
+        .text(category || "");
+
+    return node;
+
+}
+
+
+/* PYTHON CONTEXT */
+
+function drawPythonContext() {
+
+    createNode(
+        30, 260, 180, 100,
+        "Python",
+        "Programming Language",
+        "FOUNDATION"
+    );
+
+    createNode(
+        250, 260, 210, 100,
+        "Python Library",
+        "Reusable Code Collections",
+        "PYTHON ECOSYSTEM"
+    );
+
+    createNode(
+        500, 260, 190, 100,
+        "Seaborn",
+        "Statistical Visualization",
+        "PYTHON LIBRARY"
+    );
+
+    drawConnection(
+        "M 210 310 C 225 310, 235 310, 250 310",
+        100
+    );
+
+    drawConnection(
+        "M 460 310 C 475 310, 485 310, 500 310",
+        250
+    );
+
+}
+
+
+/* DATA NODE */
+
+function drawDataNode(data) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", "translate(760,85)");
+
+    node.append("rect")
+        .attr("width", 190)
+        .attr("height", 150)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", "#6478d9")
+        .attr("stroke-width", 1.5);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 28)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 15)
+        .attr("font-weight", 600)
+        .text("Input Dataset");
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 49)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 11)
+        .text("Labels and Values");
+
+    data.values.slice(0, 5).forEach((value, index) => {
+
+        const cellX = 14 + index * 34;
+
+        node.append("rect")
+            .attr("x", cellX)
+            .attr("y", 65)
+            .attr("width", 30)
+            .attr("height", 30)
+            .attr("rx", 5)
+            .attr("fill", "#253456")
+            .attr("stroke", "#6478d9");
+
+        node.append("text")
+            .attr("x", cellX + 15)
+            .attr("y", 85)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#ffffff")
+            .attr("font-size", 11)
+            .text(value);
+
+    });
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 120)
+        .attr("fill", "#8294ff")
+        .attr("font-size", 10)
+        .text("Structured Data");
+
+}
+
+
+/* STATISTICAL FUNCTION NODE */
+
+function drawStatisticalNode() {
+
+    createNode(
+        760, 410, 190, 110,
+        "Seaborn Functions",
+        "sns.barplot(), sns.lineplot()",
+        "STATISTICAL PLOTTING"
+    );
+
+}
+
+
+/* CHART NODE */
+
+function drawChartTypeNode(data) {
+
+    const names = {
+        bar: "Bar Plot",
+        line: "Line Plot",
+        scatter: "Scatter Plot",
+        hist: "Histogram"
+    };
+
+    createNode(
+        1010, 260, 180, 110,
+        names[data.type],
+        "Selected Chart",
+        "DATA VISUALIZATION"
+    );
+
+}
+
+
+/* OUTPUT NODE */
+
+function drawOutputNode(image = null) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", "translate(1210,205)");
+
+    node.append("rect")
+        .attr("width", 175)
+        .attr("height", 190)
+        .attr("rx", 14)
+        .attr("fill", "#15332e")
+        .attr("stroke", "#55cba1")
+        .attr("stroke-width", 1.8);
+
+    node.append("text")
+        .attr("x", 12)
+        .attr("y", 25)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 14)
+        .attr("font-weight", 600)
+        .text("Seaborn Output");
+
+    if (image) {
+
+        node.append("image")
+            .attr("x", 10)
+            .attr("y", 38)
+            .attr("width", 155)
+            .attr("height", 130)
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .attr("href", "data:image/png;base64," + image);
+
+    } else {
+
+        node.append("text")
+            .attr("x", 87)
+            .attr("y", 100)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#a3cdbd")
+            .attr("font-size", 12)
+            .text("Waiting for");
+
+        node.append("text")
+            .attr("x", 87)
+            .attr("y", 120)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#a3cdbd")
+            .attr("font-size", 12)
+            .text("Chart...");
+
+    }
+
+    node.append("text")
+        .attr("x", 12)
+        .attr("y", 180)
+        .attr("fill", "#55cba1")
+        .attr("font-size", 10)
+        .text("FINAL VISUALIZATION");
+
+}
+
+
+/* WORKFLOW CONNECTIONS */
+
+function drawWorkflowConnections() {
+
+    drawConnection(
+        "M 690 285 C 725 285, 715 160, 760 160",
+        350
+    );
+
+    drawConnection(
+        "M 690 335 C 725 335, 715 465, 760 465",
+        500
+    );
+
+    drawConnection(
+        "M 950 160 C 990 160, 960 285, 1010 285",
+        650
+    );
+
+    drawConnection(
+        "M 950 465 C 990 465, 960 340, 1010 340",
+        800
+    );
+
+    drawConnection(
+        "M 1190 315 C 1200 315, 1200 315, 1210 315",
+        950,
+        "#55cba1"
+    );
+
+}
+
+
+/* DRAW COMPLETE WORKFLOW */
+
+function drawVisualization(data, image = null) {
+
+    connectionLayer.selectAll("*").remove();
+    nodeLayer.selectAll("*").remove();
+
+    drawPythonContext();
+    drawDataNode(data);
+    drawStatisticalNode();
+    drawChartTypeNode(data);
+    drawWorkflowConnections();
+    drawOutputNode(image);
+
+}
+
+
+/* INITIAL WORKFLOW */
+
+const initialData = {
+    labels: ["A", "B", "C", "D"],
+    values: [12, 18, 9, 22],
+    type: "bar"
+};
+
+// Automatically display and animate workflow on page load
+drawVisualization(initialData);
+workflowReady = true;
+
+
+/* SIDEBAR */
+
+const sidebar =
+    document.getElementById("explanationSidebar");
+
+const sidebarTitle =
+    document.getElementById("explanationTitle");
+
+const sidebarText =
+    document.getElementById("explanationText");
+
+const sidebarCategory =
+    document.getElementById("explanationCategory");
+
+const closeButton =
+    document.getElementById("closeExplanation");
+
+
+/* COMPONENT EXPLANATIONS */
+
+const explanations = {
+
+    "PYTHON": {
+        category: "PROGRAMMING LANGUAGE",
+        title: "Python",
+        text: "Python is a high-level programming language used for software development, automation, artificial intelligence and data science. Seaborn is one of the libraries that extends Python's visualization capabilities."
+    },
+
+    "PYTHON LIBRARY": {
+        category: "PYTHON ECOSYSTEM",
+        title: "Python Library",
+        text: "Python libraries contain reusable functions and modules. They simplify programming tasks. Seaborn, NumPy, Pandas and Matplotlib are examples of Python libraries."
+    },
+
+    "SEABORN": {
+        category: "STATISTICAL VISUALIZATION",
+        title: "Seaborn",
+        text: "Seaborn is a Python library built on Matplotlib. It provides a high-level interface for statistical data visualization and makes it easier to create informative graphics."
+    },
+
+    "INPUT DATASET": {
+        category: "DATA INPUT",
+        title: "Input Dataset",
+        text: "Seaborn works with structured data. The input may contain categories, numerical values and multiple variables. It integrates particularly well with Pandas DataFrames."
+    },
+
+    "SEABORN FUNCTIONS": {
+        category: "PLOTTING FUNCTIONS",
+        title: "Seaborn Functions",
+        text: "Seaborn provides functions such as sns.barplot(), sns.lineplot(), sns.scatterplot() and sns.histplot(). These functions create statistical visualizations from data."
+    },
+
+    "BAR PLOT": {
+        category: "CHART TYPE",
+        title: "Bar Plot",
+        text: "A bar plot compares numerical values across categories. Seaborn's barplot function can calculate an estimator such as the mean when there are repeated observations."
+    },
+
+    "LINE PLOT": {
+        category: "CHART TYPE",
+        title: "Line Plot",
+        text: "A line plot connects observations to show trends and changes. It is useful for understanding continuous or time-based data."
+    },
+
+    "SCATTER PLOT": {
+        category: "CHART TYPE",
+        title: "Scatter Plot",
+        text: "A scatter plot represents individual observations as points. It helps identify patterns and relationships between two numerical variables."
+    },
+
+    "HISTOGRAM": {
+        category: "CHART TYPE",
+        title: "Histogram",
+        text: "A histogram groups numerical values into intervals called bins. It helps visualize the frequency and distribution of data."
+    },
+
+    "SEABORN OUTPUT": {
+        category: "FINAL RESULT",
+        title: "Seaborn Output",
+        text: "This is the final visualization generated through actual Python Seaborn. Seaborn uses Matplotlib underneath to render the chart."
+    }
+
+};
+
+
+/* OPEN SIDEBAR */
+
+function openExplanation(title) {
+
+    const information =
+        explanations[title.trim().toUpperCase()];
+
+    if (information) {
+
+        sidebarCategory.textContent =
+            information.category;
+
+        sidebarTitle.textContent =
+            information.title;
+
+        sidebarText.textContent =
+            information.text;
+
+    } else {
+
+        sidebarCategory.textContent =
+            "SEABORN COMPONENT";
+
+        sidebarTitle.textContent = title;
+
+        sidebarText.textContent =
+            "This component is part of the Seaborn visualization workflow.";
+
+    }
+
+    sidebar.classList.add("active");
+    sidebar.setAttribute("aria-hidden", "false");
+
+}
+
+
+/* CLOSE SIDEBAR */
+
+function closeExplanation() {
+
+    sidebar.classList.remove("active");
+    sidebar.setAttribute("aria-hidden", "true");
+
+}
+
+closeButton.addEventListener(
+    "click",
+    closeExplanation
+);
+
+
+/* CLICK INTERACTIVE NODES */
+
+document.getElementById("seabornGraph")
+    .addEventListener("click", function(event) {
+
+        const clickedNode =
+            event.target.closest(".visual-node");
+
+        if (!clickedNode) return;
+
+        const heading =
+            clickedNode.querySelector("text");
+
+        if (!heading) return;
+
+        openExplanation(
+            heading.textContent.trim()
+        );
+
+    });
+
+</script>
+
+
+<!-- GENERATED PYTHON CODE -->
+
+<section class="theory-section">
+
+    <h2>Python Code Behind Seaborn</h2>
+
+    <p>
+        This code represents the Python instructions used by
+        the interactive chart generator above.
+    </p>
+
+    <pre><code id="generatedPythonCode">import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.set_theme(style="whitegrid")
+
+labels = ["A", "B", "C", "D"]
+values = [12, 18, 9, 22]
+
+sns.barplot(x=labels, y=values)
+
+plt.title("Seaborn Visualization")
+plt.show()</code></pre>
+
+    <p>
+        The code updates when you select a different chart
+        type and generate a new visualization.
+    </p>
+
+</section>
+
+</body>
+</html>

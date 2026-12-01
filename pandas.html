@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Libraries | Pandas Interactive Explainer</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+
+<style>
+:root{
+--bg:#101114;--panel:#191b21;--border:#30343e;
+--text:#e8eaf0;--muted:#a0a6b5;--blue:#5b9cff;
+--green:#52d6a0;--orange:#ffb86b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px 4%;background:#181a20;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:20px;font-weight:750}
+.brand span{color:var(--blue)}
+.status{font-size:12px;color:var(--orange);padding:8px 12px;border:1px solid var(--border);border-radius:20px}
+.status.ready{color:var(--green)}
+.status.error{color:#ff7373}
+main{padding:28px 4%}
+h1{font-size:30px;margin:0 0 8px}
+h1 span,.section-title span{color:var(--blue)}
+p{color:var(--muted);line-height:1.7}
+.section-title{font-size:20px;margin:28px 0 14px}
+select,input,button{background:#242731;border:1px solid #3a3f4b;color:var(--text);border-radius:7px;padding:10px 12px;font-size:13px}
+button{background:var(--blue);color:#071321;border:none;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.6;cursor:wait}
+button.secondary{background:#303440;color:var(--text);border:1px solid #444957}
+.visual-card{width:100%;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.visual-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.visual-heading h2{font-size:17px;margin:4px 0}
+.visual-heading small{color:var(--muted)}
+#graph{width:100%;height:480px;display:block;margin:14px auto 0;background:#14161b;border-radius:9px}
+.node rect{fill:#222631;stroke:#48536a;stroke-width:1.5;rx:12}
+.node.active rect{stroke:var(--blue);stroke-width:3;fill:#25344c}
+.node text{fill:var(--text);text-anchor:middle;pointer-events:none}
+.node .node-title{font-size:15px;font-weight:bold}
+.node .node-sub{font-size:10px;fill:#aeb8ca}
+.node{cursor:pointer}
+.link{fill:none;stroke:#62718b;stroke-width:2.2;stroke-dasharray:7 7;animation:flow 1.5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.graph-hint{color:var(--muted);font-size:11px;margin-top:10px}
+.computation{margin-top:14px;padding:14px 16px;border:1px solid var(--border);background:#191d26;border-radius:9px}
+.computation strong{color:var(--green)}
+.computation p{margin:6px 0 0;font-size:13px}
+.side-card{position:fixed;top:0;right:0;width:360px;max-width:90vw;height:100vh;z-index:1000;border-radius:14px 0 0 14px;padding:25px;overflow-y:auto;background:#191b21;border:1px solid #3a4150;box-shadow:-15px 0 45px rgba(0,0,0,.45);transform:translateX(110%);transition:transform .35s ease}
+.side-card.open{transform:translateX(0)}
+.sidebar-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px}
+.side-card h2{margin:0;font-size:19px}
+.side-card h3{color:var(--blue);font-size:14px}
+.side-card p{font-size:13px}
+.code-mini{background:#111319;padding:12px;border-radius:8px;color:var(--green);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.close-sidebar{background:#303440;color:white;border:1px solid #444957;font-size:21px;width:35px;height:35px;padding:0;border-radius:7px}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;opacity:0;visibility:hidden;transition:.3s ease}
+.sidebar-overlay.show{opacity:1;visibility:visible}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:6px}
+.explorer{padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.controls{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto auto;align-items:end;gap:12px;margin:20px 0}
+.control-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.control-group label{color:var(--muted);font-size:12px}
+.control-group select,.control-group input{width:100%;min-width:0}
+.control-group button{height:38px;white-space:nowrap}
+
+/* DEDICATED FILTER INPUT BLOCKS */
+.filter-panel{margin:18px 0;padding:18px;background:#141923;border:1px solid #40516d;border-radius:10px}
+.filter-panel h3{color:var(--blue);margin:0 0 15px;font-size:16px}
+.filter-inputs{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;gap:12px;align-items:end}
+.filter-note{font-size:12px;color:var(--muted);margin:12px 0 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{color:#9fc5ff;background:#222733;text-align:left}
+th,td{padding:11px 13px;border-bottom:1px solid #30343d}
+td{color:#d8dce6}
+tr:hover td{background:#222630}
+.null-value{color:var(--orange);font-style:italic}
+.output-message{margin-top:12px;color:var(--green);font-size:13px;min-height:20px}
+.theory-grid{display:flex;flex-direction:column;gap:14px;width:100%}
+.theory-card{width:100%;padding:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.theory-card h3{margin-top:0;color:var(--blue);font-size:17px}
+.theory-card p,.theory-card li{font-size:13px;line-height:1.8}
+.theory-card ul{padding-left:22px}
+pre{background:#111319;padding:14px;border-radius:8px;overflow-x:auto;color:#a9e6c8;font-size:12px;line-height:1.6}
+.tag{display:inline-block;background:#26344b;color:#9fc5ff;padding:4px 8px;border-radius:5px;font-size:11px;margin:3px}
+footer{padding:25px 4%;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+@media(max-width:850px){
+.controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filter-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+main{padding:20px 3%}
+.stats{grid-template-columns:repeat(2,1fr)}
+h1{font-size:25px}
+#graph{height:350px}
+.side-card{width:320px}
+.controls,.filter-inputs{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="brand">Python <span>Libraries</span></div>
+    <span id="runtimeStatus" class="status">Loading Python + Pandas...</span>
+</header>
+
+<main>
+<section>
+    <h1>Explore <span>Pandas</span></h1>
+    <p>An interactive learning experience for understanding data manipulation and analysis using Python Pandas. Explore the workflow, run operations, and see how a DataFrame changes.</p>
+</section>
+
+<h2 class="section-title">01. <span>Interactive Workflow</span></h2>
+<div class="visual-card">
+    <div class="visual-heading">
+        <h2>How Pandas Works</h2>
+        <small>Click any node to explore it</small>
+    </div>
+    <svg id="graph" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid meet">
+        <defs>
+            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#8195b8"></path>
+            </marker>
+        </defs>
+        <g id="zoomLayer"><g id="links"></g><g id="nodes"></g></g>
+    </svg>
+    <div class="graph-hint">Tip: Use the mouse wheel to zoom and drag to move around the workflow.</div>
+    <div class="computation">
+        <strong id="computationTitle">Ready to explore</strong>
+        <p id="computationText">Use the DataFrame Explorer below to run Pandas operations.</p>
+    </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="side-card" id="explanationSidebar">
+    <div class="sidebar-header">
+        <h2 id="sideTitle">Pandas Workflow</h2>
+        <button class="close-sidebar" onclick="closeSidebar()">×</button>
+    </div>
+    <h3 id="sideSubtitle">Select a workflow node</h3>
+    <p id="sideDescription">Click any workflow node to explore its explanation.</p>
+    <div class="code-mini" id="sideCode">import pandas as pd
+
+df = pd.DataFrame(data)
+df.head()</div>
+</aside>
+
+<h2 class="section-title">02. <span>DataFrame Explorer</span></h2>
+<p>Experiment with the student dataset. Select an operation, choose a column, enter values and see how Pandas processes the data.</p>
+
+<div class="stats">
+    <div class="stat"><small>Total Rows</small><strong id="rowCount">10</strong></div>
+    <div class="stat"><small>Total Columns</small><strong id="colCount">5</strong></div>
+    <div class="stat"><small>Missing Values</small><strong id="missingCount">3</strong></div>
+    <div class="stat"><small>Average Score</small><strong id="averageScore">78</strong></div>
+</div>
+
+<div class="explorer">
+    <div class="visual-heading">
+        <h2>Student Performance Dataset</h2>
+        <small id="tableLabel">Original dataset</small>
+    </div>
+
+    <!-- MAIN OPERATION CONTROLS -->
+    <div class="controls">
+        <div class="control-group">
+            <label for="operation">Select Operation</label>
+            <select id="operation">
+                <option value="inspect">Inspect Data</option>
+                <option value="filter">Filter Rows</option>
+                <option value="sort">Sort Data</option>
+                <option value="dropna">Drop Missing Values</option>
+                <option value="fillna">Fill Missing Values</option>
+                <option value="groupby">Group By Department</option>
+                <option value="describe">Statistical Summary</option>
+                <option value="select">Select Column</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="columnSelect">Select Column</label>
+            <select id="columnSelect">
+                <option value="Name">Name</option>
+                <option value="Department">Department</option>
+                <option value="Score">Score</option>
+                <option value="Attendance">Attendance</option>
+                <option value="City">City</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="filterValue">Operation Value</label>
+            <input id="filterValue" placeholder="Optional value">
+        </div>
+        <div class="control-group">
+            <label>&nbsp;</label>
+            <button id="runBtn" onclick="runOperation()">Apply Operation</button>
+        </div>
+        <div class="control-group">
+            <label>&nbsp;</label>
+            <button class="secondary" onclick="resetData()">Reset</button>
+        </div>
+    </div>
+
+    <!-- FILTER INPUT BLOCKS: APPEAR ONLY FOR FILTER ROWS -->
+    <div id="filterPanel" class="filter-panel" style="display:none;">
+        <h3>Filter Conditions</h3>
+        <div class="filter-inputs">
+            <div class="control-group">
+                <label for="filterColumn">Choose Column</label>
+                <select id="filterColumn">
+                    <option value="Score">Score</option>
+                    <option value="Attendance">Attendance</option>
+                    <option value="Name">Name</option>
+                    <option value="Department">Department</option>
+                    <option value="City">City</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="filterCondition">Condition</label>
+                <select id="filterCondition">
+                    <option value="greater">Greater than or equal to (≥)</option>
+                    <option value="equal">Equal to (=)</option>
+                    <option value="contains">Contains text</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="filterInputValue">Enter Value</label>
+                <input id="filterInputValue" placeholder="e.g. 80 or Islamabad">
+            </div>
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button id="filterBtn" onclick="applyFilterBlock()">Apply Filter</button>
+            </div>
+        </div>
+        <p class="filter-note">Examples: Score ≥ 80 | Attendance ≥ 85 | City contains Islamabad | Name contains Ali</p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div class="output-message" id="outputMessage">Dataset loaded. Choose an operation to begin.</div>
+</div>
+
+<h2 class="section-title">03. <span>Understanding Pandas</span></h2>
+
+<div class="theory-grid">
+    <article class="theory-card">
+        <h3>1. What is Pandas?</h3>
+        <p>Pandas is an open-source Python library used for data manipulation and data analysis. It provides powerful data structures that make working with structured data easier.</p>
+        <p>It is commonly used in data science, machine learning, business analytics and financial analysis.</p>
+        <pre>import pandas as pd</pre>
+        <span class="tag">Data Analysis</span><span class="tag">Data Cleaning</span><span class="tag">Data Manipulation</span>
+    </article>
+
+    <article class="theory-card">
+        <h3>2. Series and DataFrame</h3>
+        <p>Pandas mainly provides two data structures: Series is one-dimensional, while DataFrame is a two-dimensional table containing rows and columns.</p>
+        <pre>marks = pd.Series([80, 90, 75])
+
+data = {
+    "Name": ["Ali", "Sara", "Hamna"],
+    "Score": [80, 90, 75]
+}
+
+df = pd.DataFrame(data)</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>3. Creating a DataFrame</h3>
+        <p>A DataFrame can be created from dictionaries, lists, NumPy arrays and external data sources. Each dictionary key becomes a column.</p>
+        <pre>data = {
+    "Name": ["Ali", "Sara", "Hamna"],
+    "Age": [21, 22, 20],
+    "Score": [85, 92, 78]
+}
+df = pd.DataFrame(data)</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>4. Inspecting Data</h3>
+        <p>Before analysis, we need to understand the dataset. Pandas provides methods to inspect its structure and contents.</p>
+        <pre>df.head()
+df.tail()
+df.shape
+df.columns
+df.info()
+df.describe()</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>5. Data Cleaning</h3>
+        <p>Real-world datasets often contain missing values, duplicates and inconsistent information. Cleaning improves data quality.</p>
+        <pre>df.isnull().sum()
+df.dropna()
+df.fillna(0)
+df.drop_duplicates()</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>6. Selecting and Filtering</h3>
+        <p>Pandas allows us to select specific columns and filter rows according to conditions. Numeric conditions and text searches can both be used.</p>
+        <pre>df["Name"]
+df[["Name", "Score"]]
+df[df["Score"] >= 80]
+df[df["City"] == "Islamabad"]
+df.loc[0]
+df.iloc[0]</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>7. Sorting and Grouping</h3>
+        <p>Sorting organizes records, while GroupBy divides data into groups and applies calculations to each group.</p>
+        <pre>df.sort_values(by="Score", ascending=False)
+df.groupby("Department")["Score"].mean()
+df.groupby("Department").size()</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>8. Aggregation and Statistics</h3>
+        <p>Aggregation summarizes data using calculations such as mean, sum, minimum, maximum and count.</p>
+        <pre>df["Score"].mean()
+df["Score"].sum()
+df["Score"].min()
+df["Score"].max()
+df["Score"].count()</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>9. Combining Data</h3>
+        <p>Pandas can combine multiple datasets using merge, join and concat. These methods are useful when information is stored in separate tables.</p>
+        <pre>pd.merge(students, results, on="StudentID")
+pd.concat([df1, df2], axis=0)</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>10. Reading and Saving Files</h3>
+        <p>Pandas supports multiple file formats. CSV and Excel are frequently used when importing and exporting datasets.</p>
+        <pre>df = pd.read_csv("data.csv")
+df.to_csv("output.csv", index=False)
+df = pd.read_excel("data.xlsx")
+df.to_excel("output.xlsx", index=False)</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>11. Pandas in Machine Learning</h3>
+        <p>Pandas is commonly used before training a machine learning model. It helps load datasets, clean missing values, select features and explore patterns.</p>
+        <pre>df = pd.read_csv("dataset.csv")
+df = df.dropna()
+X = df[["Age", "BMI"]]
+y = df["Diabetes"]</pre>
+    </article>
+
+    <article class="theory-card">
+        <h3>12. Where is Pandas Used?</h3>
+        <ul>
+            <li>Data science and machine learning</li>
+            <li>Business and financial analytics</li>
+            <li>Healthcare data analysis</li>
+            <li>Research and statistical analysis</li>
+            <li>Data preprocessing and reporting</li>
+        </ul>
+        <p>Pandas is especially useful when working with tabular data where rows represent records and columns represent attributes.</p>
+    </article>
+</div>
+</main>
+
+<footer>Python Libraries Learning Hub | Interactive Pandas Explainer</footer>
+
+<script>
+const originalData=[
+{Name:"Ali",Department:"AI",Score:85,Attendance:92,City:"Islamabad"},
+{Name:"Sara",Department:"Web",Score:91,Attendance:95,City:"Rawalpindi"},
+{Name:"Hamna",Department:"AI",Score:78,Attendance:88,City:"Islamabad"},
+{Name:"Ahmed",Department:"Data",Score:65,Attendance:72,City:"Lahore"},
+{Name:"Ayesha",Department:"Web",Score:90,Attendance:96,City:"Karachi"},
+{Name:"Bilal",Department:"AI",Score:null,Attendance:80,City:"Islamabad"},
+{Name:"Zara",Department:"Data",Score:72,Attendance:null,City:"Lahore"},
+{Name:"Usman",Department:"Web",Score:60,Attendance:70,City:null},
+{Name:"Noor",Department:"Data",Score:88,Attendance:90,City:"Karachi"},
+{Name:"Hassan",Department:"AI",Score:75,Attendance:85,City:"Rawalpindi"}
+];
+
+let currentData=JSON.parse(JSON.stringify(originalData));
+let pyodide=null;
+let pandasReady=false;
+
+const nodeInfo={
+python:{title:"Python",subtitle:"Programming Language",description:"Python is the programming language in which Pandas is used. It provides the environment for importing libraries, writing instructions and processing data.",code:"import pandas as pd"},
+pandas:{title:"Pandas",subtitle:"Data Analysis Library",description:"Pandas is a Python library designed for working with structured data. It provides tools for loading, cleaning, transforming and analyzing datasets.",code:"import pandas as pd\ndf = pd.DataFrame(data)"},
+dataframe:{title:"DataFrame",subtitle:"Two-Dimensional Data Structure",description:"A DataFrame stores data in rows and columns. Each column can have a different data type, and every row represents a record.",code:"df = pd.DataFrame(data)\nprint(df.head())"},
+cleaning:{title:"Data Cleaning",subtitle:"Prepare Reliable Data",description:"Cleaning identifies and handles missing values, duplicate records and inconsistent data.",code:"df.isnull().sum()\ndf.dropna()\ndf.fillna(0)"},
+transform:{title:"Transformation",subtitle:"Select, Filter and Sort",description:"Transformation changes the structure or arrangement of data. We can select columns, filter rows and sort values.",code:'df[df["Score"] >= 80]\ndf.sort_values("Score")'},
+analysis:{title:"Data Analysis",subtitle:"Find Patterns and Insights",description:"Analysis summarizes information using statistical methods and grouping.",code:'df["Score"].mean()\ndf.groupby("Department")["Score"].mean()'},
+output:{title:"Output",subtitle:"Results",description:"The final output may be a cleaned DataFrame, a filtered dataset, statistical results or a file saved for further use.",code:"df.to_csv('cleaned_data.csv', index=False)"}
+};
+
+const nodes=[
+{id:"python",x:45,y:165,title:"Python",sub:"Programming"},
+{id:"pandas",x:205,y:165,title:"Pandas",sub:"Library"},
+{id:"dataframe",x:365,y:165,title:"DataFrame",sub:"Rows + Columns"},
+{id:"cleaning",x:525,y:165,title:"Cleaning",sub:"Missing Values"},
+{id:"transform",x:685,y:165,title:"Transform",sub:"Filter + Sort"},
+{id:"analysis",x:845,y:165,title:"Analysis",sub:"Statistics"},
+{id:"output",x:1005,y:165,title:"Output",sub:"Results"}
+];
+
+const links=[
+["python","pandas"],["pandas","dataframe"],["dataframe","cleaning"],
+["cleaning","transform"],["transform","analysis"],["analysis","output"]
+];
+
+function showNode(id){
+const info=nodeInfo[id];
+document.getElementById("sideTitle").textContent=info.title;
+document.getElementById("sideSubtitle").textContent=info.subtitle;
+document.getElementById("sideDescription").textContent=info.description;
+document.getElementById("sideCode").textContent=info.code;
+d3.selectAll(".node").classed("active",d=>d.id===id);
+document.getElementById("explanationSidebar").classList.add("open");
+document.getElementById("sidebarOverlay").classList.add("show");
+}
+
+function closeSidebar(){
+document.getElementById("explanationSidebar").classList.remove("open");
+document.getElementById("sidebarOverlay").classList.remove("show");
+}
+
+function drawGraph(){
+const svg=d3.select("#graph");
+const zoomLayer=svg.select("#zoomLayer");
+const linkGroup=zoomLayer.select("#links");
+const nodeGroup=zoomLayer.select("#nodes");
+const nodeWidth=130;
+
+links.forEach(([source,target])=>{
+const a=nodes.find(n=>n.id===source);
+const b=nodes.find(n=>n.id===target);
+linkGroup.append("path")
+.attr("class","link")
+.attr("marker-end","url(#arrow)")
+.attr("d",`M${a.x+nodeWidth},${a.y+35} C${a.x+145},${a.y+35} ${b.x-15},${b.y+35} ${b.x},${b.y+35}`);
+});
+
+const groups=nodeGroup.selectAll(".node").data(nodes).enter().append("g")
+.attr("class","node")
+.attr("transform",d=>`translate(${d.x},${d.y})`)
+.on("click",(event,d)=>showNode(d.id));
+
+groups.append("rect").attr("width",nodeWidth).attr("height",70);
+groups.append("text").attr("class","node-title").attr("x",nodeWidth/2).attr("y",29).text(d=>d.title);
+groups.append("text").attr("class","node-sub").attr("x",nodeWidth/2).attr("y",49).text(d=>d.sub);
+
+svg.call(d3.zoom().scaleExtent([0.65,1.8]).on("zoom",event=>zoomLayer.attr("transform",event.transform)));
+d3.selectAll(".node").classed("active",d=>d.id==="pandas");
+}
+
+/* Show or hide the separate filter input panel */
+document.getElementById("operation").addEventListener("change",function(){
+const isFilter=this.value==="filter";
+document.getElementById("filterPanel").style.display=isFilter?"block":"none";
+document.getElementById("filterValue").disabled=isFilter;
+});
+
+/* Load actual Python and Pandas */
+async function initializePython(){
+const status=document.getElementById("runtimeStatus");
+try{
+pyodide=await loadPyodide();
+await pyodide.loadPackage("pandas");
+pyodide.globals.set("dataset_json",JSON.stringify(originalData));
+
+await pyodide.runPythonAsync(`
+import pandas as pd
+import json
+
+df_original = pd.DataFrame(json.loads(dataset_json))
+df = df_original.copy()
+
+def execute_operation(operation, column, value):
+    global df
+    result = df.copy()
+    message = ""
+
+    if operation == "inspect":
+        result = df.head(10)
+        message = "Displaying the first rows using Pandas head()."
+
+    elif operation == "filter":
+        if value.strip() == "":
+            message = "Please enter a value to filter the data."
+        elif pd.api.types.is_numeric_dtype(df[column]):
+            try:
+                number = float(value)
+                result = df[df[column] >= number]
+                message = f"Showing {column} values greater than or equal to {number}."
+            except ValueError:
+                result = df[df[column].astype(str).str.contains(value, case=False, na=False)]
+                message = f"Showing matching values in {column}."
+        else:
+            result = df[df[column].astype(str).str.contains(value, case=False, na=False)]
+            message = f"Showing records matching {value} in {column}."
+
+    elif operation == "sort":
+        result = df.sort_values(by=column, ascending=True, na_position="last")
+        message = "Data sorted by " + column + " in ascending order."
+
+    elif operation == "dropna":
+        result = df.dropna()
+        message = "Rows containing missing values have been removed."
+
+    elif operation == "fillna":
+        result = df.copy()
+        if pd.api.types.is_numeric_dtype(result[column]):
+            fill_value = result[column].mean()
+            if pd.isna(fill_value):
+                fill_value = 0
+        else:
+            fill_value = "Unknown"
+        result[column] = result[column].fillna(fill_value)
+        message = "Missing values in " + column + " have been filled."
+
+    elif operation == "groupby":
+        if column == "Department":
+            result = df.groupby("Department", dropna=False)["Score"].mean().reset_index()
+            message = "Average Score calculated for each Department."
+        else:
+            result = df.groupby("Department", dropna=False)[column].count().reset_index()
+            message = "Records grouped by Department and counted for " + column + "."
+
+    elif operation == "describe":
+        numeric = df.select_dtypes(include="number")
+        if not numeric.empty:
+            result = numeric.describe().reset_index().rename(columns={"index":"Statistic"})
+        else:
+            result = pd.DataFrame({"Message":["No numeric columns available."]})
+        message = "Statistical summary generated using describe()."
+
+    elif operation == "select":
+        result = df[[column]]
+        message = "Selected column: " + column
+
+    df = result.copy()
+    clean_json = json.loads(result.to_json(orient="records"))
+    return json.dumps({"records":clean_json,"message":message})
+
+
+def execute_custom_filter(column, condition, value):
+    global df
+
+    if condition == "greater":
+        result = df[df[column] >= float(value)]
+        message = f"{column} greater than or equal to {value}"
+
+    elif condition == "equal":
+        result = df[df[column].astype(str).str.lower() == value.lower()]
+        message = f"{column} equal to {value}"
+
+    else:
+        result = df[df[column].astype(str).str.contains(value, case=False, na=False)]
+        message = f"{column} contains {value}"
+
+    df = result.copy()
+    return json.dumps({
+        "records":json.loads(result.to_json(orient="records")),
+        "message":message
+    })
+`);
+
+pandasReady=true;
+status.textContent="Python + Pandas Ready";
+status.className="status ready";
+document.getElementById("outputMessage").textContent="Python and Pandas runtime loaded successfully. Real Pandas operations are enabled.";
+}catch(error){
+console.error(error);
+status.textContent="Preview Mode";
+status.className="status error";
+document.getElementById("outputMessage").textContent="Pandas runtime could not load. Basic operations will run in JavaScript Preview Mode.";
+}
+}
+
+function renderTable(data){
+const head=document.getElementById("tableHead");
+const body=document.getElementById("tableBody");
+head.innerHTML="";
+body.innerHTML="";
+
+if(!data||data.length===0){
+body.innerHTML="<tr><td>No records found.</td></tr>";
+return;
+}
+
+const columns=Object.keys(data[0]);
+const headerRow=document.createElement("tr");
+
+columns.forEach(column=>{
+const th=document.createElement("th");
+th.textContent=column;
+headerRow.appendChild(th);
+});
+head.appendChild(headerRow);
+
+data.forEach(row=>{
+const tr=document.createElement("tr");
+columns.forEach(column=>{
+const td=document.createElement("td");
+const value=row[column];
+if(value===null||value===undefined){
+td.textContent="NaN";
+td.className="null-value";
+}else if(typeof value==="number"&&!Number.isInteger(value)){
+td.textContent=Number(value.toFixed(2));
+}else{
+td.textContent=value;
+}
+tr.appendChild(td);
+});
+body.appendChild(tr);
+});
+}
+
+function updateStats(data){
+document.getElementById("rowCount").textContent=data.length;
+const columns=data.length?Object.keys(data[0]):[];
+document.getElementById("colCount").textContent=columns.length;
+
+let missing=0;
+data.forEach(row=>{
+Object.values(row).forEach(value=>{
+if(value===null||value===undefined||value==="")missing++;
+});
+});
+document.getElementById("missingCount").textContent=missing;
+
+const scores=data.map(row=>Number(row.Score)).filter(value=>Number.isFinite(value));
+const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):"N/A";
+document.getElementById("averageScore").textContent=avg;
+}
+
+function runPreview(operation,column,value){
+let data=JSON.parse(JSON.stringify(currentData));
+let message="JavaScript Preview Mode.";
+
+if(operation==="inspect"){
+data=data.slice(0,10);
+message="Displaying dataset rows.";
+}
+if(operation==="filter"){
+if(!value.trim()){
+message="Please enter a value to filter the data.";
+}else{
+data=data.filter(row=>{
+const cell=row[column];
+if(cell===null||cell===undefined)return false;
+if(typeof cell==="number")return cell>=Number(value);
+return String(cell).toLowerCase().includes(value.toLowerCase());
+});
+message="Filtered "+column+" using value: "+value;
+}
+}
+if(operation==="sort"){
+data.sort((a,b)=>{
+const x=a[column],y=b[column];
+if(x==null)return 1;
+if(y==null)return -1;
+if(typeof x==="number"&&typeof y==="number")return x-y;
+return String(x).localeCompare(String(y));
+});
+message="Sorted data by "+column+".";
+}
+if(operation==="dropna"){
+data=data.filter(row=>Object.values(row).every(v=>v!==null&&v!==undefined&&v!==""));
+message="Removed rows containing missing values.";
+}
+if(operation==="fillna"){
+data=data.map(row=>{
+const copy={...row};
+if(copy[column]===null||copy[column]===undefined){
+const sample=originalData.find(r=>r[column]!==null&&r[column]!==undefined);
+const numeric=sample&&typeof sample[column]==="number";
+if(numeric){
+const values=currentData.map(r=>r[column]).filter(v=>typeof v==="number");
+copy[column]=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
+}else copy[column]="Unknown";
+}
+return copy;
+});
+message="Filled missing values in "+column+".";
+}
+if(operation==="select"){
+data=data.map(row=>({[column]:row[column]}));
+message="Showing only "+column+".";
+}
+if(operation==="groupby"){
+const groups={};
+currentData.forEach(row=>{
+const key=row.Department??"Unknown";
+if(!groups[key])groups[key]=[];
+if(typeof row[column]==="number")groups[key].push(row[column]);
+});
+data=Object.entries(groups).map(([department,values])=>({
+Department:department,
+[column+"_Count"]:values.length,
+[column+"_Mean"]:values.length?values.reduce((a,b)=>a+b,0)/values.length:null
+}));
+message="Grouped records by Department.";
+}
+if(operation==="describe"){
+data=["Score","Attendance"].map(key=>{
+const values=currentData.map(r=>r[key]).filter(v=>typeof v==="number");
+return{
+Column:key,
+Count:values.length,
+Mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,
+Minimum:values.length?Math.min(...values):null,
+Maximum:values.length?Math.max(...values):null
+};
+});
+message="Generated statistical summary.";
+}
+return{data,message};
+}
+
+async function performOperation(operation,column,value){
+if(pandasReady&&pyodide){
+try{
+pyodide.globals.set("selected_operation",operation);
+pyodide.globals.set("selected_column",column);
+pyodide.globals.set("selected_value",value);
+const raw=await pyodide.runPythonAsync(`
+execute_operation(selected_operation, selected_column, selected_value)
+`);
+const result=JSON.parse(raw);
+return{data:result.records,message:result.message,engine:"Pandas"};
+}catch(error){
+console.error(error);
+return{data:currentData,message:"Pandas operation failed: "+error.message,engine:"Error"};
+}
+}
+const preview=runPreview(operation,column,value);
+return{data:preview.data,message:preview.message,engine:"Preview"};
+}
+
+async function runOperation(){
+const operation=document.getElementById("operation").value;
+
+if(operation==="filter"){
+document.getElementById("filterPanel").style.display="block";
+document.getElementById("outputMessage").textContent="Enter your filter conditions in the Filter Conditions panel below.";
+return;
+}
+
+const column=document.getElementById("columnSelect").value;
+const value=document.getElementById("filterValue").value;
+await applyOperation(operation,column,value);
+}
+
+async function applyOperation(operation,column,value){
+const button=document.getElementById("runBtn");
+button.disabled=true;
+button.textContent="Running...";
+
+try{
+document.getElementById("computationTitle").textContent="Processing "+operation+"...";
+document.getElementById("computationText").textContent="The selected operation is being executed.";
+
+const result=await performOperation(operation,column,value);
+currentData=JSON.parse(JSON.stringify(result.data));
+
+renderTable(result.data);
+updateStats(result.data);
+
+document.getElementById("tableLabel").textContent=result.engine+" result: "+operation;
+document.getElementById("outputMessage").textContent=result.message+" ["+result.engine+" engine]";
+document.getElementById("computationTitle").textContent="Operation completed: "+operation;
+document.getElementById("computationText").textContent=result.message+" The displayed table shows the result.";
+
+updateWorkflow(operation);
+}finally{
+button.disabled=false;
+button.textContent="Apply Operation";
+}
+}
+
+/* APPLY DEDICATED FILTER BLOCK */
+async function applyFilterBlock(){
+const column=document.getElementById("filterColumn").value;
+const condition=document.getElementById("filterCondition").value;
+const value=document.getElementById("filterInputValue").value.trim();
+const button=document.getElementById("filterBtn");
+
+if(!value){
+document.getElementById("outputMessage").textContent="Please enter a filter value.";
+return;
+}
+
+if(condition==="greater"&&isNaN(Number(value))){
+document.getElementById("outputMessage").textContent="Please enter a numeric value for the ≥ condition.";
+return;
+}
+
+if(condition==="greater"&&!["Score","Attendance"].includes(column)){
+document.getElementById("outputMessage").textContent="Choose a numeric column for the ≥ condition.";
+return;
+}
+
+button.disabled=true;
+button.textContent="Filtering...";
+
+try{
+let result;
+
+if(pandasReady&&pyodide){
+pyodide.globals.set("filter_column",column);
+pyodide.globals.set("filter_condition",condition);
+pyodide.globals.set("filter_value",value);
+
+const raw=await pyodide.runPythonAsync(`
+execute_custom_filter(filter_column, filter_condition, filter_value)
+`);
+const parsed=JSON.parse(raw);
+result={data:parsed.records,message:parsed.message,engine:"Pandas"};
+}else{
+let data=JSON.parse(JSON.stringify(currentData));
+
+data=data.filter(row=>{
+const cell=row[column];
+if(cell===null||cell===undefined)return false;
+
+if(condition==="greater")return Number(cell)>=Number(value);
+if(condition==="equal")return String(cell).toLowerCase()===value.toLowerCase();
+return String(cell).toLowerCase().includes(value.toLowerCase());
+});
+
+result={data,message:column+" filter applied using "+condition+" "+value,engine:"Preview"};
+}
+
+currentData=JSON.parse(JSON.stringify(result.data));
+renderTable(currentData);
+updateStats(currentData);
+
+document.getElementById("tableLabel").textContent="Filtered Dataset";
+document.getElementById("outputMessage").textContent=result.message+" ["+result.engine+" engine]";
+document.getElementById("computationTitle").textContent="Filter Applied Successfully";
+document.getElementById("computationText").textContent=result.message;
+updateWorkflow("filter");
+
+}catch(error){
+console.error(error);
+document.getElementById("outputMessage").textContent="Filter error: "+error.message;
+}finally{
+button.disabled=false;
+button.textContent="Apply Filter";
+}
+}
+
+function updateWorkflow(operation){
+let stage="analysis";
+if(operation==="inspect")stage="dataframe";
+if(["filter","sort","select"].includes(operation))stage="transform";
+if(["dropna","fillna"].includes(operation))stage="cleaning";
+if(["groupby","describe"].includes(operation))stage="analysis";
+d3.selectAll(".node").classed("active",d=>d.id===stage);
+}
+
+async function resetData(){
+currentData=JSON.parse(JSON.stringify(originalData));
+
+if(pandasReady&&pyodide){
+await pyodide.runPythonAsync("df = df_original.copy()");
+}
+
+document.getElementById("operation").value="inspect";
+document.getElementById("columnSelect").value="Name";
+document.getElementById("filterValue").value="";
+document.getElementById("filterColumn").value="Score";
+document.getElementById("filterCondition").value="greater";
+document.getElementById("filterInputValue").value="";
+document.getElementById("filterPanel").style.display="none";
+document.getElementById("filterValue").disabled=false;
+
+renderTable(currentData);
+updateStats(currentData);
+
+document.getElementById("tableLabel").textContent="Original dataset";
+document.getElementById("outputMessage").textContent="Dataset has been reset to its original state.";
+document.getElementById("computationTitle").textContent="Dataset Reset";
+document.getElementById("computationText").textContent="The original student dataset has been restored.";
+
+updateWorkflow("inspect");
+}
+
+drawGraph();
+renderTable(currentData);
+updateStats(currentData);
+initializePython();
+</script>
+</body>
+</html>
