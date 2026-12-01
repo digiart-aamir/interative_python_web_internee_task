@@ -1,0 +1,2010 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matplotlib - Python Library</title>
+
+<style>
+/* =====================================
+   GLOBAL SETTINGS
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #101114;
+    color: #eeeeef;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.explainer-header {
+    min-height: 76px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #18191e;
+    border-bottom: 1px solid #303139;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.controls input,
+.controls select {
+    background: #25262d;
+    color: #eeeeef;
+    border: 1px solid #41424a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.controls input {
+    width: 125px;
+}
+
+.controls select {
+    width: 130px;
+}
+
+.controls input:focus,
+.controls select:focus {
+    border-color: #8b9cff;
+}
+
+.controls button {
+    background: #6479e8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.controls button:hover {
+    background: #7b8df5;
+}
+
+.controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#engineStatus {
+    font-size: 12px;
+    color: #a5a6ad;
+}
+
+/* =====================================
+   MAIN VISUALIZATION
+===================================== */
+
+.visualization-section {
+    height: 100vh;
+    min-height: 650px;
+    padding: 18px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.visualization-heading {
+    text-align: center;
+    padding: 5px 0 12px;
+    flex-shrink: 0;
+}
+
+.visualization-heading h1 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.visualization-heading p {
+    color: #a2a3aa;
+    font-size: 13px;
+}
+
+/* =====================================
+   VISUALIZATION CANVAS
+===================================== */
+
+#visualization {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #15161b;
+    border: 1px solid #292a32;
+    border-radius: 10px;
+}
+
+#matplotlibGraph {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: block;
+}
+
+/* =====================================
+   INTERACTIVE NODES
+===================================== */
+
+.visual-node {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.visual-node:hover {
+    filter: brightness(1.3);
+}
+
+.value-cell {
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.value-cell:hover {
+    filter: brightness(1.4);
+}
+
+.flow-line {
+    stroke-linecap: round;
+    animation: flowGlow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flowGlow {
+    from {
+        stroke-opacity: 0.35;
+    }
+
+    to {
+        stroke-opacity: 1;
+    }
+}
+
+/* =====================================
+   EXPLANATION SIDEBAR
+===================================== */
+
+.explanation-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 330px;
+    max-width: 85%;
+    height: 100%;
+    padding: 65px 25px 25px;
+    background: #20222a;
+    border-left: 1px solid #414450;
+    box-shadow: -12px 0 35px rgba(0, 0, 0, 0.35);
+    z-index: 10;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition:
+        transform 0.3s ease,
+        visibility 0.3s ease;
+    overflow-y: auto;
+}
+
+.explanation-sidebar.active {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+#explanationCategory {
+    display: block;
+    color: #91a3ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+}
+
+#explanationTitle {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 18px;
+}
+
+#explanationText {
+    color: #c0c2cb;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.close-sidebar {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #343743;
+    color: white;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.close-sidebar:hover {
+    background: #4a4e5c;
+}
+
+/* =====================================
+   COMPUTATION EXPLANATION
+===================================== */
+
+#stepExplanation {
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 13px 16px;
+    background: #191a20;
+    border: 1px solid #303139;
+    border-radius: 8px;
+    color: #c7c8ce;
+    font-size: 13px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* =====================================
+   THEORY
+===================================== */
+
+.theory-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 65px 25px 100px;
+    line-height: 1.8;
+}
+
+.theory-section h2 {
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.theory-section h3 {
+    font-size: 21px;
+    margin-top: 32px;
+    margin-bottom: 10px;
+}
+
+.theory-section h4 {
+    font-size: 15px;
+    margin: 17px 0 8px;
+    color: #dedfe7;
+}
+
+.theory-section p {
+    color: #b8b9c0;
+    margin-bottom: 15px;
+}
+
+.theory-section ul {
+    color: #b8b9c0;
+    padding-left: 25px;
+    margin-bottom: 15px;
+}
+
+.theory-section li {
+    margin-bottom: 5px;
+}
+
+.theory-section pre {
+    background: #1b1c22;
+    border: 1px solid #33343c;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    color: #b6d5ff;
+    margin: 15px 0;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.theory-section code {
+    color: #b6d5ff;
+    font-family: Consolas, monospace;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 900px) {
+    .explainer-header {
+        justify-content: center;
+    }
+
+    .controls {
+        justify-content: center;
+    }
+
+    #engineStatus {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+    .visualization-section {
+        height: 100vh;
+        min-height: 600px;
+        padding: 12px 10px;
+    }
+
+    .visualization-heading h1 {
+        font-size: 21px;
+    }
+
+    .visualization-heading p {
+        font-size: 12px;
+    }
+
+    .explanation-sidebar {
+        width: 290px;
+        max-width: 90%;
+    }
+
+    #stepExplanation {
+        font-size: 12px;
+        padding: 12px;
+    }
+
+    .theory-section {
+        padding: 45px 18px 70px;
+    }
+
+    .theory-section h2 {
+        font-size: 25px;
+    }
+
+    .theory-section h3 {
+        font-size: 19px;
+    }
+}
+</style>
+
+<!-- D3 Visualization Library -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<!-- Python Runtime -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+
+</head>
+
+<body>
+
+<!-- =====================================
+     HEADER
+===================================== -->
+
+<header class="explainer-header">
+
+    <div class="brand">
+        Python Library
+    </div>
+
+    <div class="controls">
+
+        <input
+            type="text"
+            id="chartLabels"
+            value="A, B, C, D"
+            placeholder="Labels"
+            aria-label="Chart labels"
+        >
+
+        <select id="chartType" aria-label="Chart type">
+            <option value="bar">Bar Chart</option>
+            <option value="line">Line Chart</option>
+            <option value="pie">Pie Chart</option>
+            <option value="scatter">Scatter Plot</option>
+        </select>
+
+        <input
+            type="text"
+            id="chartValues"
+            value="12, 18, 9, 22"
+            placeholder="Values"
+            aria-label="Chart values"
+        >
+
+        <button id="generateButton" disabled>
+            Generate
+        </button>
+
+    </div>
+
+    <span id="engineStatus">
+        Initializing Python...
+    </span>
+
+</header>
+
+
+<!-- =====================================
+     MAIN CONTENT
+===================================== -->
+
+<main>
+
+    <section class="visualization-section">
+
+        <div class="visualization-heading">
+
+            <h1>How Matplotlib Works</h1>
+
+            <p>
+                Explore how Python and Matplotlib transform data into visualizations.
+            </p>
+
+        </div>
+
+        <div id="visualization">
+
+            <svg
+                id="matplotlibGraph"
+                viewBox="0 0 1400 650"
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+                aria-label="Interactive Python and Matplotlib visualization"
+            >
+
+                <g id="connections"></g>
+
+                <g id="computationNodes"></g>
+
+            </svg>
+
+            <aside
+                id="explanationSidebar"
+                class="explanation-sidebar"
+                aria-hidden="true"
+            >
+
+                <button
+                    id="closeExplanation"
+                    class="close-sidebar"
+                    aria-label="Close explanation"
+                >
+                    ×
+                </button>
+
+                <span id="explanationCategory">
+                    MATPLOTLIB EXPLAINER
+                </span>
+
+                <h2 id="explanationTitle">
+                    Explore a Component
+                </h2>
+
+                <p id="explanationText">
+                    Click any node in the visualization to understand how it works.
+                </p>
+
+            </aside>
+
+        </div>
+
+        <div id="stepExplanation">
+            Explore the visualization by clicking its components.
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         THEORY
+    ===================================== -->
+
+    <section class="theory-section">
+
+        <h2>Python Libraries & Frameworks</h2>
+
+        <div class="theory-topic">
+
+            <h3>1. What is Python?</h3>
+
+            <p>
+                Python is a high-level, interpreted, general-purpose
+                programming language. It is known for its simple syntax
+                and readability.
+            </p>
+
+            <p>
+                Python is used in web development, automation,
+                data science, artificial intelligence and machine learning.
+                It provides the foundation for working with Python libraries.
+            </p>
+
+            <h4>Python Example</h4>
+
+            <pre><code>print("Hello, Python!")
+
+a = 10
+b = 20
+
+result = a + b
+
+print(result)</code></pre>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>2. What are Python Libraries?</h3>
+
+            <p>
+                Python libraries are collections of pre-written code,
+                functions and modules that developers can reuse to
+                perform different tasks without writing everything
+                from scratch.
+            </p>
+
+            <h4>Why do we use Libraries?</h4>
+
+            <ul>
+                <li>Save development time.</li>
+                <li>Reduce repetitive coding.</li>
+                <li>Provide ready-made functionality.</li>
+                <li>Simplify complex programming tasks.</li>
+            </ul>
+
+            <h4>Common Python Libraries</h4>
+
+            <ul>
+                <li><strong>NumPy:</strong> Numerical computing and array operations.</li>
+                <li><strong>Pandas:</strong> Data analysis and manipulation.</li>
+                <li><strong>Matplotlib:</strong> Data visualization and graphs.</li>
+                <li><strong>OpenCV:</strong> Image and video processing.</li>
+                <li><strong>Scikit-learn:</strong> Machine learning algorithms.</li>
+            </ul>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>3. What are Python Frameworks?</h3>
+
+            <p>
+                A framework provides a structured foundation, tools
+                and predefined rules for developing applications.
+                It helps developers organize and build software
+                applications more efficiently.
+            </p>
+
+            <h4>Common Python Frameworks</h4>
+
+            <ul>
+                <li><strong>Django:</strong> Full-featured web development framework.</li>
+                <li><strong>Flask:</strong> Lightweight web development framework.</li>
+                <li><strong>FastAPI:</strong> Framework for building APIs.</li>
+                <li><strong>TensorFlow:</strong> Machine learning and deep learning framework.</li>
+            </ul>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>4. Introduction to Matplotlib</h3>
+
+            <p>
+                Matplotlib is a Python data visualization library.
+                It is used to create graphs, charts and plots from
+                numerical data.
+            </p>
+
+            <p>
+                It helps developers understand data through visual
+                representations instead of only reading numerical values.
+                Matplotlib is commonly used in data analysis, scientific
+                computing and machine learning.
+            </p>
+
+            <h4>Installing Matplotlib</h4>
+
+            <pre><code>pip install matplotlib</code></pre>
+
+            <h4>Importing Matplotlib</h4>
+
+            <pre><code>import matplotlib.pyplot as plt</code></pre>
+
+            <p>
+                Here, <strong>matplotlib</strong> is the library,
+                <strong>pyplot</strong> is its module, and
+                <strong>plt</strong> is the commonly used alias.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>5. Understanding Pyplot</h3>
+
+            <p>
+                Pyplot is a module inside Matplotlib. It provides
+                functions for creating and customizing visualizations.
+                It offers a simple interface for plotting data.
+            </p>
+
+            <h4>Basic Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4]
+y = [10, 20, 15, 30]
+
+plt.plot(x, y)
+
+plt.show()</code></pre>
+
+            <p>
+                <strong>plt.plot()</strong> creates a line chart,
+                while <strong>plt.show()</strong> displays the chart.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>6. Bar Chart</h3>
+
+            <p>
+                A bar chart represents data using rectangular bars.
+                It is useful for comparing different categories.
+            </p>
+
+            <h4>Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+students = ["Ali", "Sara", "Hamna"]
+marks = [85, 92, 78]
+
+plt.bar(students, marks)
+
+plt.title("Student Performance")
+plt.xlabel("Students")
+plt.ylabel("Marks")
+
+plt.show()</code></pre>
+
+            <p>
+                In this example, the bar chart compares the marks
+                obtained by three students.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>7. Line Chart</h3>
+
+            <p>
+                A line chart connects data points using lines.
+                It is useful for displaying trends and changes over time.
+            </p>
+
+            <h4>Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+sales = [20, 35, 30, 55]
+
+plt.plot(months, sales, marker="o")
+
+plt.title("Monthly Sales")
+plt.xlabel("Months")
+plt.ylabel("Sales")
+
+plt.show()</code></pre>
+
+            <p>
+                Line charts are commonly used to analyze monthly sales,
+                temperature changes and performance trends.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>8. Pie Chart</h3>
+
+            <p>
+                A pie chart represents data as slices of a circular graph.
+                Each slice shows the proportion of a category in the whole dataset.
+            </p>
+
+            <h4>Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+labels = ["Python", "Java", "C++", "JavaScript"]
+values = [40, 25, 20, 15]
+
+plt.pie(
+    values,
+    labels=labels,
+    autopct="%1.1f%%"
+)
+
+plt.title("Programming Language Usage")
+
+plt.show()</code></pre>
+
+            <p>
+                The autopct parameter displays the percentage
+                represented by each slice.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>9. Scatter Plot</h3>
+
+            <p>
+                A scatter plot displays individual data points
+                on a two-dimensional graph. It helps identify
+                relationships between two numerical variables.
+            </p>
+
+            <h4>Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+study_hours = [1, 2, 3, 4, 5]
+marks = [45, 55, 65, 75, 90]
+
+plt.scatter(study_hours, marks)
+
+plt.xlabel("Study Hours")
+plt.ylabel("Marks")
+
+plt.title("Study Hours vs Marks")
+
+plt.show()</code></pre>
+
+            <p>
+                Scatter plots are useful for exploring possible
+                relationships between variables.
+            </p>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>10. Customizing Charts</h3>
+
+            <p>
+                Matplotlib provides different functions to improve
+                the appearance and readability of visualizations.
+                We can add titles, axis labels, colors, legends and grids.
+            </p>
+
+            <h4>Example</h4>
+
+            <pre><code>import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4]
+y = [10, 20, 15, 30]
+
+plt.plot(
+    x,
+    y,
+    color="blue",
+    marker="o",
+    label="Performance"
+)
+
+plt.title("Performance Graph")
+plt.xlabel("Time")
+plt.ylabel("Score")
+
+plt.grid(True)
+plt.legend()
+
+plt.show()</code></pre>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>11. Matplotlib with Other Python Libraries</h3>
+
+            <p>
+                Matplotlib can work together with other Python libraries.
+                NumPy provides numerical arrays, Pandas provides structured
+                data, and Matplotlib converts that data into visualizations.
+            </p>
+
+            <h4>Matplotlib with NumPy</h4>
+
+            <pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+numbers = np.array([10, 20, 30, 40])
+
+plt.plot(numbers)
+plt.show()</code></pre>
+
+            <h4>Matplotlib with Pandas</h4>
+
+            <pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+
+data = pd.DataFrame({
+    "Student": ["Ali", "Sara", "Hamna"],
+    "Marks": [85, 92, 78]
+})
+
+plt.bar(data["Student"], data["Marks"])
+
+plt.show()</code></pre>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>12. Matplotlib in AI and Data Science</h3>
+
+            <p>
+                Matplotlib is widely used in data science and artificial
+                intelligence to explore datasets and understand the
+                performance of machine learning models.
+            </p>
+
+            <h4>Applications</h4>
+
+            <ul>
+                <li>Visualizing data distributions.</li>
+                <li>Comparing machine learning model accuracy.</li>
+                <li>Displaying training and validation loss.</li>
+                <li>Analyzing trends and relationships.</li>
+                <li>Creating reports and research visualizations.</li>
+            </ul>
+
+        </div>
+
+
+        <div class="theory-topic">
+
+            <h3>13. Real-World Applications</h3>
+
+            <p>
+                Matplotlib is used in scientific research, healthcare,
+                finance, education, business analytics and engineering.
+                It helps convert raw data into visual information that
+                is easier to understand and communicate.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================
+     PYTHON + MATPLOTLIB ENGINE
+===================================== -->
+
+<script>
+
+/* =====================================
+   PYTHON ENGINE INITIALIZATION
+===================================== */
+
+let pyodide = null;
+let matplotlibReady = false;
+
+const statusElement =
+    document.getElementById("engineStatus");
+
+const generateButton =
+    document.getElementById("generateButton");
+
+
+async function initializeMatplotlib() {
+
+    try {
+
+        statusElement.textContent =
+            "Loading Python...";
+
+        if (typeof loadPyodide !== "function") {
+            throw new Error("Pyodide did not load.");
+        }
+
+        pyodide = await loadPyodide();
+
+        statusElement.textContent =
+            "Installing Matplotlib...";
+
+        await pyodide.loadPackage("matplotlib");
+
+        matplotlibReady = true;
+
+        statusElement.textContent =
+            "Python + Matplotlib Ready";
+
+        statusElement.style.color = "#65d99b";
+
+        generateButton.disabled = false;
+
+        updateStepExplanation(
+            "Python and Matplotlib are ready. Enter your data and generate a visualization."
+        );
+
+        // Automatically generate the initial chart
+        generateVisualization();
+
+    } catch (error) {
+
+        matplotlibReady = false;
+
+        statusElement.textContent =
+            "Python unavailable: " + error.message;
+
+        statusElement.style.color = "#ffb86b";
+
+        generateButton.disabled = false;
+
+        updateStepExplanation(
+            "Matplotlib could not load. Check your internet connection and refresh the page."
+        );
+
+        console.error("Matplotlib initialization error:", error);
+
+    }
+
+}
+
+
+/* =====================================
+   READ INPUT DATA
+===================================== */
+
+function readChartInput() {
+
+    const labelsInput =
+        document.getElementById("chartLabels").value;
+
+    const valuesInput =
+        document.getElementById("chartValues").value;
+
+    const type =
+        document.getElementById("chartType").value;
+
+    if (!labelsInput.trim() || !valuesInput.trim()) {
+        throw new Error("Please enter both labels and values.");
+    }
+
+    const labels = labelsInput
+        .split(",")
+        .map(item => item.trim());
+
+    const values = valuesInput
+        .split(",")
+        .map(item => Number(item.trim()));
+
+    if (labels.length !== values.length) {
+        throw new Error(
+            "The number of labels and values must be equal."
+        );
+    }
+
+    if (labels.some(label => label.length === 0)) {
+        throw new Error("Labels cannot be empty.");
+    }
+
+    if (values.some(value => !Number.isFinite(value))) {
+        throw new Error("Please enter valid numerical values.");
+    }
+
+    if (type === "pie" && values.some(value => value < 0)) {
+        throw new Error("Pie chart values cannot be negative.");
+    }
+
+    if (type === "pie" && values.every(value => value === 0)) {
+        throw new Error("Pie chart needs at least one positive value.");
+    }
+
+    return {
+        labels: labels,
+        values: values,
+        type: type
+    };
+
+}
+
+
+/* =====================================
+   PYTHON CODE GENERATOR
+===================================== */
+
+function buildPythonCode(data) {
+
+    const labels =
+        JSON.stringify(data.labels);
+
+    const values =
+        JSON.stringify(data.values);
+
+    let chartCode = "";
+
+    if (data.type === "bar") {
+
+        chartCode = `
+plt.bar(labels, values, color="#6479e8")
+plt.xlabel("Categories")
+plt.ylabel("Values")
+`;
+
+    }
+
+    else if (data.type === "line") {
+
+        chartCode = `
+plt.plot(
+    labels,
+    values,
+    marker="o",
+    color="#6479e8",
+    linewidth=2.5
+)
+plt.xlabel("Categories")
+plt.ylabel("Values")
+plt.grid(True, alpha=0.3)
+`;
+
+    }
+
+    else if (data.type === "pie") {
+
+        chartCode = `
+plt.pie(
+    values,
+    labels=labels,
+    autopct="%1.1f%%",
+    startangle=90
+)
+plt.axis("equal")
+`;
+
+    }
+
+    else if (data.type === "scatter") {
+
+        chartCode = `
+plt.scatter(
+    range(len(values)),
+    values,
+    color="#6479e8",
+    s=100
+)
+plt.xticks(range(len(labels)), labels)
+plt.xlabel("Categories")
+plt.ylabel("Values")
+plt.grid(True, alpha=0.3)
+`;
+
+    }
+
+    return `
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import io
+import base64
+
+labels = ${labels}
+values = ${values}
+
+plt.figure(figsize=(6, 3.5))
+
+${chartCode}
+
+plt.title("Matplotlib Visualization")
+plt.tight_layout()
+
+buffer = io.BytesIO()
+
+plt.savefig(
+    buffer,
+    format="png",
+    dpi=100,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+buffer.seek(0)
+
+chart_image = base64.b64encode(
+    buffer.read()
+).decode("utf-8")
+
+plt.close("all")
+
+chart_image
+`;
+
+}
+
+
+/* =====================================
+   EXECUTE PYTHON MATPLOTLIB
+===================================== */
+
+async function runMatplotlib(data) {
+
+    if (!matplotlibReady || !pyodide) {
+        throw new Error("Python and Matplotlib are not ready.");
+    }
+
+    const pythonCode = buildPythonCode(data);
+
+    const result = await pyodide.runPythonAsync(pythonCode);
+
+    return {
+        image: result
+    };
+
+}
+
+
+/* =====================================
+   UPDATE PYTHON CODE DISPLAY
+===================================== */
+
+function updatePythonCode(data) {
+
+    const codeElement =
+        document.getElementById("generatedPythonCode");
+
+    if (!codeElement) return;
+
+    codeElement.textContent =
+        buildPythonCode(data);
+
+}
+
+
+/* =====================================
+   COMPUTATION MESSAGE
+===================================== */
+
+function updateStepExplanation(message) {
+
+    const element =
+        document.getElementById("stepExplanation");
+
+    if (element) {
+        element.textContent = message;
+    }
+
+}
+
+
+/* =====================================
+   MAIN GENERATE FUNCTION
+===================================== */
+
+async function generateVisualization() {
+
+    const button =
+        document.getElementById("generateButton");
+
+    try {
+
+        const data = readChartInput();
+
+        drawVisualization(data);
+
+        updatePythonCode(data);
+
+        updateStepExplanation(
+            "Matplotlib received the input data. It is preparing the selected chart."
+        );
+
+        button.disabled = true;
+
+        if (!matplotlibReady) {
+            throw new Error(
+                "Python is not ready. Please wait for Matplotlib to load."
+            );
+        }
+
+        const result = await runMatplotlib(data);
+
+        currentChartImage = result.image;
+
+        drawVisualization(data, result.image);
+
+        updateStepExplanation(
+            "Chart generated successfully using actual Python Matplotlib. The final image is displayed in the output node."
+        );
+
+        statusElement.textContent =
+            "Python + Matplotlib Ready";
+
+        statusElement.style.color = "#65d99b";
+
+    } catch (error) {
+
+        updateStepExplanation(error.message);
+
+        console.error("Chart generation error:", error);
+
+        statusElement.textContent = error.message;
+
+        statusElement.style.color = "#ffb86b";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+/* =====================================
+   BUTTON EVENT
+===================================== */
+
+generateButton.addEventListener(
+    "click",
+    generateVisualization
+);
+
+
+/* =====================================
+   START PYTHON
+===================================== */
+
+initializeMatplotlib();
+
+</script>
+
+
+<!-- =====================================
+     D3 VISUALIZATION ENGINE
+===================================== -->
+
+<script>
+
+/* =====================================
+   SVG SETTINGS
+===================================== */
+
+const svg = d3.select("#matplotlibGraph");
+
+const WIDTH = 1400;
+const HEIGHT = 650;
+
+svg.attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+
+const workspace = svg.append("g")
+    .attr("id", "workspace");
+
+const connectionLayer = workspace.append("g");
+
+const nodeLayer = workspace.append("g");
+
+let currentChartImage = null;
+
+
+/* =====================================
+   ZOOM AND PAN
+===================================== */
+
+const zoom = d3.zoom()
+    .scaleExtent([0.5, 2])
+    .on("zoom", event => {
+        workspace.attr("transform", event.transform);
+    });
+
+svg.call(zoom);
+
+
+/* =====================================
+   ARROW MARKER
+===================================== */
+
+const defs = svg.append("defs");
+
+defs.append("marker")
+    .attr("id", "connectionArrow")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 9)
+    .attr("refY", 5)
+    .attr("markerWidth", 7)
+    .attr("markerHeight", 7)
+    .attr("orient", "auto")
+    .append("path")
+    .attr("d", "M 0 0 L 10 5 L 0 10 z")
+    .attr("fill", "#8294ff");
+
+
+/* =====================================
+   DRAW CONNECTIONS
+===================================== */
+
+function drawConnection(path, delay = 0, color = "#8294ff") {
+
+    const line = connectionLayer.append("path")
+        .attr("class", "flow-line")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", color)
+        .attr("stroke-width", 2.5)
+        .attr("marker-end", "url(#connectionArrow)")
+        .attr("opacity", 0.9);
+
+    const length = line.node().getTotalLength();
+
+    line
+        .attr("stroke-dasharray", length)
+        .attr("stroke-dashoffset", length)
+        .transition()
+        .delay(delay)
+        .duration(1000)
+        .ease(d3.easeCubicOut)
+        .attr("stroke-dashoffset", 0);
+
+}
+
+
+/* =====================================
+   CREATE GENERAL NODE
+===================================== */
+
+function createNode(
+    x,
+    y,
+    w,
+    h,
+    title,
+    subtitle,
+    category
+) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", `translate(${x},${y})`);
+
+    node.append("rect")
+        .attr("width", w)
+        .attr("height", h)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", "#6478d9")
+        .attr("stroke-width", 1.5);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 32)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 16)
+        .attr("font-weight", 600)
+        .text(title);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 57)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 12)
+        .text(subtitle);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", h - 15)
+        .attr("fill", "#8294ff")
+        .attr("font-size", 10)
+        .text(category || "");
+
+    return node;
+
+}
+
+
+/* =====================================
+   PYTHON → PYTHON LIBRARY → MATPLOTLIB
+===================================== */
+
+function drawPythonContext() {
+
+    createNode(
+        30, 260, 180, 100,
+        "Python",
+        "Programming Language",
+        "FOUNDATION"
+    );
+
+    createNode(
+        250, 260, 210, 100,
+        "Python Library",
+        "Reusable Code Collection",
+        "PYTHON LIBRARY"
+    );
+
+    createNode(
+        500, 260, 190, 100,
+        "Matplotlib",
+        "Data Visualization",
+        "PYTHON LIBRARY"
+    );
+
+    drawConnection(`
+        M 210 310
+        C 225 310, 235 310, 250 310
+    `, 100);
+
+    drawConnection(`
+        M 460 310
+        C 475 310, 485 310, 500 310
+    `, 250);
+
+}
+
+
+/* =====================================
+   DATA INPUT NODE
+===================================== */
+
+function drawDataNode(data) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", "translate(760,85)");
+
+    node.append("rect")
+        .attr("width", 190)
+        .attr("height", 150)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", "#6478d9")
+        .attr("stroke-width", 1.5);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 28)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 15)
+        .attr("font-weight", 600)
+        .text("Input Data");
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 49)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 11)
+        .text("Python Lists");
+
+    const values = data.values.slice(0, 5);
+
+    values.forEach((value, index) => {
+
+        const cellX = 14 + index * 34;
+
+        const cell = node.append("g")
+            .attr("class", "value-cell");
+
+        cell.append("rect")
+            .attr("x", cellX)
+            .attr("y", 65)
+            .attr("width", 30)
+            .attr("height", 30)
+            .attr("rx", 5)
+            .attr("fill", "#253456")
+            .attr("stroke", "#6478d9");
+
+        cell.append("text")
+            .attr("x", cellX + 15)
+            .attr("y", 85)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#ffffff")
+            .attr("font-size", 11)
+            .text(value);
+
+    });
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 120)
+        .attr("fill", "#8294ff")
+        .attr("font-size", 10)
+        .text("Numerical Values");
+
+}
+
+
+/* =====================================
+   PYPLOT NODE
+===================================== */
+
+function drawPyplotNode() {
+
+    createNode(
+        760, 410, 190, 110,
+        "Pyplot",
+        "matplotlib.pyplot",
+        "CHART FUNCTIONS"
+    );
+
+}
+
+
+/* =====================================
+   CHART TYPE NODE
+===================================== */
+
+function drawChartTypeNode(data) {
+
+    const chartNames = {
+        bar: "Bar Chart",
+        line: "Line Chart",
+        pie: "Pie Chart",
+        scatter: "Scatter Plot"
+    };
+
+    createNode(
+        1010, 260, 180, 110,
+        chartNames[data.type],
+        "Selected Visualization",
+        "PLOT GENERATION"
+    );
+
+}
+
+
+/* =====================================
+   OUTPUT NODE
+===================================== */
+
+function drawOutputNode(image = null) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", "translate(1210,205)");
+
+    node.append("rect")
+        .attr("width", 175)
+        .attr("height", 190)
+        .attr("rx", 14)
+        .attr("fill", "#15332e")
+        .attr("stroke", "#55cba1")
+        .attr("stroke-width", 1.8);
+
+    node.append("text")
+        .attr("x", 12)
+        .attr("y", 25)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 14)
+        .attr("font-weight", 600)
+        .text("Matplotlib Output");
+
+    if (image) {
+
+        node.append("image")
+            .attr("x", 10)
+            .attr("y", 38)
+            .attr("width", 155)
+            .attr("height", 130)
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .attr("href", "data:image/png;base64," + image);
+
+    } else {
+
+        node.append("text")
+            .attr("x", 87)
+            .attr("y", 100)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#a3cdbd")
+            .attr("font-size", 12)
+            .text("Waiting for");
+
+        node.append("text")
+            .attr("x", 87)
+            .attr("y", 120)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#a3cdbd")
+            .attr("font-size", 12)
+            .text("Chart...");
+
+    }
+
+    node.append("text")
+        .attr("x", 12)
+        .attr("y", 180)
+        .attr("fill", "#55cba1")
+        .attr("font-size", 10)
+        .text("FINAL VISUALIZATION");
+
+}
+
+
+/* =====================================
+   COMPLETE WORKFLOW CONNECTIONS
+===================================== */
+
+function drawWorkflowConnections() {
+
+    drawConnection(`
+        M 690 285
+        C 725 285, 715 160, 760 160
+    `, 350);
+
+    drawConnection(`
+        M 690 335
+        C 725 335, 715 465, 760 465
+    `, 500);
+
+    drawConnection(`
+        M 950 160
+        C 990 160, 960 285, 1010 285
+    `, 650);
+
+    drawConnection(`
+        M 950 465
+        C 990 465, 960 340, 1010 340
+    `, 800);
+
+    drawConnection(`
+        M 1190 315
+        C 1200 315, 1200 315, 1210 315
+    `, 950, "#55cba1");
+
+}
+
+
+/* =====================================
+   COMPLETE VISUALIZATION
+===================================== */
+
+function drawVisualization(data, image = null) {
+
+    connectionLayer.selectAll("*").remove();
+
+    nodeLayer.selectAll("*").remove();
+
+    drawPythonContext();
+
+    drawDataNode(data);
+
+    drawPyplotNode();
+
+    drawChartTypeNode(data);
+
+    drawWorkflowConnections();
+
+    drawOutputNode(image);
+
+}
+
+
+/* =====================================
+   INITIAL VISUALIZATION
+===================================== */
+
+const initialData = {
+    labels: ["A", "B", "C", "D"],
+    values: [12, 18, 9, 22],
+    type: "bar"
+};
+
+// Automatically display the complete workflow on page load
+drawVisualization(initialData);
+
+
+/* =====================================
+   RESET / INITIAL STATE
+===================================== */
+
+updateStepExplanation(
+    "Python provides the foundation. Matplotlib is a Python library that uses data and Pyplot functions to create visualizations."
+);
+
+</script>
+
+
+<!-- =====================================
+     EXPLANATION SIDEBAR
+===================================== -->
+
+<script>
+
+/* =====================================
+   SIDEBAR ELEMENTS
+===================================== */
+
+const sidebar =
+    document.getElementById("explanationSidebar");
+
+const sidebarTitle =
+    document.getElementById("explanationTitle");
+
+const sidebarText =
+    document.getElementById("explanationText");
+
+const sidebarCategory =
+    document.getElementById("explanationCategory");
+
+const closeButton =
+    document.getElementById("closeExplanation");
+
+const graph =
+    document.getElementById("matplotlibGraph");
+
+
+/* =====================================
+   COMPONENT EXPLANATIONS
+===================================== */
+
+const explanations = {
+
+    "PYTHON": {
+        category: "PROGRAMMING LANGUAGE",
+        title: "Python",
+        text:
+            "Python is a high-level programming language used to develop applications, automate tasks, analyze data and build AI systems. Python provides the foundation on which libraries such as Matplotlib operate."
+    },
+
+    "PYTHON LIBRARY": {
+        category: "PYTHON ECOSYSTEM",
+        title: "Python Library",
+        text:
+            "A Python library is a collection of pre-written code that provides reusable functionality. Instead of writing every operation from scratch, developers use libraries to perform specific tasks. Matplotlib is a Python library designed for data visualization."
+    },
+
+    "MATPLOTLIB": {
+        category: "DATA VISUALIZATION LIBRARY",
+        title: "Matplotlib",
+        text:
+            "Matplotlib is a Python library used to create charts and graphs. It converts numerical data into visual representations. It is commonly used in data analysis, scientific computing and machine learning."
+    },
+
+    "INPUT DATA": {
+        category: "VISUALIZATION INPUT",
+        title: "Input Data",
+        text:
+            "Input data contains the numerical values that need to be visualized. These values can come from Python lists, NumPy arrays, Pandas DataFrames or other data sources."
+    },
+
+    "PYPLOT": {
+        category: "MATPLOTLIB MODULE",
+        title: "Pyplot",
+        text:
+            "Pyplot is a module inside Matplotlib. It provides functions such as plt.plot(), plt.bar(), plt.pie() and plt.scatter() to create different types of charts."
+    },
+
+    "BAR CHART": {
+        category: "CHART TYPE",
+        title: "Bar Chart",
+        text:
+            "A bar chart represents values using rectangular bars. It is useful for comparing different categories, such as students' marks, product sales or departmental performance."
+    },
+
+    "LINE CHART": {
+        category: "CHART TYPE",
+        title: "Line Chart",
+        text:
+            "A line chart connects data points with lines. It is useful for displaying trends and changes over time, such as monthly sales or temperature variations."
+    },
+
+    "PIE CHART": {
+        category: "CHART TYPE",
+        title: "Pie Chart",
+        text:
+            "A pie chart displays numerical data as slices of a circle. Each slice represents a proportion of the total. It is useful for showing percentages and category distributions."
+    },
+
+    "SCATTER PLOT": {
+        category: "CHART TYPE",
+        title: "Scatter Plot",
+        text:
+            "A scatter plot displays individual observations as points on a two-dimensional graph. It helps identify relationships and patterns between two numerical variables."
+    },
+
+    "MATPLOTLIB OUTPUT": {
+        category: "FINAL RESULT",
+        title: "Matplotlib Output",
+        text:
+            "This is the final visualization generated by Python Matplotlib. Matplotlib receives the data, applies the selected plotting function and produces the chart."
+    }
+
+};
+
+
+/* =====================================
+   OPEN SIDEBAR
+===================================== */
+
+function openExplanation(title, customText = null) {
+
+    const key = title.trim().toUpperCase();
+
+    const information = explanations[key];
+
+    if (information) {
+
+        sidebarCategory.textContent =
+            information.category;
+
+        sidebarTitle.textContent =
+            information.title;
+
+        sidebarText.textContent =
+            information.text;
+
+    } else {
+
+        sidebarCategory.textContent =
+            "MATPLOTLIB COMPONENT";
+
+        sidebarTitle.textContent = title;
+
+        sidebarText.textContent =
+            customText ||
+            "This component is part of the Matplotlib visualization workflow.";
+
+    }
+
+    sidebar.classList.add("active");
+
+    sidebar.setAttribute("aria-hidden", "false");
+
+}
+
+
+/* =====================================
+   CLOSE SIDEBAR
+===================================== */
+
+function closeExplanation() {
+
+    sidebar.classList.remove("active");
+
+    sidebar.setAttribute("aria-hidden", "true");
+
+}
+
+closeButton.addEventListener(
+    "click",
+    closeExplanation
+);
+
+
+/* =====================================
+   CLICK ON VISUALIZATION NODES
+===================================== */
+
+graph.addEventListener("click", function(event) {
+
+    const clickedNode =
+        event.target.closest(".visual-node");
+
+    const clickedCell =
+        event.target.closest(".value-cell");
+
+    if (clickedCell) {
+
+        const valueElement =
+            clickedCell.querySelector("text");
+
+        const valueText =
+            valueElement ? valueElement.textContent : "Value";
+
+        openExplanation(
+            "Data Value",
+            "This numerical value is " + valueText +
+            ". Matplotlib uses input values to construct the selected visualization."
+        );
+
+        return;
+
+    }
+
+    if (clickedNode) {
+
+        const heading =
+            clickedNode.querySelector("text");
+
+        if (!heading) return;
+
+        const title =
+            heading.textContent.trim();
+
+        openExplanation(title);
+
+    }
+
+});
+
+</script>
+
+
+<!-- =====================================
+     PYTHON CODE DISPLAY
+===================================== -->
+
+<section class="theory-section">
+
+    <h2>Python Code Behind Matplotlib</h2>
+
+    <p>
+        The following code represents the Python instructions
+        executed by the interactive chart generator.
+    </p>
+
+    <pre><code id="generatedPythonCode">import matplotlib.pyplot as plt
+
+labels = ["A", "B", "C", "D"]
+values = [12, 18, 9, 22]
+
+plt.bar(labels, values)
+
+plt.title("Matplotlib Visualization")
+plt.xlabel("Categories")
+plt.ylabel("Values")
+
+plt.show()</code></pre>
+
+    <p>
+        The code updates when you select a different chart type
+        and generate a new visualization.
+    </p>
+
+</section>
+
+</body>
+</html>
