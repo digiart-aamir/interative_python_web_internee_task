@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Structure Intro | Interactive Explainer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#101114;color:#eeeeef;font-family:Arial,Helvetica,sans-serif}
+.explainer-header{min-height:76px;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#18191e;border-bottom:1px solid #303139}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.header-label{font-size:12px;color:#a5a6ad}
+.visualization-section{height:100vh;min-height:680px;padding:18px 24px 16px;display:flex;flex-direction:column;overflow:hidden}
+.visualization-heading{text-align:center;padding:5px 0 12px;flex-shrink:0}
+.visualization-heading h1{font-size:25px;font-weight:600;margin-bottom:6px}
+.visualization-heading p{color:#a2a3aa;font-size:13px;line-height:1.6}
+#visualization{flex:1;min-height:0;width:100%;position:relative;overflow:hidden;background:#15161b;border:1px solid #292a32;border-radius:10px}
+#dataGraph{width:100%;height:100%;display:block}
+.flow-line{fill:none;stroke-width:2.5;stroke-dasharray:7 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.node{cursor:pointer;outline:none}
+.node rect{fill:#151d32;stroke-width:1.8;transition:fill .2s,stroke-width .2s,filter .2s}
+.node:hover rect,.node:focus rect{fill:#202d4a;stroke-width:3;filter:brightness(1.2)}
+.node text{pointer-events:none}
+.node-title{fill:#fff;font-size:17px;font-weight:600}
+.node-subtitle{fill:#a8b4d2;font-size:11px}
+.node-tag{font-size:9px;font-weight:700;letter-spacing:1.1px}
+.explanation-sidebar{position:absolute;top:0;right:0;width:340px;max-width:85%;height:100%;padding:65px 25px 25px;background:#20222a;border-left:1px solid #414450;box-shadow:-12px 0 35px rgba(0,0,0,.35);z-index:10;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s ease;overflow-y:auto}
+.explanation-sidebar.active{transform:translateX(0);visibility:visible}
+#explanationCategory{display:block;color:#91a3ff;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:18px}
+#explanationTitle{font-size:24px;font-weight:600;line-height:1.4;margin-bottom:18px}
+#explanationText{color:#c0c2cb;font-size:14px;line-height:1.9}
+.close-sidebar{position:absolute;top:16px;right:18px;width:34px;height:34px;border:none;border-radius:50%;background:#343743;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+#stepExplanation{min-height:48px;margin-top:10px;padding:13px 16px;background:#191a20;border:1px solid #303139;border-radius:8px;color:#c7c8ce;font-size:13px;text-align:center;flex-shrink:0}
+.theory-section{max-width:950px;margin:0 auto;padding:65px 25px 100px;line-height:1.8}
+.theory-section h2{font-size:30px;margin-bottom:18px;color:#f1f1f3}
+.theory-section h3{font-size:21px;margin:34px 0 10px;color:#eeeeef}
+.theory-section h4{font-size:16px;margin:20px 0 8px}
+.theory-section p,.theory-section li{color:#b8b9c0;margin-bottom:12px;font-size:15px}
+.theory-section ul{padding-left:24px}
+.theory-section pre{background:#1b1c22;border:1px solid #33343c;border-radius:8px;padding:20px;overflow-x:auto;color:#b6d5ff;margin:15px 0}
+.theory-section code{font-family:Consolas,monospace;color:#c7d8ff}
+.note{padding:14px 17px;background:#191a20;border-left:3px solid #6478d9;color:#c0c2cb;margin:18px 0;border-radius:4px}
+.concept-flow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0;padding:22px;background:#191a20;border:1px solid #303139;border-radius:9px}
+.concept-flow span{padding:10px 15px;border:1px solid #6478d9;border-radius:7px;background:#20243a;color:#e9eaff;font-size:14px}
+.concept-flow b{color:#8294ff;font-size:20px}
+.page-footer{text-align:center;padding:22px;color:#777984;border-top:1px solid #292a32;font-size:12px}
+@media(max-width:900px){
+ .explainer-header{justify-content:center;text-align:center}
+ .visualization-section{padding:12px 10px}
+ .visualization-heading h1{font-size:22px}
+ #visualization{overflow-x:auto}
+ #dataGraph{min-width:1050px}
+ .theory-section{padding:45px 18px 70px}
+}
+@media(max-width:600px){.visualization-section{min-height:650px}.explanation-sidebar{width:290px}.theory-section h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="explainer-header">
+  <div class="brand">Python Fundamentals</div>
+  <div class="header-label">INTERACTIVE EXPLAINER</div>
+</header>
+
+<main>
+<section class="visualization-section">
+  <div class="visualization-heading">
+    <h1>Introduction to Data Structures</h1>
+    <p>Follow the flow from Python to Python Fundamentals, then explore the Data Structures topics.</p>
+  </div>
+
+  <div id="visualization">
+    <svg id="dataGraph" viewBox="0 0 1500 650" preserveAspectRatio="xMidYMid meet"
+         role="img" aria-label="Python connected to Python Fundamentals, Data Structures, Lists, Tuples, Sets and Dictionary">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" fill="#8294ff"/>
+        </marker>
+      </defs>
+
+      <!-- Horizontal foundation flow -->
+      <path class="flow-line" d="M190 325H245" stroke="#8294ff" marker-end="url(#arr)"/>
+      <path class="flow-line" d="M445 325H500" stroke="#8294ff" marker-end="url(#arr)"/>
+      <path class="flow-line" d="M710 325H790" stroke="#8294ff" marker-end="url(#arr)"/>
+
+      <!-- Distribution from Data Structures to four topic labels -->
+      <path class="flow-line" d="M790 325H835V130H900" stroke="#8294ff" marker-end="url(#arr)"/>
+      <path class="flow-line" d="M790 325H900" stroke="#55cba1" marker-end="url(#arr)"/>
+      <path class="flow-line" d="M790 325H835V520H900" stroke="#d6a2ff" marker-end="url(#arr)"/>
+      <path class="flow-line" d="M835 130V520" stroke="#8294ff" opacity=".65"/>
+
+      <!-- Python -->
+      <g class="node" tabindex="0" role="button" data-node="Python">
+        <rect x="30" y="275" width="160" height="100" rx="14" stroke="#8294ff"/>
+        <text class="node-title" x="110" y="320" text-anchor="middle">Python</text>
+        <text class="node-tag" x="110" y="345" text-anchor="middle" fill="#8294ff">LANGUAGE</text>
+      </g>
+
+      <!-- Python Fundamentals -->
+      <g class="node" tabindex="0" role="button" data-node="Python Fundamentals">
+        <rect x="245" y="275" width="200" height="100" rx="14" stroke="#55cba1"/>
+        <text class="node-title" x="345" y="315" text-anchor="middle">Python</text>
+        <text class="node-title" x="345" y="338" text-anchor="middle">Fundamentals</text>
+      </g>
+
+      <!-- Data Structures -->
+      <g class="node" tabindex="0" role="button" data-node="Data Structures">
+        <rect x="500" y="275" width="210" height="100" rx="14" stroke="#8294ff"/>
+        <text class="node-title" x="605" y="320" text-anchor="middle">Data Structures</text>
+        <text class="node-tag" x="605" y="345" text-anchor="middle" fill="#8294ff">OVERVIEW</text>
+      </g>
+
+      <!-- Four names only; detailed explanations remain on their own pages -->
+      <g class="node" tabindex="0" role="button" data-node="Lists">
+        <rect x="900" y="90" width="230" height="80" rx="13" stroke="#8294ff"/>
+        <text class="node-title" x="1015" y="138" text-anchor="middle">Lists</text>
+      </g>
+      <g class="node" tabindex="0" role="button" data-node="Tuples">
+        <rect x="900" y="220" width="230" height="80" rx="13" stroke="#55cba1"/>
+        <text class="node-title" x="1015" y="268" text-anchor="middle">Tuples</text>
+      </g>
+      <g class="node" tabindex="0" role="button" data-node="Sets">
+        <rect x="900" y="350" width="230" height="80" rx="13" stroke="#d6a2ff"/>
+        <text class="node-title" x="1015" y="398" text-anchor="middle">Sets</text>
+      </g>
+      <g class="node" tabindex="0" role="button" data-node="Dictionary">
+        <rect x="900" y="480" width="230" height="80" rx="13" stroke="#ffbd78"/>
+        <text class="node-title" x="1015" y="528" text-anchor="middle">Dictionary</text>
+      </g>
+    </svg>
+
+    <aside id="explanationSidebar" class="explanation-sidebar" aria-hidden="true">
+      <button id="closeExplanation" class="close-sidebar" aria-label="Close explanation">×</button>
+      <span id="explanationCategory">OVERVIEW</span>
+      <h2 id="explanationTitle">Explore a Component</h2>
+      <p id="explanationText">Click any component to understand its role in the diagram.</p>
+    </aside>
+  </div>
+
+  <div id="stepExplanation">Click any node to explore it. Scroll down for the introduction and theory.</div>
+</section>
+
+<section class="theory-section">
+  <h2>Introduction to Data Structures</h2>
+  <p>When a program works with information, it needs a way to keep that information organized. A program may handle a single value, or it may need to manage many related values together. This is where data structures become useful.</p>
+
+  <h3>1. What are Data Structures?</h3>
+  <p>A data structure is a way of organizing, storing and managing data in a computer so that it can be accessed and used efficiently. It gives data a clear arrangement instead of keeping information in an unorganized form.</p>
+  <p>In Python, data structures help programmers store collections of values and work with them through simple, readable code.</p>
+
+  <div class="concept-flow" aria-label="Data structure process">
+    <span>Collect Data</span><b>→</b>
+    <span>Organize Data</span><b>→</b>
+    <span>Store Data</span><b>→</b>
+    <span>Access and Use</span>
+  </div>
+
+  <h3>2. Why Do We Need Data Structures?</h3>
+  <p>Imagine a program that stores the names of students, product prices, or the items in a shopping cart. Keeping each value in a separate variable can become difficult as the amount of information grows.</p>
+  <p>Data structures make it easier to handle related information together. They help programs remain organized and make common data operations easier to perform.</p>
+  <ul>
+    <li><strong>Organization:</strong> Keep related information arranged in a meaningful way.</li>
+    <li><strong>Access:</strong> Retrieve the information a program needs.</li>
+    <li><strong>Management:</strong> Add, update, remove or process stored information.</li>
+    <li><strong>Efficiency:</strong> Choose an appropriate way to work with data as a program grows.</li>
+    <li><strong>Code clarity:</strong> Make programs easier to read, maintain and understand.</li>
+  </ul>
+
+  <h3>3. Data Structures in Python</h3>
+  <p>Python provides built-in data structures that allow developers to store and manage groups of values. This introductory section presents the names of four important Python data structures. Each one has its own dedicated page in this learning hub.</p>
+
+  <div class="concept-flow">
+    <span>Lists</span>
+    <span>Tuples</span>
+    <span>Sets</span>
+    <span>Dictionary</span>
+  </div>
+  <div class="note">The four names above are shown here as an overview only. Their individual concepts, working, examples and operations are covered on their separate explainer pages.</div>
+
+  <h3>4. How Data Structures Fit into a Python Program</h3>
+  <p>A Python program receives or creates data, stores it in a suitable structure, and then performs operations on that data to produce a useful result.</p>
+  <p>For example, a student management application may need to keep student information, update records, find a particular entry and display results. Data structures provide the organization that makes these tasks manageable.</p>
+
+  <h3>5. Choosing a Suitable Data Structure</h3>
+  <p>Before selecting a data structure, a programmer should think about what the application needs to do with its data. The best choice depends on the purpose of the program and the operations it performs most often.</p>
+  <ul>
+    <li>What kind of information does the program need to store?</li>
+    <li>How will the program access or search for that information?</li>
+    <li>Will the stored information need to be updated?</li>
+    <li>How much data will the application handle?</li>
+    <li>Which arrangement makes the code easier to maintain?</li>
+  </ul>
+
+  <h3>6. Real-World Uses</h3>
+  <p>Data structures are used in almost every type of software. They help applications manage information in a structured and predictable way.</p>
+  <ul>
+    <li><strong>Student systems:</strong> Managing student records and academic information.</li>
+    <li><strong>Shopping applications:</strong> Organizing product and cart information.</li>
+    <li><strong>Banking software:</strong> Managing customer and transaction records.</li>
+    <li><strong>Web applications:</strong> Handling information received from users and servers.</li>
+    <li><strong>Data analysis:</strong> Organizing information before processing and analysis.</li>
+  </ul>
+
+  <h3>7. Key Takeaway</h3>
+  <p>Data structures are a fundamental part of programming because they provide organized ways to store and manage information. Understanding their purpose helps developers write clearer programs and choose suitable ways to handle data.</p>
+  <div class="note">Use the diagram at the top as the topic map, then open the individual pages to study each data structure in detail.</div>
+</section>
+</main>
+
+<footer class="page-footer">Python Fundamentals · Data Structure Introduction</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const EX = {
+  "Python": [
+    "PROGRAMMING LANGUAGE",
+    "Python",
+    "Python is a high-level, general-purpose programming language. It is used to build applications, automate tasks, work with data and develop many kinds of software."
+  ],
+  "Python Fundamentals": [
+    "CORE CONCEPTS",
+    "Python Fundamentals",
+    "Python Fundamentals are the basic concepts and building blocks used to write Python programs. They provide the foundation for learning how Python code is structured and executed."
+  ],
+  "Data Structures": [
+    "PYTHON FUNDAMENTALS",
+    "Data Structures",
+    "Data structures are ways of organizing, storing and managing data so a program can access and use it. Python includes built-in structures for working with collections of information."
+  ],
+  "Lists": [
+    "DATA STRUCTURE TOPIC",
+    "Lists",
+    "Lists is one of the four built-in data structure types in Python. This node identifies Lists as one way Python programs can organize collections of data."
+  ],
+  "Tuples": [
+    "DATA STRUCTURE TOPIC",
+    "Tuples",
+    "Tuples is one of the four built-in data structure types in Python. This node identifies Tuples as one way Python programs can organize collections of data."
+  ],
+  "Sets": [
+    "DATA STRUCTURE TOPIC",
+    "Sets",
+    "Sets is one of the four built-in data structure types in Python. This node identifies Sets as one way Python programs can organize collections of data."
+  ],
+  "Dictionary": [
+    "DATA STRUCTURE TOPIC",
+    "Dictionary",
+    "Dictionary is one of the four built-in data structure types in Python. This node identifies Dictionary as one way Python programs can organize collections of data."
+  ]
+};
+const sidebar = $("explanationSidebar");
+
+function openExplanation(name) {
+  const item = EX[name];
+  if (!item) return;
+  $("explanationCategory").textContent = item[0];
+  $("explanationTitle").textContent = item[1];
+  $("explanationText").textContent = item[2];
+
+  sidebar.classList.add("active");
+  sidebar.setAttribute("aria-hidden", "false");
+  $("stepExplanation").textContent = name + " selected. Its explanation is open in the side panel.";
+}
+
+function closeExplanation() {
+  sidebar.classList.remove("active");
+  sidebar.setAttribute("aria-hidden", "true");
+}
+
+document.querySelectorAll(".node").forEach(node => {
+  node.addEventListener("click", () => openExplanation(node.dataset.node));
+  node.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openExplanation(node.dataset.node);
+    }
+  });
+});
+$("closeExplanation").addEventListener("click", closeExplanation);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeExplanation();
+});
+</script>
+</body>
+</html>

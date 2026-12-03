@@ -4,20 +4,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Python Data Structures | Interactive Explainer</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://d3js.org/d3.v7.min.js"></script>
+<title>Python Data Structures</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
-    --primary: #7955d9;
-    --primary-dark: #5d3eb4;
-    --bg: #f5f6fb;
-    --card: #ffffff;
-    --text: #202033;
-    --muted: #74748a;
-    --border: #e9e7f2;
+    --purple: #7657d5;
+    --dark: #292442;
+    --muted: #858199;
+    --background: #f8f7fc;
 }
 
 * {
@@ -28,8 +24,8 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    background: var(--background);
+    color: var(--dark);
 }
 
 .app {
@@ -38,437 +34,482 @@ body {
 }
 
 /* SIDEBAR */
+
 .sidebar {
-    width: 245px;
+    width: 255px;
     background: #fff;
-    border-right: 1px solid var(--border);
-    padding: 25px 17px;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
+    border-right: 1px solid #eeebf5;
+    padding: 30px 20px;
+    flex-shrink: 0;
 }
 
 .logo {
-    font-size: 21px;
-    font-weight: 800;
-    color: var(--primary);
-    padding: 5px 12px 30px;
-}
-
-.nav-label {
-    color: #aaa7b9;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    padding: 12px;
-}
-
-.nav-link {
     display: flex;
     align-items: center;
     gap: 12px;
-    text-decoration: none;
-    color: #77758a;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 5px;
-    transition: .2s;
+    margin-bottom: 55px;
+    padding-left: 5px;
 }
 
-.nav-link:hover,
-.nav-link.active {
-    background: #f0ebff;
-    color: var(--primary);
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #7959d7, #a58bea);
+    color: white;
+    font-size: 23px;
+    box-shadow: 0 7px 16px #7959d733;
+}
+
+.logo h2 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.logo p {
+    color: #aaa5ba;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.nav-heading {
+    color: #aaa5b9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin: 0 0 15px 12px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 15px;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #77738b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.nav-btn span {
+    font-size: 18px;
+}
+
+.nav-btn:hover {
+    background: #f5f1ff;
+    color: var(--purple);
+    transform: translateX(3px);
+}
+
+.nav-btn.active {
+    background: linear-gradient(110deg, #eee9ff, #f5f1ff);
+    color: #694bc4;
+    box-shadow: inset 3px 0 #7959d7;
+}
+
+.sidebar-note {
+    margin-top: 55px;
+    padding: 18px 15px;
+    border-radius: 15px;
+    background: #f7f4ff;
+}
+
+.sidebar-note .note-icon {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.sidebar-note h4 {
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.sidebar-note p {
+    font-size: 10px;
+    color: #918ba5;
+    line-height: 1.7;
 }
 
 /* MAIN */
+
 .main {
-    margin-left: 245px;
-    width: calc(100% - 245px);
-    padding: 25px 35px 50px;
+    flex: 1;
+    min-width: 0;
+    padding: 30px 42px;
 }
 
 .topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 25px;
+    margin-bottom: 27px;
 }
 
 .breadcrumb {
     font-size: 12px;
-    color: var(--muted);
+    color: #9994a9;
 }
 
-.status {
-    font-size: 11px;
-    background: #e9f8ef;
-    color: #269653;
-    padding: 8px 13px;
-    border-radius: 20px;
-    font-weight: 700;
+.top-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid #eeebf5;
+    border-radius: 30px;
+    padding: 9px 15px;
+    color: #7457cb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #57c99a;
 }
 
 /* HERO */
+
 .hero {
-    background: linear-gradient(120deg, #6845c5, #9673ed);
-    border-radius: 20px;
-    padding: 38px;
-    color: white;
-    margin-bottom: 28px;
     position: relative;
     overflow: hidden;
+    padding: 42px 42px;
+    border-radius: 23px;
+    color: white;
+    background: linear-gradient(115deg, #6549bd 0%, #8769dd 55%, #a58ce9 100%);
+    margin-bottom: 35px;
+    box-shadow: 0 13px 30px #7959d72b;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    right: -45px;
+    top: -115px;
 }
 
 .hero::after {
-    content: "{}";
+    content: "";
     position: absolute;
-    right: 45px;
-    top: 5px;
-    font-size: 150px;
-    font-weight: 800;
-    opacity: .12;
+    width: 190px;
+    height: 190px;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    right: 70px;
+    bottom: -130px;
 }
 
-.hero-tag {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    opacity: .8;
-    margin-bottom: 15px;
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid #ffffff40;
+    background: #ffffff17;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
 }
 
 .hero h1 {
-    font-size: 32px;
+    font-size: 34px;
     font-weight: 800;
-    margin-bottom: 12px;
-}
-
-.hero p {
-    font-size: 14px;
-    line-height: 1.8;
-    max-width: 650px;
-    opacity: .92;
-}
-
-/* SECTIONS */
-.section {
-    margin-bottom: 30px;
-}
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 17px;
-}
-
-.section-heading h2 {
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.section-heading span {
-    color: var(--primary);
-    font-size: 20px;
-}
-
-.intro {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 23px;
-    line-height: 1.8;
-    color: #68677b;
-    font-size: 13px;
-    margin-bottom: 17px;
-}
-
-.intro strong {
-    color: var(--primary-dark);
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.info-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 21px;
-    transition: .2s;
-}
-
-.info-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px #33205b0d;
-}
-
-.info-icon {
-    width: 39px;
-    height: 39px;
-    background: #f0ebff;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 11px;
-    font-size: 18px;
+    letter-spacing: -1.2px;
+    line-height: 1.3;
     margin-bottom: 13px;
 }
 
-.info-card h3 {
-    font-size: 14px;
-    margin-bottom: 8px;
+.hero p {
+    max-width: 520px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #f0eaff;
 }
 
-.info-card p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-/* WORKFLOW */
-.workflow-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-}
-
-.workflow-description {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.8;
-    margin-bottom: 20px;
-}
-
-.flow {
+.hero-bottom {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
     gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
 }
 
-.flow-box {
-    min-width: 125px;
-    text-align: center;
-    padding: 16px 12px;
-    border-radius: 12px;
-    background: #f5f1ff;
-    border: 1px solid #e5dcff;
-}
-
-.flow-box strong {
-    display: block;
-    color: var(--primary-dark);
-    font-size: 12px;
-    margin-bottom: 6px;
-}
-
-.flow-box small {
+.hero-pill {
+    background: #ffffff20;
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    padding: 9px 13px;
     font-size: 10px;
-    color: var(--muted);
+    font-weight: 600;
 }
 
-.flow-arrow {
-    color: var(--primary);
-    font-size: 22px;
-    font-weight: 800;
-}
+/* TOPIC SECTION */
 
-.workflow-detail {
-    margin-top: 20px;
-    padding: 15px;
-    background: #faf9ff;
-    border-radius: 11px;
-    color: #77758a;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-/* INTERACTIVE VISUALIZATION */
-.visual-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px;
-}
-
-.visual-top {
+.section-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
+    gap: 18px;
+    margin-bottom: 22px;
 }
 
-.visual-top h3 {
-    font-size: 14px;
+.section-title h2 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.5px;
 }
 
-.visual-top button {
-    border: none;
-    background: var(--primary);
-    color: white;
-    border-radius: 8px;
-    padding: 9px 14px;
+.section-title p {
+    color: #9994a9;
     font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
+    margin-top: 6px;
 }
 
-.visual-top button:hover {
-    background: var(--primary-dark);
-}
-
-#visualization {
-    width: 100%;
-    min-height: 260px;
-    display: block;
-}
-
-.visual-note {
-    padding: 13px;
-    border-radius: 10px;
-    background: #f6f3ff;
-    color: #69647d;
+.search-box {
+    width: 245px;
+    padding: 12px 15px;
+    background: white;
+    border: 1px solid #eae6f2;
+    border-radius: 11px;
+    outline: none;
+    font-family: inherit;
     font-size: 11px;
-    line-height: 1.8;
+    transition: .2s;
 }
 
-/* TYPES */
-.types-grid {
+.search-box:focus {
+    border-color: #9c83e7;
+    box-shadow: 0 0 0 3px #eee8ff;
+}
+
+/* CARDS */
+
+.cards {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
-.type-card {
-    display: block;
+.card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 205px;
+    padding: 21px;
+    border-radius: 17px;
+    background: white;
+    border: 1px solid #eeebf4;
     text-decoration: none;
     color: inherit;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px;
-    transition: .25s;
-    position: relative;
+    transition: .25s ease;
 }
 
-.type-card:hover {
-    transform: translateY(-5px);
-    border-color: #c8b8f5;
-    box-shadow: 0 10px 25px #33205b12;
+.card:hover {
+    transform: translateY(-6px);
+    border-color: #d7cafa;
+    box-shadow: 0 14px 28px #46327a12;
 }
 
-.type-icon {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f0ebff;
-    color: var(--primary);
-    border-radius: 12px;
-    font-size: 20px;
-    margin-bottom: 14px;
-}
-
-.type-card h3 {
-    font-size: 16px;
-    margin-bottom: 8px;
-}
-
-.type-card p {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.8;
-    margin-bottom: 15px;
-}
-
-.type-link {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--primary);
-}
-
-.type-card .arrow {
+.card::after {
+    content: "";
     position: absolute;
-    right: 20px;
-    top: 22px;
-    color: #a28be1;
-    font-size: 19px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    right: -45px;
+    top: -45px;
+    opacity: .45;
+    transition: .3s;
 }
 
-/* NOTE AND FOOTER */
-.note {
-    background: #fff8e9;
-    border: 1px solid #f4e6c4;
-    border-radius: 13px;
-    padding: 17px;
-    color: #88713e;
-    font-size: 12px;
+.card:hover::after {
+    transform: scale(1.5);
+}
+
+.art {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.c-purple .art { background: #eee8ff; }
+.c-blue .art { background: #e6f1ff; }
+.c-pink .art { background: #ffebf2; }
+.c-green .art { background: #e6f7ee; }
+.c-orange .art { background: #fff0e3; }
+.c-yellow .art { background: #fff7dc; }
+
+.c-purple::after { background: #eee8ff; }
+.c-blue::after { background: #e6f1ff; }
+.c-pink::after { background: #ffebf2; }
+.c-green::after { background: #e6f7ee; }
+.c-orange::after { background: #fff0e3; }
+.c-yellow::after { background: #fff7dc; }
+
+.card h3 {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    color: #34304b;
+}
+
+.card p {
+    color: #918ba2;
+    font-size: 10px;
     line-height: 1.8;
 }
 
-footer {
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f0edf5;
+    padding-top: 13px;
+    margin-top: 18px;
+}
+
+.card-footer span:first-child {
+    color: #9992ac;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.card-footer span:last-child {
+    color: #795bd0;
+    font-size: 16px;
+    transition: .2s;
+}
+
+.card:hover .card-footer span:last-child {
+    transform: translate(3px, -3px);
+}
+
+.empty {
+    display: none;
+    grid-column: 1 / -1;
+    padding: 50px 15px;
     text-align: center;
-    padding: 25px 0 5px;
-    color: #aaa7b9;
-    font-size: 11px;
+    color: #9992aa;
+    background: white;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+.footer {
+    margin-top: 40px;
+    padding: 18px 0;
+    border-top: 1px solid #eeebf4;
+    text-align: center;
+    color: #aaa5b6;
+    font-size: 10px;
 }
 
 /* RESPONSIVE */
-@media(max-width: 850px) {
-    .sidebar {
-        width: 200px;
+
+@media (max-width: 1100px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .main {
-        margin-left: 200px;
-        width: calc(100% - 200px);
-        padding: 22px;
+        padding: 28px;
     }
 }
 
-@media(max-width: 650px) {
+@media (max-width: 700px) {
+    .app {
+        flex-direction: column;
+    }
+
     .sidebar {
+        width: 100%;
+        padding: 18px;
+        border-right: none;
+        border-bottom: 1px solid #eeebf5;
+    }
+
+    .logo {
+        margin-bottom: 20px;
+    }
+
+    .nav-heading {
+        display: none;
+    }
+
+    .nav-btn {
+        display: inline-flex;
+        width: auto;
+        margin-bottom: 0;
+        margin-right: 4px;
+        padding: 11px;
+        font-size: 11px;
+    }
+
+    .sidebar-note {
         display: none;
     }
 
     .main {
-        margin-left: 0;
-        width: 100%;
-        padding: 16px;
+        padding: 20px 16px;
     }
 
     .hero {
-        padding: 27px;
+        padding: 29px 23px;
     }
 
     .hero h1 {
         font-size: 25px;
     }
 
-    .grid,
-    .types-grid {
+    .hero p {
+        font-size: 11px;
+    }
+
+    .section-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .cards {
         grid-template-columns: 1fr;
     }
 
-    .flow {
-        flex-direction: column;
-    }
-
-    .flow-arrow {
-        transform: rotate(90deg);
+    .top-tag {
+        font-size: 9px;
     }
 }
 </style>
@@ -478,376 +519,277 @@ footer {
 
 <div class="app">
 
-<aside class="sidebar">
-    <div class="logo">Python Hub</div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    <div class="nav-label">LEARNING HUB</div>
-
-    <a href="./index.html" class="nav-link">⌂ Dashboard</a>
-    <a href="./index.html" class="nav-link">⌘ Python Libraries</a>
-
-    <div class="nav-label">PYTHON FUNDAMENTALS</div>
-
-    <a href="./data_structure.html" class="nav-link active">▦ Data Structures</a>
-    <a href="./lists.html" class="nav-link">☷ Lists</a>
-    <a href="./tuples.html" class="nav-link">▤ Tuples</a>
-    <a href="./sets.html" class="nav-link">◈ Sets</a>
-    <a href="./dictionary.html" class="nav-link">▣ Dictionary</a>
-</aside>
-
-<main class="main">
-
-    <div class="topbar">
-        <div class="breadcrumb">Python Fundamentals / Data Structures</div>
-        <div class="status">● Interactive Learning</div>
-    </div>
-
-    <section class="hero">
-        <div class="hero-tag">PYTHON FUNDAMENTALS</div>
-        <h1>Understanding Data Structures</h1>
-        <p>
-            Learn how data is organized, stored, accessed and managed in Python.
-            Explore the four fundamental data structures through explanations
-            and interactive visualizations.
-        </p>
-    </section>
-
-    <!-- INTRODUCTION -->
-    <section class="section">
-        <div class="section-heading">
-            <span>▦</span>
-            <h2>What are Data Structures?</h2>
+        <div class="logo">
+            <div class="logo-icon">📘</div>
+            <div>
+                <h2>Python Hub</h2>
+                <p>INTERACTIVE LEARNING</p>
+            </div>
         </div>
 
-        <div class="intro">
-            A <strong>Data Structure</strong> is a way of organizing and storing
-            data in a computer so that it can be accessed, updated and managed
-            efficiently.
+        <div class="nav-heading">LEARNING MENU</div>
 
-            <br><br>
+        <button class="nav-btn active" data-filter="all">
+            <span>▦</span> All Topics
+        </button>
 
-            Imagine a school that has hundreds of students. If all student
-            information is stored randomly, finding a particular student's
-            record becomes difficult. But if the information is organized
-            properly, it becomes much easier to find and manage.
+        <button class="nav-btn" data-filter="overview">
+            <span>🧩</span> Overview
+        </button>
 
-            <br><br>
+        <button class="nav-btn" data-filter="structures">
+            <span>📦</span> Data Structures
+        </button>
 
-            This is exactly what data structures do: they give data a proper
-            arrangement so that programs can work with it efficiently.
+        <div class="sidebar-note">
+            <div class="note-icon">💡</div>
+            <h4>Keep Learning!</h4>
+            <p>Explore Python data structures visually and understand how data is organized step by step.</p>
         </div>
 
-        <div class="grid">
+    </aside>
 
-            <div class="info-card">
-                <div class="info-icon">▤</div>
-                <h3>Organize Information</h3>
-                <p>
-                    Data structures arrange information in a meaningful
-                    format instead of keeping everything randomly.
-                </p>
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="topbar">
+            <p class="breadcrumb">Home / Python / Data Structures</p>
+
+            <div class="top-tag">
+                <span class="status-dot"></span>
+                PYTHON DATA STRUCTURES
             </div>
-
-            <div class="info-card">
-                <div class="info-icon">⌕</div>
-                <h3>Easy Data Access</h3>
-                <p>
-                    They help programs find and retrieve specific information
-                    whenever it is needed.
-                </p>
-            </div>
-
-            <div class="info-card">
-                <div class="info-icon">↻</div>
-                <h3>Manage Data</h3>
-                <p>
-                    Programs can add, remove, update and modify information
-                    using different data structures.
-                </p>
-            </div>
-
-            <div class="info-card">
-                <div class="info-icon">⚡</div>
-                <h3>Improve Efficiency</h3>
-                <p>
-                    Choosing the right structure can make operations faster
-                    and help manage large amounts of information.
-                </p>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section class="section">
-        <div class="section-heading">
-            <span>⚙</span>
-            <h2>How Does a Data Structure Work?</h2>
         </div>
 
-        <div class="workflow-card">
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-content">
 
-            <p class="workflow-description">
-                A program receives data, organizes it into a suitable
-                structure and then performs operations whenever required.
-                The following flow explains this process:
-            </p>
-
-            <div class="flow">
-
-                <div class="flow-box">
-                    <strong>Raw Data</strong>
-                    <small>Information enters</small>
+                <div class="hero-label">
+                    PYTHON LEARNING HUB
                 </div>
 
-                <div class="flow-arrow">→</div>
+                <h1>Understand Data,<br>One Structure at a Time.</h1>
 
-                <div class="flow-box">
-                    <strong>Choose Structure</strong>
-                    <small>Select suitable type</small>
-                </div>
+                <p>
+                    Explore how Python stores, organizes and manages data.
+                    Start with the introduction, then open each data structure
+                    to understand its purpose and how it works through
+                    interactive visual explanations.
+                </p>
 
-                <div class="flow-arrow">→</div>
-
-                <div class="flow-box">
-                    <strong>Store Data</strong>
-                    <small>Organize information</small>
-                </div>
-
-                <div class="flow-arrow">→</div>
-
-                <div class="flow-box">
-                    <strong>Perform Operations</strong>
-                    <small>Access or modify</small>
-                </div>
-
-                <div class="flow-arrow">→</div>
-
-                <div class="flow-box">
-                    <strong>Get Result</strong>
-                    <small>Use required data</small>
+                <div class="hero-bottom">
+                    <div class="hero-pill">✦ Visual Learning</div>
+                    <div class="hero-pill">✦ Interactive Concepts</div>
+                    <div class="hero-pill">✦ Beginner Friendly</div>
                 </div>
 
             </div>
+        </section>
 
-            <div class="workflow-detail">
-                <strong>Example:</strong> A school application receives student
-                names. It stores them in a list, retrieves a student's name
-                when requested, adds new students and removes records when
-                needed. The data structure makes these operations organized
-                and manageable.
+        <!-- TOPICS -->
+        <section>
+
+            <div class="section-top">
+
+                <div class="section-title">
+                    <h2>Explore Data Structures</h2>
+                    <p>Choose a topic to start learning.</p>
+                </div>
+
+                <input
+                    type="text"
+                    class="search-box"
+                    id="searchInput"
+                    placeholder="⌕  Search data structures..."
+                >
+
             </div>
 
-        </div>
-    </section>
+            <div class="cards" id="topicCards">
 
-    <!-- INTERACTIVE VISUALIZATION -->
-    <section class="section">
-        <div class="section-heading">
-            <span>◉</span>
-            <h2>Visualize How Data is Organized</h2>
-        </div>
+                <!-- DATA STRUCTURE INTRO -->
 
-        <div class="visual-card">
+                <a href="data_struc_intro.html"
+                   class="card c-purple"
+                   data-category="overview"
+                   data-name="data structure introduction overview">
 
-            <div class="visual-top">
-                <h3>Data Organization Process</h3>
-                <button onclick="runVisualization()">Run Visualization ↻</button>
+                    <div>
+                        <div class="art">🧠</div>
+                        <h3>Data Structure Intro</h3>
+                        <p>
+                            Understand what data structures are, why Python
+                            uses them and how the main types are connected.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>INTRODUCTION</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- LISTS -->
+
+                <a href="lists.html"
+                   class="card c-blue"
+                   data-category="structures"
+                   data-name="lists list ordered mutable collection">
+
+                    <div>
+                        <div class="art">📝</div>
+                        <h3>Lists</h3>
+                        <p>
+                            Learn how to store multiple items in an ordered
+                            and changeable collection.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>DATA STRUCTURE</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- TUPLES -->
+
+                <a href="tuples.html"
+                   class="card c-green"
+                   data-category="structures"
+                   data-name="tuples tuple ordered immutable collection">
+
+                    <div>
+                        <div class="art">📌</div>
+                        <h3>Tuples</h3>
+                        <p>
+                            Explore ordered collections that keep their
+                            stored items unchanged.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>DATA STRUCTURE</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- SETS -->
+
+                <a href="sets.html"
+                   class="card c-orange"
+                   data-category="structures"
+                   data-name="sets set unique items collection">
+
+                    <div>
+                        <div class="art">🔗</div>
+                        <h3>Sets</h3>
+                        <p>
+                            Understand collections that store unique values
+                            and support set operations.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>DATA STRUCTURE</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- DICTIONARY -->
+
+                <a href="dictionary.html"
+                   class="card c-pink"
+                   data-category="structures"
+                   data-name="dictionary dictionaries key value pairs">
+
+                    <div>
+                        <div class="art">📚</div>
+                        <h3>Dictionary</h3>
+                        <p>
+                            Learn how Python stores information as
+                            key-value pairs for quick access.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>DATA STRUCTURE</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <div class="empty" id="emptyMessage">
+                    No matching topics found. Try another search.
+                </div>
+
             </div>
 
-            <svg id="visualization" viewBox="0 0 760 270"
-                 preserveAspectRatio="xMidYMid meet"></svg>
+        </section>
 
-            <div class="visual-note" id="visualNote">
-                Data enters a program, gets organized into a suitable
-                structure and becomes ready for operations such as accessing,
-                adding, updating and removing information.
-            </div>
-
-        </div>
-    </section>
-
-    <!-- FOUR TYPES -->
-    <section class="section">
-        <div class="section-heading">
-            <span>▣</span>
-            <h2>Four Fundamental Python Data Structures</h2>
+        <div class="footer">
+            Python Learning Hub &nbsp;·&nbsp; Learn. Explore. Understand.
         </div>
 
-        <div class="intro">
-            Python provides different built-in data structures. Each one
-            organizes information differently and is useful for different
-            situations. Select any structure below to explore how it works.
-        </div>
-
-        <div class="types-grid">
-
-            <a href="./lists.html" class="type-card">
-                <span class="arrow">↗</span>
-                <div class="type-icon">☷</div>
-                <h3>Lists</h3>
-                <p>
-                    Lists store multiple items in an ordered collection.
-                    They are changeable, and duplicate values are allowed.
-                </p>
-                <div class="type-link">Explore Lists →</div>
-            </a>
-
-            <a href="./tuples.html" class="type-card">
-                <span class="arrow">↗</span>
-                <div class="type-icon">▤</div>
-                <h3>Tuples</h3>
-                <p>
-                    Tuples store multiple items in an ordered collection.
-                    They cannot be changed after creation.
-                </p>
-                <div class="type-link">Explore Tuples →</div>
-            </a>
-
-            <a href="./sets.html" class="type-card">
-                <span class="arrow">↗</span>
-                <div class="type-icon">◈</div>
-                <h3>Sets</h3>
-                <p>
-                    Sets store unique items without maintaining a fixed
-                    position order. Duplicate values are automatically removed.
-                </p>
-                <div class="type-link">Explore Sets →</div>
-            </a>
-
-            <!-- CORRECTED DICTIONARY LINK -->
-            <a href="./dictionary.html" class="type-card">
-                <span class="arrow">↗</span>
-                <div class="type-icon">▣</div>
-                <h3>Dictionary</h3>
-                <p>
-                    Dictionaries store information in key-value pairs,
-                    making it easy to access data using specific keys.
-                </p>
-                <div class="type-link">Explore Dictionary →</div>
-            </a>
-
-        </div>
-    </section>
-
-    <!-- NOTE -->
-    <div class="note">
-        <strong>Remember:</strong> There is no single best data structure
-        for every situation. The right choice depends on how information
-        needs to be stored, accessed and modified.
-    </div>
-
-    <footer>
-        Python Hub · Interactive Learning · Data Structures
-    </footer>
-
-</main>
+    </main>
 </div>
 
 <script>
-const svg = d3.select("#visualization");
+const filterButtons = document.querySelectorAll(".nav-btn");
+const cards = document.querySelectorAll(".card");
+const searchInput = document.getElementById("searchInput");
+const emptyMessage = document.getElementById("emptyMessage");
 
-function runVisualization() {
+let currentFilter = "all";
 
-    svg.selectAll("*").remove();
+function filterTopics() {
 
-    const nodes = [
-        {id: "input", x: 75, title: "Input Data", detail: "10, 20, 30"},
-        {id: "organize", x: 265, title: "Organize", detail: "Choose a structure"},
-        {id: "store", x: 455, title: "Store", detail: "Arrange information"},
-        {id: "result", x: 645, title: "Use Data", detail: "Access and update"}
-    ];
+    const searchText = searchInput.value.toLowerCase().trim();
+    let visibleCount = 0;
 
-    const y = 115;
+    cards.forEach(card => {
 
-    const defs = svg.append("defs");
+        const category = card.dataset.category;
+        const name = card.dataset.name;
 
-    defs.append("marker")
-        .attr("id", "arrow")
-        .attr("viewBox", "0 -5 10 10")
-        .attr("refX", 9)
-        .attr("refY", 0)
-        .attr("markerWidth", 7)
-        .attr("markerHeight", 7)
-        .attr("orient", "auto")
-        .append("path")
-        .attr("d", "M0,-5L10,0L0,5")
-        .attr("fill", "#8968dc");
+        const matchesCategory =
+            currentFilter === "all" || category === currentFilter;
 
-    const connections = [
-        {x1: 140, x2: 200},
-        {x1: 330, x2: 390},
-        {x1: 520, x2: 580}
-    ];
+        const matchesSearch = name.includes(searchText);
 
-    svg.selectAll(".connection")
-        .data(connections)
-        .enter()
-        .append("line")
-        .attr("class", "connection")
-        .attr("x1", d => d.x1)
-        .attr("y1", y)
-        .attr("x2", d => d.x1)
-        .attr("y2", y)
-        .attr("stroke", "#8968dc")
-        .attr("stroke-width", 3)
-        .attr("marker-end", "url(#arrow)")
-        .transition()
-        .duration(800)
-        .attr("x2", d => d.x2);
+        if (matchesCategory && matchesSearch) {
+            card.style.display = "flex";
+            visibleCount++;
+        } else {
+            card.style.display = "none";
+        }
 
-    const groups = svg.selectAll(".node")
-        .data(nodes)
-        .enter()
-        .append("g")
-        .attr("class", "node")
-        .attr("transform", d => `translate(${d.x - 65},${y - 38})`)
-        .style("opacity", 0);
+    });
 
-    groups.append("rect")
-        .attr("width", 130)
-        .attr("height", 76)
-        .attr("rx", 12)
-        .attr("fill", "#f4efff")
-        .attr("stroke", "#cbbaf7")
-        .attr("stroke-width", 1.5);
-
-    groups.append("text")
-        .attr("x", 65)
-        .attr("y", 30)
-        .attr("text-anchor", "middle")
-        .attr("font-size", 13)
-        .attr("font-weight", 700)
-        .attr("fill", "#6545b5")
-        .text(d => d.title);
-
-    groups.append("text")
-        .attr("x", 65)
-        .attr("y", 50)
-        .attr("text-anchor", "middle")
-        .attr("font-size", 9)
-        .attr("fill", "#77758a")
-        .text(d => d.detail);
-
-    groups.transition()
-        .delay((d, i) => i * 450)
-        .duration(500)
-        .style("opacity", 1);
-
-    svg.append("text")
-        .attr("x", 380)
-        .attr("y", 215)
-        .attr("text-anchor", "middle")
-        .attr("font-size", 12)
-        .attr("font-weight", 600)
-        .attr("fill", "#77758a")
-        .text("Organized data makes information easier to manage");
-
-    document.getElementById("visualNote").textContent =
-        "Watch the flow: raw information enters the program, a suitable data structure is selected, the information is organized, and the program can then access or modify it.";
+    emptyMessage.style.display =
+        visibleCount === 0 ? "block" : "none";
 }
 
-runVisualization();
+filterButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        filterButtons.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        currentFilter = button.dataset.filter;
+
+        filterTopics();
+
+    });
+
+});
+
+searchInput.addEventListener("input", filterTopics);
 </script>
 
 </body>
