@@ -1,0 +1,973 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Data Types Explainer</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+ font-family:Arial,sans-serif;
+ color:#252943;
+ background:#f7f8fc;
+}
+:root{
+ --purple:#7166df;
+ --light-purple:#efedff;
+ --muted:#81869a;
+ --border:#e3e5ef;
+}
+
+/* HEADER */
+header{
+ height:48px;
+ background:white;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ padding:0 24px;
+ gap:10px;
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ z-index:5;
+}
+.logo{
+ background:#7166df;
+ color:white;
+ width:27px;
+ height:27px;
+ display:grid;
+ place-items:center;
+ border-radius:7px;
+ font-size:13px;
+ font-weight:bold;
+}
+header h2{font-size:14px}
+header span{font-size:11px;color:#999daf}
+
+/* FIRST SCREEN */
+.hero{
+ min-height:100vh;
+ height:100vh;
+ padding:60px 18px 12px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ overflow:hidden;
+}
+.intro{text-align:center;margin:3px 0 10px}
+.intro h1{font-size:25px;margin-bottom:5px}
+.intro p{font-size:12px;color:var(--muted)}
+
+.explorer{
+ width:min(1350px,100%);
+ flex:1;
+ min-height:0;
+ background:white;
+ border:1px solid var(--border);
+ border-radius:13px;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.explorer-head{
+ padding:10px 15px;
+ border-bottom:1px solid #eceef4;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.explorer-head strong{font-size:12px}
+.explorer-head span{font-size:10px;color:var(--muted)}
+
+.input-area{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ padding:10px 8px 5px;
+}
+.input-area label{font-size:12px;font-weight:bold}
+.input-area input{
+ width:230px;
+ height:32px;
+ border:1px solid #d9dbea;
+ border-radius:6px;
+ padding:0 10px;
+ outline:none;
+ font-size:12px;
+}
+.input-area input:focus{border-color:var(--purple)}
+.input-area button{
+ border:0;
+ border-radius:6px;
+ background:var(--purple);
+ color:white;
+ padding:0 15px;
+ height:32px;
+ cursor:pointer;
+}
+.input-area button:hover{background:#554bc4}
+.hint{
+ text-align:center;
+ font-size:10px;
+ color:#9a9eae;
+ padding:3px 5px;
+}
+.result{
+ text-align:center;
+ min-height:19px;
+ padding:3px;
+ color:var(--purple);
+ font-size:11px;
+ font-weight:bold;
+}
+
+.graph-area{
+ flex:1;
+ min-height:0;
+ padding:0 8px;
+}
+svg{
+ width:100%;
+ height:100%;
+ display:block;
+ overflow:visible;
+}
+.rootbox{fill:#efedff;stroke:#887de6;stroke-width:2}
+.roottitle{fill:#554bc4;font-size:17px;font-weight:bold;text-anchor:middle}
+.rootsub{fill:#8882b9;font-size:11px;text-anchor:middle}
+
+.connection{
+ fill:none;
+ stroke:#d8dbea;
+ stroke-width:2;
+ marker-end:url(#arrow);
+}
+.connection.active{stroke:#766bdf;stroke-width:3.5}
+.node{cursor:pointer}
+.node rect{stroke-width:1.6;transition:.2s}
+.node:hover rect,.node.active rect{
+ stroke-width:3;
+ filter:drop-shadow(0 3px 5px #c9c3f0);
+}
+.node text{text-anchor:middle;pointer-events:none;font-family:Arial}
+.node .name{font-size:14px;font-weight:bold;fill:#30334b}
+.node .example{font-size:10px;fill:#74798c}
+
+.int rect{fill:#e8f1ff;stroke:#82a8e0}
+.float rect{fill:#e5f6ff;stroke:#73bad7}
+.complex rect{fill:#eaeaff;stroke:#9991dc}
+.str rect{fill:#fff0e6;stroke:#e4a47d}
+.bool rect{fill:#e9f8ed;stroke:#82c394}
+.list rect{fill:#f2eaff;stroke:#b291df}
+.tuple rect{fill:#f7edff;stroke:#ba9bd9}
+.set rect{fill:#fff6df;stroke:#dfbf62}
+.frozenset rect{fill:#fef1e9;stroke:#dba27e}
+.dict rect{fill:#ffedf2;stroke:#dc92aa}
+.none rect{fill:#edf0f4;stroke:#a8afbd}
+
+.particle{fill:#7569df;opacity:.9}
+
+.live-line{
+ border-top:1px solid #eceef4;
+ min-height:45px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ padding:6px 12px;
+}
+.live-tag{
+ background:var(--light-purple);
+ color:#5c52c4;
+ padding:6px 10px;
+ border-radius:5px;
+ font-size:11px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+.live-line p{
+ color:#72788b;
+ font-size:11px;
+ text-align:center;
+ line-height:1.4;
+}
+.graph-footer{
+ display:flex;
+ justify-content:center;
+ gap:18px;
+ padding:8px;
+ border-top:1px solid #eceef4;
+ color:#8b90a2;
+ font-size:10px;
+}
+.graph-footer span{display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#766bdf}
+
+.scroll-note{
+ text-align:center;
+ padding:9px 0 0;
+ color:#85899c;
+ font-size:11px;
+ flex-shrink:0;
+}
+.scroll-note span{color:var(--purple);font-weight:bold}
+.scroll-note .arrow-down{
+ display:block;
+ font-size:19px;
+ margin-top:3px;
+ animation:bounce 1.3s infinite;
+}
+@keyframes bounce{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(5px)}
+}
+
+#tooltip{
+ display:none;
+ position:fixed;
+ z-index:20;
+ background:#292842;
+ color:white;
+ border-radius:6px;
+ padding:9px 11px;
+ font-size:11px;
+ line-height:1.4;
+ max-width:240px;
+ pointer-events:none;
+ box-shadow:0 5px 15px #0002;
+}
+
+/* SECOND THEORY PAGE */
+.theory-page{
+ min-height:100vh;
+ padding:48px 22px 35px;
+ background:#f0f1f8;
+ scroll-margin-top:0;
+}
+.theory-container{
+ width:min(1200px,100%);
+ margin:auto;
+}
+.theory-heading{text-align:center;margin-bottom:22px}
+.theory-heading .eyebrow{
+ color:var(--purple);
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1.5px;
+ margin-bottom:8px;
+}
+.theory-heading h1{font-size:27px;margin-bottom:7px}
+.theory-heading p{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.6;
+}
+.theory-intro{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:22px 24px;
+ margin:0 auto 18px;
+ text-align:center;
+}
+.theory-intro h2{font-size:18px;margin-bottom:10px;text-align:center}
+.theory-intro p{
+ max-width:850px;
+ margin:0 auto;
+ font-size:13px;
+ color:#70768a;
+ line-height:1.8;
+ text-align:center;
+}
+.theory-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+.type-card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:22px;
+ scroll-margin-top:15px;
+ transition:.2s;
+ text-align:center;
+}
+.type-card.selected{
+ border:2px solid var(--purple);
+ background:#fbfaff;
+ box-shadow:0 4px 15px #7166df18;
+}
+.card-top{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ margin-bottom:13px;
+ text-align:center;
+}
+.card-top h2{font-size:19px;text-align:center}
+.card-number{
+ color:#aaa9bc;
+ font-size:11px;
+ text-align:center;
+}
+.card-definition{
+ max-width:780px;
+ margin:0 auto 16px;
+ color:#656b80;
+ font-size:13px;
+ line-height:1.8;
+ text-align:center;
+}
+.card-info{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ text-align:center;
+}
+.card-info div{
+ background:#f7f7fc;
+ padding:13px 11px;
+ border-radius:7px;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+.card-info b{
+ display:block;
+ color:#655bd0;
+ font-size:11px;
+ margin-bottom:6px;
+ text-align:center;
+}
+.card-info span{
+ color:#73798c;
+ font-size:12px;
+ line-height:1.65;
+ overflow-wrap:anywhere;
+ text-align:center;
+}
+.code-example{
+ width:min(520px,100%);
+ background:#27263f;
+ color:#e9e7ff;
+ border-radius:7px;
+ padding:13px 16px;
+ margin:14px auto 0;
+ font-family:Consolas,monospace;
+ font-size:12px;
+ line-height:1.8;
+ overflow-x:auto;
+ text-align:left;
+}
+.card-note{
+ max-width:780px;
+ margin:13px auto 0;
+ color:#777d91;
+ font-size:12px;
+ line-height:1.7;
+ text-align:center;
+}
+.theory-end{
+ text-align:center;
+ color:#85899c;
+ font-size:11px;
+ padding:25px 0 5px;
+}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+ .hero{height:100vh;min-height:650px}
+ .graph-area{overflow-x:auto}
+ svg{min-width:1050px}
+ .theory-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .hero{
+  height:auto;
+  min-height:100vh;
+  padding:58px 9px 15px;
+  overflow:visible;
+ }
+ .intro h1{font-size:21px}
+ .explorer{min-height:520px}
+ .graph-area{height:300px;flex:none;overflow-x:auto}
+ .input-area{flex-wrap:wrap}
+ .input-area input{width:190px}
+ .live-line{flex-direction:column;gap:5px}
+ .graph-footer{flex-wrap:wrap}
+ .theory-page{padding:35px 12px}
+ .theory-heading h1{font-size:23px}
+ .card-info{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">Py</div>
+ <h2>Python Explainer</h2>
+ <span>/ Data Types</span>
+</header>
+
+<!-- PAGE 1: VISUAL EXPLAINER -->
+<section class="hero" id="home">
+
+ <div class="intro">
+  <h1>Python Data Types</h1>
+  <p>Explore how Python identifies and organizes different kinds of values.</p>
+ </div>
+
+ <div class="explorer">
+
+  <div class="explorer-head">
+   <strong>Interactive Visual Representation</strong>
+   <span>Hover · Click · Explore</span>
+  </div>
+
+  <div class="input-area">
+   <label for="valueInput">Enter Python Value:</label>
+   <input id="valueInput" value="42" placeholder="Example: 3.14, True, 'Hello'">
+   <button id="exploreBtn">Explore</button>
+  </div>
+
+  <div class="hint">
+   Try: 25 · 3.14 · 2+3j · "Hello" · True · [1,2] · (1,2) · {1,2} · {"a":1} · None
+  </div>
+
+  <div class="result" id="result">Detected data type: int</div>
+
+  <div class="graph-area">
+   <svg viewBox="0 0 1100 330" preserveAspectRatio="xMidYMid meet">
+
+    <defs>
+     <marker id="arrow" markerWidth="7" markerHeight="7"
+      refX="5" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6" fill="#aaa4e8"/>
+     </marker>
+    </defs>
+
+    <!-- Root -->
+    <g class="hoverable" data-tip="Python Values: Every value in Python belongs to a data type.">
+     <rect class="rootbox" x="455" y="8" width="190" height="49" rx="9"/>
+     <text class="roottitle" x="550" y="29">Python Values</text>
+     <text class="rootsub" x="550" y="45">Built-in Data Types</text>
+    </g>
+
+    <!-- Arrows -->
+    <g>
+     <path class="connection" data-type="int" data-tip="This arrow connects Python values to the int data type." d="M550 57 V94 H50 V132"/>
+     <path class="connection" data-type="float" data-tip="This arrow connects Python values to the float data type." d="M550 57 V94 H150 V132"/>
+     <path class="connection" data-type="complex" data-tip="This arrow connects Python values to the complex data type." d="M550 57 V94 H250 V132"/>
+     <path class="connection" data-type="str" data-tip="This arrow connects Python values to the string data type." d="M550 57 V94 H350 V132"/>
+     <path class="connection" data-type="bool" data-tip="This arrow connects Python values to the Boolean data type." d="M550 57 V94 H450 V132"/>
+     <path class="connection" data-type="list" data-tip="This arrow connects Python values to the list data type." d="M550 57 V94 H550 V132"/>
+     <path class="connection" data-type="tuple" data-tip="This arrow connects Python values to the tuple data type." d="M550 57 V94 H650 V132"/>
+     <path class="connection" data-type="set" data-tip="This arrow connects Python values to the set data type." d="M550 57 V94 H750 V132"/>
+     <path class="connection" data-type="frozenset" data-tip="This arrow connects Python values to the frozenset data type." d="M550 57 V94 H850 V132"/>
+     <path class="connection" data-type="dict" data-tip="This arrow connects Python values to the dictionary data type." d="M550 57 V94 H950 V132"/>
+     <path class="connection" data-type="none" data-tip="This arrow connects Python values to the NoneType data type." d="M550 57 V94 H1050 V132"/>
+    </g>
+
+    <g id="particles"></g>
+
+    <!-- 11 nodes -->
+    <g class="node int" data-type="int" data-tip="int: Stores whole numbers without decimal points." onclick="selectType('int')">
+     <rect x="8" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="50" y="155">int</text>
+     <text class="example" x="50" y="173">25</text>
+    </g>
+
+    <g class="node float" data-type="float" data-tip="float: Stores numbers with decimal values." onclick="selectType('float')">
+     <rect x="108" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="150" y="155">float</text>
+     <text class="example" x="150" y="173">3.14</text>
+    </g>
+
+    <g class="node complex" data-type="complex" data-tip="complex: Stores real and imaginary number components." onclick="selectType('complex')">
+     <rect x="208" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="250" y="155">complex</text>
+     <text class="example" x="250" y="173">2+3j</text>
+    </g>
+
+    <g class="node str" data-type="str" data-tip="str: Stores text and sequences of characters." onclick="selectType('str')">
+     <rect x="308" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="350" y="155">str</text>
+     <text class="example" x="350" y="173">"Hello"</text>
+    </g>
+
+    <g class="node bool" data-type="bool" data-tip="bool: Stores True or False." onclick="selectType('bool')">
+     <rect x="408" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="450" y="155">bool</text>
+     <text class="example" x="450" y="173">True</text>
+    </g>
+
+    <g class="node list" data-type="list" data-tip="list: An ordered, mutable collection." onclick="selectType('list')">
+     <rect x="508" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="550" y="155">list</text>
+     <text class="example" x="550" y="173">[1, 2]</text>
+    </g>
+
+    <g class="node tuple" data-type="tuple" data-tip="tuple: An ordered, immutable collection." onclick="selectType('tuple')">
+     <rect x="608" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="650" y="155">tuple</text>
+     <text class="example" x="650" y="173">(1, 2)</text>
+    </g>
+
+    <g class="node set" data-type="set" data-tip="set: An unordered collection of unique values." onclick="selectType('set')">
+     <rect x="708" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="750" y="155">set</text>
+     <text class="example" x="750" y="173">{1, 2}</text>
+    </g>
+
+    <g class="node frozenset" data-type="frozenset" data-tip="frozenset: An immutable set." onclick="selectType('frozenset')">
+     <rect x="808" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="850" y="155">frozenset</text>
+     <text class="example" x="850" y="173">Immutable</text>
+    </g>
+
+    <g class="node dict" data-type="dict" data-tip="dict: Stores information in key-value pairs." onclick="selectType('dict')">
+     <rect x="908" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="950" y="155">dict</text>
+     <text class="example" x="950" y="173">{"a":1}</text>
+    </g>
+
+    <g class="node none" data-type="none" data-tip="NoneType: Represents the absence of a value." onclick="selectType('none')">
+     <rect x="1008" y="132" width="84" height="58" rx="8"/>
+     <text class="name" x="1050" y="155">NoneType</text>
+     <text class="example" x="1050" y="173">None</text>
+    </g>
+
+    <text x="550" y="238" text-anchor="middle" fill="#777d91" font-size="13" font-weight="bold">
+     11 Individual Built-in Data Types
+    </text>
+    <text x="550" y="260" text-anchor="middle" fill="#999eae" font-size="11">
+     Select a node to explore its definition and properties
+    </text>
+    <text x="550" y="282" text-anchor="middle" fill="#999eae" font-size="11">
+     Every Python value belongs to a specific data type
+    </text>
+
+   </svg>
+  </div>
+
+  <div class="live-line">
+   <span class="live-tag" id="liveTitle">int · Integer</span>
+   <p id="liveText">Stores whole numbers without decimal points, such as 10, 25 and -5.</p>
+  </div>
+
+  <div class="graph-footer">
+   <span><i class="dot"></i> Hover to understand</span>
+   <span><i class="dot"></i> Click to select</span>
+   <span><i class="dot"></i> Enter your own value</span>
+  </div>
+
+ </div>
+
+ <div class="scroll-note">
+  Scroll down to explore complete theory of all data types
+  <span class="arrow-down">↓</span>
+ </div>
+
+</section>
+
+<!-- PAGE 2: COMPLETE THEORY -->
+<section class="theory-page" id="theory">
+
+ <div class="theory-container">
+
+  <div class="theory-heading">
+   <div class="eyebrow">PYTHON FUNDAMENTALS</div>
+   <h1>Understanding Python Data Types</h1>
+   <p>Complete explanations, syntax, examples, properties and practical uses.</p>
+  </div>
+
+  <div class="theory-intro">
+   <h2>What are Data Types in Python?</h2>
+   <p>
+    A data type defines the kind of value that a variable stores.
+    Python uses data types to understand how information should be
+    represented and what operations can be performed on it.
+    For example, 25 is an integer, 3.14 is a float and "Hello" is a string.
+    Python automatically identifies the type of a value.
+    We can check it using the built-in type() function.
+   </p>
+   <div class="code-example">
+    x = 25<br>
+    print(type(x))<br>
+    # Output: &lt;class 'int'&gt;
+   </div>
+  </div>
+
+  <div class="theory-grid" id="theoryGrid"></div>
+
+  <div class="theory-end">
+   End of Python Data Types · Keep Exploring Python
+  </div>
+
+ </div>
+</section>
+
+<div id="tooltip"></div>
+
+<script>
+const types={
+ int:{
+  title:"Integer (int)",
+  short:"Stores whole numbers without decimal points.",
+  definition:"An integer is a whole number that does not contain a decimal point. Python uses the int type for positive numbers, negative numbers and zero. Integers can be used in arithmetic operations such as addition, subtraction, multiplication and division.",
+  syntax:"age = 20",
+  example:"10, 25, -5, 0, 100",
+  properties:"Whole numbers; can be positive, negative or zero; supports mathematical operations.",
+  mutable:"Immutable",
+  output:"type(25) → int",
+  use:"Counting objects, storing ages, indexing and performing calculations.",
+  note:"Even though bool is a subclass of int in Python, bool is a separate built-in type."
+ },
+ float:{
+  title:"Float (float)",
+  short:"Stores decimal and floating-point numbers.",
+  definition:"A float represents a number that contains a fractional or decimal component. It is useful when a calculation needs values between whole numbers. Python also supports scientific notation for floating-point values.",
+  syntax:"price = 19.99",
+  example:"3.14, 2.5, -0.75, 1.5e3",
+  properties:"Supports decimal values and scientific notation; may have floating-point precision limitations.",
+  mutable:"Immutable",
+  output:"type(3.14) → float",
+  use:"Measurements, prices, percentages and scientific calculations.",
+  note:"Floating-point arithmetic can sometimes produce small precision differences."
+ },
+ complex:{
+  title:"Complex (complex)",
+  short:"Stores real and imaginary number components.",
+  definition:"A complex number consists of a real part and an imaginary part. Python uses the letter j to represent the imaginary component. Complex numbers are commonly used in mathematics, engineering and scientific computing.",
+  syntax:"z = 2 + 3j",
+  example:"2+3j, 4j, 5-2j",
+  properties:"Contains real and imaginary components; supports complex arithmetic.",
+  mutable:"Immutable",
+  output:"type(2+3j) → complex",
+  use:"Signal processing, electrical engineering and mathematical calculations.",
+  note:"Use .real and .imag to access the real and imaginary components."
+ },
+ str:{
+  title:"String (str)",
+  short:"Stores text as a sequence of characters.",
+  definition:"A string is a sequence of characters used to represent text. It can contain letters, digits, spaces and special symbols. Strings are written inside single quotes, double quotes or triple quotes.",
+  syntax:'name = "Python"',
+  example:'"Hello", "Python", "123"',
+  properties:"Ordered sequence; supports indexing and slicing; characters cannot be changed in place.",
+  mutable:"Immutable",
+  output:'type("Hello") → str',
+  use:"Names, messages, descriptions, text processing and user input.",
+  note:"The text '123' is a string, not an integer, because it is enclosed in quotation marks."
+ },
+ bool:{
+  title:"Boolean (bool)",
+  short:"Represents logical values True and False.",
+  definition:"A Boolean represents one of two logical values: True or False. Boolean values are commonly used in conditions, comparisons and decision-making. Python is case-sensitive, so the keywords must begin with capital letters.",
+  syntax:"is_logged_in = True",
+  example:"True, False",
+  properties:"Has exactly two values; supports logical operations such as and, or and not.",
+  mutable:"Immutable",
+  output:"type(True) → bool",
+  use:"If statements, loops, comparisons and logical decisions.",
+  note:"true, false and TRUE are not Python Boolean literals. Use True and False."
+ },
+ list:{
+  title:"List (list)",
+  short:"An ordered and mutable collection of elements.",
+  definition:"A list stores multiple values in a single variable. It maintains the order of its elements and allows duplicate values. Lists are mutable, which means you can add, remove or update elements after creating a list.",
+  syntax:"items = [10, 20, 30]",
+  example:"[1, 2, 3], ['A', 'B'], [1, 'Hi', True]",
+  properties:"Ordered; mutable; allows duplicates; can contain different data types.",
+  mutable:"Mutable",
+  output:"type([1, 2]) → list",
+  use:"Storing collections of items, managing records and maintaining changing data.",
+  note:"Common methods include append(), remove(), pop() and sort()."
+ },
+ tuple:{
+  title:"Tuple (tuple)",
+  short:"An ordered and immutable collection of elements.",
+  definition:"A tuple stores multiple values in an ordered sequence. It is similar to a list, but its elements cannot be changed after creation. Tuples can contain duplicate values and different data types.",
+  syntax:"point = (10, 20)",
+  example:"(1, 2), ('A', 'B'), (10,)",
+  properties:"Ordered; immutable; allows duplicates; supports indexing and slicing.",
+  mutable:"Immutable",
+  output:"type((1, 2)) → tuple",
+  use:"Fixed records, coordinates and groups of values that should not change.",
+  note:"A tuple with one element needs a trailing comma, such as (10,)."
+ },
+ set:{
+  title:"Set (set)",
+  short:"Stores unique elements in an unordered collection.",
+  definition:"A set is a collection of unique elements. It automatically removes duplicate values. Sets are mutable, so elements can be added or removed. Sets are useful for checking membership and performing mathematical set operations.",
+  syntax:"numbers = {1, 2, 3}",
+  example:"{1, 2, 3}, {'A', 'B'}, set()",
+  properties:"Unordered; mutable; no duplicate elements; elements must be hashable.",
+  mutable:"Mutable",
+  output:"type({1, 2}) → set",
+  use:"Removing duplicate values, finding common elements and membership checks.",
+  note:"An empty set is created using set(), because {} creates an empty dictionary."
+ },
+ frozenset:{
+  title:"Frozen Set (frozenset)",
+  short:"An immutable version of a set.",
+  definition:"A frozenset is similar to a set, but it cannot be modified after it has been created. It stores unique elements and supports set operations such as union and intersection. Because it is immutable, it can be used as a dictionary key when its elements are hashable.",
+  syntax:"values = frozenset([1, 2, 3])",
+  example:"frozenset([1, 2, 3])",
+  properties:"Unordered; immutable; unique elements; supports set operations.",
+  mutable:"Immutable",
+  output:"type(frozenset()) → frozenset",
+  use:"Fixed collections, dictionary keys and immutable set operations.",
+  note:"Unlike a regular set, you cannot add or remove elements from a frozenset."
+ },
+ dict:{
+  title:"Dictionary (dict)",
+  short:"Stores information as key-value pairs.",
+  definition:"A dictionary stores data in key-value pairs. Each key is used to access its associated value. Dictionaries are mutable, maintain insertion order and require unique keys. Keys must be hashable, while values can be of different data types.",
+  syntax:'person = {"name": "Ali", "age": 20}',
+  example:'{"name": "Ali"}, {"a": 1, "b": 2}',
+  properties:"Mutable; insertion-ordered; keys are unique; values can have different types.",
+  mutable:"Mutable",
+  output:'type({"a": 1}) → dict',
+  use:"Storing structured information, user profiles, settings and lookup data.",
+  note:"Access a value using its key, for example person['name']."
+ },
+ none:{
+  title:"NoneType (None)",
+  short:"Represents the absence of a value.",
+  definition:"None is a special Python value that represents the absence of a value or a missing result. It is not the same as zero, False or an empty string. The type of None is NoneType.",
+  syntax:"result = None",
+  example:"None",
+  properties:"Has only one value, None; commonly used as a placeholder or missing result.",
+  mutable:"Immutable",
+  output:"type(None) → NoneType",
+  use:"Representing missing values, optional results and functions that do not return a value.",
+  note:"Use 'is None' to check whether a variable contains None."
+ }
+};
+
+let currentType="int";
+
+function selectType(key,scrollTheory=false){
+ const item=types[key];
+ if(!item)return;
+
+ currentType=key;
+
+ document.querySelectorAll(".node").forEach(node=>{
+  node.classList.toggle("active",node.dataset.type===key);
+ });
+
+ document.querySelectorAll(".connection").forEach(line=>{
+  line.classList.toggle("active",line.dataset.type===key);
+ });
+
+ document.getElementById("liveTitle").textContent=
+  key+" · "+item.title.split(" (")[0];
+
+ document.getElementById("liveText").textContent=item.short;
+
+ document.querySelectorAll(".type-card").forEach(card=>{
+  card.classList.toggle("selected",card.dataset.type===key);
+ });
+
+ if(scrollTheory){
+  document.getElementById("theory").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>{
+   const card=document.querySelector('.type-card[data-type="'+key+'"]');
+   if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
+  },450);
+ }
+}
+
+function hasTopLevelColon(v){
+ let depth=0,quote=null,escape=false;
+ for(let i=1;i<v.length-1;i++){
+  const c=v[i];
+  if(quote){
+   if(escape)escape=false;
+   else if(c==="\\")escape=true;
+   else if(c===quote)quote=null;
+   continue;
+  }
+  if(c==="'"||c==='"')quote=c;
+  else if("([{".includes(c))depth++;
+  else if(")]}".includes(c))depth--;
+  else if(c===":"&&depth===0)return true;
+ }
+ return false;
+}
+
+function detectType(v){
+ v=v.trim();
+ if(!v)return null;
+
+ if(v==="True"||v==="False")return "bool";
+ if(v==="None")return "none";
+ if(v==="set()")return "set";
+ if(v==="frozenset()")return "frozenset";
+
+ if(/^[+-]?\d+$/.test(v))return "int";
+
+ if(/^[+-]?(?:(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?)$/.test(v)
+ &&(/[.eE]/.test(v)))return "float";
+
+ if(/^[+-]?(?:(?:\d+(?:\.\d*)?|\.\d+)?[+-]?(?:\d+(?:\.\d*)?|\.\d+)?j)$/i.test(v))
+ return "complex";
+
+ if((v.startsWith("'")&&v.endsWith("'"))||
+    (v.startsWith('"')&&v.endsWith('"')))return "str";
+
+ if(v==="{}")return "dict";
+ if(v.startsWith("[")&&v.endsWith("]"))return "list";
+ if(v.startsWith("(")&&v.endsWith(")"))return "tuple";
+
+ if(v.startsWith("{")&&v.endsWith("}"))
+ return hasTopLevelColon(v)?"dict":"set";
+
+ return null;
+}
+
+function detectValue(){
+ const value=document.getElementById("valueInput").value;
+ const result=document.getElementById("result");
+ const type=detectType(value);
+
+ if(!type){
+  result.style.color="#d34b57";
+  result.textContent="Invalid or unsupported Python literal. Check syntax and capitalization.";
+  return;
+ }
+
+ result.style.color="#7166df";
+ result.textContent="Detected data type: "+type;
+ selectType(type);
+}
+
+document.getElementById("exploreBtn").addEventListener("click",detectValue);
+document.getElementById("valueInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")detectValue();
+});
+
+/* Build the complete theory cards */
+const grid=document.getElementById("theoryGrid");
+
+Object.entries(types).forEach(([key,t],index)=>{
+ const card=document.createElement("article");
+ card.className="type-card";
+ card.dataset.type=key;
+ card.id="theory-"+key;
+
+ card.innerHTML=`
+  <div class="card-top">
+   <h2>${t.title}</h2>
+   <span class="card-number">TYPE ${String(index+1).padStart(2,"0")}</span>
+  </div>
+
+  <p class="card-definition">${t.definition}</p>
+
+  <div class="card-info">
+   <div><b>Syntax</b><span>${escapeHTML(t.syntax)}</span></div>
+   <div><b>Examples</b><span>${escapeHTML(t.example)}</span></div>
+   <div><b>Properties</b><span>${t.properties}</span></div>
+   <div><b>Mutability</b><span>${t.mutable}</span></div>
+   <div><b>type() Output</b><span>${escapeHTML(t.output)}</span></div>
+   <div><b>Common Uses</b><span>${t.use}</span></div>
+  </div>
+
+  <div class="code-example">${escapeHTML(t.syntax)}<br>print(type(${exampleFor(key)}))</div>
+  <p class="card-note"><b>Remember:</b> ${t.note}</p>
+ `;
+ card.addEventListener("click",()=>selectType(key));
+ grid.appendChild(card);
+});
+
+function exampleFor(key){
+ const examples={
+  int:"25",float:"3.14",complex:"2+3j",str:'"Hello"',
+  bool:"True",list:"[1, 2]",tuple:"(1, 2)",
+  set:"{1, 2}",frozenset:"frozenset([1, 2])",
+  dict:'{"a": 1}',none:"None"
+ };
+ return examples[key];
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+/* Animated particles on every connection */
+const paths=[...document.querySelectorAll(".connection")];
+const particleGroup=document.getElementById("particles");
+
+paths.forEach((path,index)=>{
+ const p=document.createElementNS("http://www.w3.org/2000/svg","circle");
+ p.setAttribute("r","3");
+ p.setAttribute("class","particle");
+ particleGroup.appendChild(p);
+
+ const length=path.getTotalLength();
+
+ function animate(time){
+  const progress=((time/2800+index/paths.length)%1);
+  const point=path.getPointAtLength(progress*length);
+  p.setAttribute("cx",point.x);
+  p.setAttribute("cy",point.y);
+  requestAnimationFrame(animate);
+ }
+ requestAnimationFrame(animate);
+});
+
+/* Mouse hover tooltip */
+const tooltip=document.getElementById("tooltip");
+
+document.querySelectorAll("[data-tip]").forEach(el=>{
+ el.addEventListener("mouseenter",()=>{
+  tooltip.textContent=el.dataset.tip;
+  tooltip.style.display="block";
+ });
+ el.addEventListener("mousemove",e=>{
+  tooltip.style.left=Math.min(e.clientX+12,window.innerWidth-250)+"px";
+  tooltip.style.top=Math.min(e.clientY+12,window.innerHeight-85)+"px";
+ });
+ el.addEventListener("mouseleave",()=>{
+  tooltip.style.display="none";
+ });
+});
+
+/* Hover changes live explanation */
+document.querySelectorAll(".node").forEach(node=>{
+ node.addEventListener("mouseenter",()=>{
+  const key=node.dataset.type;
+  if(types[key]){
+   document.getElementById("liveTitle").textContent=
+    key+" · "+types[key].title.split(" (")[0];
+   document.getElementById("liveText").textContent=types[key].short;
+  }
+ });
+ node.addEventListener("mouseleave",()=>{
+  selectType(currentType);
+ });
+});
+
+selectType("int");
+detectValue();
+</script>
+
+</body>
+</html>
