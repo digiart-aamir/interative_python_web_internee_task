@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Sets | Interactive Explainer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:#101114;color:#eeeeef;font-family:Arial,Helvetica,sans-serif}
+.explainer-header{min-height:76px;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#18191e;border-bottom:1px solid #303139}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls input,.controls select{background:#25262d;color:#eeeeef;border:1px solid #41424a;border-radius:6px;padding:10px 12px;font-size:14px;outline:none}
+.controls input{width:170px}.controls input:disabled{opacity:.45}
+.controls input:focus,.controls select:focus{border-color:#8b9cff}
+.controls button{background:#6478d9;color:#fff;border:none;border-radius:6px;padding:11px 20px;font-weight:600;cursor:pointer}
+.controls button:hover{background:#7b8df5}
+#engineStatus{font-size:12px;color:#a5a6ad}
+.visualization-section{height:100vh;min-height:650px;padding:18px 24px 16px;display:flex;flex-direction:column;overflow:hidden}
+.visualization-heading{text-align:center;padding:5px 0 12px;flex-shrink:0}
+.visualization-heading h1{font-size:25px;font-weight:600;margin-bottom:6px}.visualization-heading p{color:#a2a3aa;font-size:13px}
+#visualization{flex:1;min-height:0;width:100%;position:relative;overflow:hidden;background:#15161b;border:1px solid #292a32;border-radius:10px}
+#dataGraph{width:100%;height:100%;display:block}
+.visual-node,.value-cell{cursor:pointer}.visual-node:hover,.value-cell:hover{filter:brightness(1.35)}
+.flow-line{fill:none;stroke-width:2.5;stroke-dasharray:7 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pop{from{opacity:0}}.fresh{animation:pop .5s}
+.explanation-sidebar{position:absolute;top:0;right:0;width:330px;max-width:85%;height:100%;padding:65px 25px 25px;background:#20222a;border-left:1px solid #414450;box-shadow:-12px 0 35px rgba(0,0,0,.35);z-index:10;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility .3s ease;overflow-y:auto}
+.explanation-sidebar.active{transform:translateX(0);visibility:visible}
+#explanationCategory{display:block;color:#d69b5b;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:18px}
+#explanationTitle{font-size:24px;font-weight:600;line-height:1.4;margin-bottom:18px}
+#explanationText{color:#c0c2cb;font-size:14px;line-height:1.9}
+.close-sidebar{position:absolute;top:16px;right:18px;width:34px;height:34px;border:none;border-radius:50%;background:#343743;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+#stepExplanation{min-height:48px;margin-top:10px;padding:13px 16px;background:#191a20;border:1px solid #303139;border-radius:8px;color:#c7c8ce;font-size:13px;text-align:center;flex-shrink:0}
+#stepExplanation.bad{color:#ff7b95;border-color:#5a2a38}
+.theory-section{max-width:900px;margin:0 auto;padding:65px 25px 100px;line-height:1.8}
+.theory-section h2{font-size:30px;margin-bottom:18px}.theory-section h3{font-size:21px;margin:32px 0 10px}.theory-section h4{font-size:16px;margin:18px 0 8px}
+.theory-section p,.theory-section li{color:#b8b9c0;margin-bottom:12px}.theory-section ul{padding-left:24px}
+.theory-section pre{background:#1b1c22;border:1px solid #33343c;border-radius:8px;padding:20px;overflow-x:auto;color:#b6d5ff;margin:15px 0}
+.theory-section code{font-family:Consolas,monospace}
+@media(max-width:900px){.explainer-header,.controls{justify-content:center}#engineStatus{text-align:center;width:100%}}
+@media(max-width:700px){.visualization-section{padding:12px 10px}.visualization-heading h1{font-size:21px}.explanation-sidebar{width:290px}.theory-section{padding:45px 18px 70px}.controls input{width:140px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header class="explainer-header"><div class="brand">Python Fundamentals</div>
+<div class="controls">
+<input id="setInput" value="10, 20, 30, 20" placeholder="Set A values" aria-label="Values of set A">
+<select id="operation" aria-label="Select operation">
+<option value="display">Create / Display A</option><option value="add">add(value)</option><option value="remove">remove(value)</option><option value="discard">discard(value)</option><option value="search">value in A</option>
+<option value="union">A | B  (union)</option><option value="inter">A &amp; B  (intersection)</option><option value="diff">A - B  (difference)</option><option value="sym">A ^ B  (symmetric difference)</option><option value="subset">A.issubset(B)</option><option value="disjoint">A.isdisjoint(B)</option></select>
+<input id="operand" disabled placeholder="not needed" aria-label="Value or set B values">
+<button id="generateButton">Generate</button></div>
+<span id="engineStatus">Python Set Engine Ready</span></header>
+<main>
+<section class="visualization-section">
+<div class="visualization-heading"><h1>How Python Sets Work</h1><p>Follow the path from Python to Data Structures to Sets, then watch values move through a real hash table.</p></div>
+<div id="visualization"><svg id="dataGraph" viewBox="0 0 1400 650" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive Python set visualization"></svg>
+<aside id="explanationSidebar" class="explanation-sidebar" aria-hidden="true"><button id="closeExplanation" class="close-sidebar" aria-label="Close explanation">×</button>
+<span id="explanationCategory">SETS EXPLAINER</span><h2 id="explanationTitle">Explore a Component</h2><p id="explanationText">Click any component or slot to understand how it works.</p></aside></div>
+<div id="stepExplanation">Click a component to explore it.</div>
+</section>
+<section class="theory-section"><h2>Python Sets</h2>
+<h3>1. Where do sets come from?</h3><p>Python is the programming language. It has built-in data structures that store many values in one variable. Python has four main ones: list, tuple, set and dictionary. A set is the one that stores only unique values.</p>
+<h3>2. What is a set?</h3><p>A set is an unordered collection of unique elements. It does not allow duplicate values and does not support indexing.</p>
+<pre><code>numbers = {10, 20, 30, 20}
+print(numbers)
+print(len(numbers))
+
+# Output
+{10, 20, 30}
+3</code></pre>
+<h3>3. Adding and removing values</h3><ul><li><b>add(x)</b> stores x. If x already exists nothing changes.</li><li><b>remove(x)</b> deletes x and raises <code>KeyError</code> if x is missing.</li><li><b>discard(x)</b> deletes x and stays silent if x is missing.</li></ul>
+<pre><code>numbers = {10, 20, 30}
+numbers.add(40)
+numbers.remove(10)
+numbers.discard(99)
+print(numbers)
+
+# Output
+{40, 20, 30}</code></pre>
+<pre><code>numbers = {99}
+numbers.remove(5)
+
+# Output
+KeyError: 5</code></pre>
+<h3>4. Set operations</h3><p>Two sets can be combined with operators or methods. The original sets are not changed.</p>
+<pre><code>a = {1, 2, 3}
+b = {3, 4, 5}
+print(a | b)   # union
+print(a &amp; b)   # intersection
+print(a - b)   # difference
+print(a ^ b)   # symmetric difference
+
+# Output
+{1, 2, 3, 4, 5}
+{3}
+{1, 2}
+{1, 2, 4, 5}</code></pre>
+<h3>5. Checking membership</h3><pre><code>numbers = {10, 20, 30}
+print(20 in numbers)
+print(25 in numbers)
+
+# Output
+True
+False</code></pre>
+<p>Checking membership in a set is fast because Python goes straight to the slot given by the value's hash. That is the main reason to use a set.</p>
+<h3>6. Why is a set unordered?</h3><p>A set is stored in a hash table. Each value goes into a slot chosen from its hash. When you print the set, Python lists the slots from first to last, so the order depends on the values and the table size, not on the order you typed them. For strings Python uses a random hash each run, so the order can change between runs.</p>
+<h3>7. When should we use a set?</h3><ul><li>Removing duplicates from data.</li><li>Fast membership checks.</li><li>Mathematical operations such as union and intersection.</li></ul></section>
+</main>
+<script>
+
+/* ============ PART 1: Python-accurate logic (no DOM) ============ */
+const NUM=/^[+-]?\d+$/,FLT=/^[+-]?(\d+\.\d*|\.\d+)([eE][+-]?\d+)?$|^[+-]?\d+[eE][+-]?\d+$/;
+function parse(s){s=s.trim();if(!s)return null;const q=s.match(/^(['"])(.*)\1$/);if(q)return{t:'s',v:q[2]};
+ if(NUM.test(s)&&s.replace(/^[+-]/,'').length<=15)return{t:'i',v:Number(s)};if(FLT.test(s))return{t:'f',v:Number(s)};return{t:'s',v:s}}
+const isNum=x=>x.t!=='s',key=x=>isNum(x)?'n:'+x.v:'s:'+x.v,eq=(a,b)=>key(a)===key(b);
+const tn=x=>x.t==='i'?'int':x.t==='f'?'float':'str';
+function pyStr(v){let q="'";if(v.includes("'")&&!v.includes('"'))q='"';let r=v.replace(/\\/g,'\\\\');if(q==="'")r=r.replace(/'/g,"\\'");return q+r+q}
+const rep=x=>x.t==='s'?pyStr(x.v):x.t==='i'?String(x.v):(Number.isInteger(x.v)&&Math.abs(x.v)<1e16?x.v.toFixed(1):String(x.v));
+function hashOf(x){if(x.t==='i'||(x.t==='f'&&Number.isInteger(x.v)))return x.v===-1?-2:x.v;
+ let h=5381;const s=x.t==='s'?x.v:String(x.v);for(const c of s)h=((h*33)^c.codePointAt(0))>>>0;return h}
+/* CPython set: open addressing, 8 slots, linear probes, perturb, resize at fill*5>=mask*3 */
+class PSet{
+ constructor(){this.size=8;this.tab=Array(8).fill(null);this.fill=0;this.used=0}
+ get mask(){return this.size-1}
+ seq(h,cb){const m=this.mask;let p=BigInt.asUintN(64,BigInt(h)),i=Number(p&BigInt(m));
+  for(;;){const pr=(i+9<=m)?9:0;for(let k=0;k<=pr;k++)if(cb(i+k))return;p>>=5n;i=Number((BigInt(i)*5n+1n+p)&BigInt(m))}}
+ add(it){const h=hashOf(it),k=key(it);let free=-1,un=-1,found=false;
+  this.seq(h,j=>{const e=this.tab[j];if(e===null){un=j;return true}if(e==='D'){free=j;return false}if(e.k===k){found=true;return true}return false});
+  if(found)return;
+  if(free>=0){this.tab[free]={it,h,k};this.used++;return}
+  this.tab[un]={it,h,k};this.fill++;this.used++;
+  if(this.fill*5>=this.mask*3)this.resize(this.used>50000?this.used*2:this.used*4)}
+ clean(e){this.seq(e.h,j=>{if(this.tab[j]===null){this.tab[j]=e;return true}return false})}
+ resize(minused){let n=8;while(n<=minused)n<<=1;const old=this.items();this.size=n;this.tab=Array(n).fill(null);old.forEach(e=>this.clean(e));this.fill=this.used}
+ find(it){const h=hashOf(it),k=key(it);let at=-1;this.seq(h,j=>{const e=this.tab[j];if(e===null)return true;if(e!=='D'&&e.k===k){at=j;return true}return false});return at}
+ has(it){return this.find(it)>=0}
+ discard(it){const j=this.find(it);if(j<0)return false;this.tab[j]='D';this.used--;return true}
+ items(){return this.tab.filter(e=>e&&e!=='D')}
+ merge(o){if(o.used===0)return;
+  if((this.fill+o.used)*5>=this.mask*3)this.resize((this.used+o.used)*2);
+  if(this.fill===0&&this.size===o.size&&o.fill===o.used){o.tab.forEach((e,i)=>{if(e)this.tab[i]=e});this.fill=o.fill;this.used=o.used;return}
+  if(this.fill===0){this.fill=this.used=o.used;o.items().forEach(e=>this.clean(e));return}
+  o.items().forEach(e=>this.add(e.it))}
+ copy(){const r=new PSet();r.merge(this);return r}
+ static from(arr){const s=new PSet();arr.forEach(x=>s.add(x));return s}
+}
+const setUnion=(A,B)=>{const r=A.copy();r.merge(B);return r};
+const setInter=(A,B)=>{let a=A,b=B;if(b.used>a.used){const t=a;a=b;b=t}const r=new PSet();b.items().forEach(e=>{if(a.has(e.it))r.add(e.it)});return r};
+const setDiff=(A,B)=>{if((A.used>>2)>B.used){const r=A.copy();B.items().forEach(e=>r.discard(e.it));return r}const r=new PSet();A.items().forEach(e=>{if(!B.has(e.it))r.add(e.it)});return r};
+const setSym=(A,B)=>{const r=B.copy();A.items().forEach(e=>{if(r.has(e.it))r.discard(e.it);else r.add(e.it)});return r};
+const rList=a=>'['+a.map(rep).join(', ')+']';
+const rTup=a=>a.length===1?'('+rep(a[0])+',)':'('+a.map(rep).join(', ')+')';
+const rSet=s=>s.used?'{'+s.items().map(e=>rep(e.it)).join(', ')+'}':'set()';
+const rDict=d=>'{'+d.map(e=>rep(e.k)+': '+rep(e.v)).join(', ')+'}';
+function sortList(a){for(let i=1;i<a.length;i++)if(isNum(a[i])!==isNum(a[i-1]))return `'<' not supported between instances of '${tn(a[i])}' and '${tn(a[i-1])}'`;
+ a.sort((x,y)=>x.t==='s'?(x.v<y.v?-1:x.v>y.v?1:0):x.v-y.v);return null}
+const counts=L=>{const d=[];L.forEach(x=>{const e=d.find(e=>eq(e.k,x.k||x));if(!e)d.push({k:x,v:{t:'i',v:L.filter(y=>eq(y,x)).length}})});return d};
+/* an operation returns {code,out,err:[Type,msg],mut} */
+const ERR=(code,T,m)=>({code,err:[T,m]}),OK=(code,out,mut)=>({code,out,mut});
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg',svg=$('dataGraph'),BASE='#6478d9',SET='#d69b5b',OPC='#55cba1',BAD='#ff7b95';
+function E(t,a,p,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p&&p.appendChild(e);return e}
+const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+function link(d,col){E('path',{class:'flow-line',d,stroke:col,'marker-end':'url(#arr)'},svg)}
+function node(x,y,w,h,title,sub,tag,col){const g=E('g',{class:'visual-node',transform:`translate(${x},${y})`,'data-title':title},svg);
+ E('rect',{width:w,height:h,rx:14,fill:'#151d32',stroke:col,'stroke-width':1.8},g);
+ E('text',{x:18,y:30,fill:'#fff','font-size':16,'font-weight':600},g,title);E('text',{x:18,y:52,fill:'#a8b4d2','font-size':12},g,sub);E('text',{x:18,y:h-10,fill:col,'font-size':10},g,tag)}
+function cell(x,y,w,h,txt,col,info,o={}){const g=E('g',{class:'value-cell fresh',transform:`translate(${x},${y})`,'data-info':info},svg);
+ E('rect',{width:w,height:h,rx:6,fill:o.empty?'none':'#253456',stroke:col,'stroke-width':o.empty?1:2,'stroke-opacity':o.empty?.35:1},g);
+ if(o.idx!=null)E('text',{x:5,y:11,fill:'#8a8c96','font-size':9},g,o.idx);
+ E('text',{x:w/2,y:h/2+(o.idx!=null?8:5),'text-anchor':'middle',fill:o.empty?'#555a6a':'#fff','font-size':13},g,cut(txt,Math.floor(w/8)))}
+const toks=s=>s.split(',').map(t=>t.trim()).filter(t=>t!=='');
+const items=s=>s.items().map(e=>e.it);
+let A=new PSet(),view={code:'',b:null,res:null};
+function draw(){
+ svg.innerHTML='';const df=E('defs',{},svg),m=E('marker',{id:'arr',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},df);E('path',{d:'M0 0L10 5L0 10z',fill:'#8294ff'},m);
+ node(30,255,170,100,'Python','Programming Language','FOUNDATION',BASE);
+ node(240,255,200,100,'Data Structures','Organizing and Storing Data','PYTHON FUNDAMENTALS',BASE);
+ node(480,255,190,100,'Set','Unordered unique elements','UNIQUE COLLECTION',SET);
+ link('M200 305L240 305',BASE);link('M440 305L480 305',BASE);
+ const rows=Math.ceil(A.size/8),h1=70+rows*52+24;
+ node(760,15,600,h1,'Stored Data','A = '+cut(rSet(A),64),'HASH TABLE WITH '+A.size+' SLOTS',SET);
+ A.tab.forEach((e,i)=>{const on=e&&e!=='D',x=780+(i%8)*70,y=70+Math.floor(i/8)*52;
+  cell(x,y,62,44,on?rep(e.it):e==='D'?'×':'',SET,on?`Slot ${i} holds ${rep(e.it)}. Python picks the slot from hash(${rep(e.it)}) and the table size (${A.size}). If that slot is already taken it checks the following slots.`:e==='D'?`Slot ${i} held a value that was removed. Python leaves a "dummy" marker so that searches do not stop early.`:`Slot ${i} is empty. A new value whose hash points here would be stored in this slot.`,{idx:i,empty:!on})});
+ link(`M670 305C715 305,715 ${15+h1/2},760 ${15+h1/2}`,SET);
+ node(760,325,600,185,'Operation',cut(view.code||'Press Generate to run an operation',74),'PYTHON CODE',OPC);
+ if(view.b){E('text',{x:780,y:405,fill:'#a8b4d2','font-size':12},svg,'B');
+  view.b.slice(0,8).forEach((t,i)=>cell(830+i*56,385,50,34,rep(t),OPC,`${rep(t)} is stored in set B.`));}
+ if(view.res){E('text',{x:780,y:453,fill:'#a8b4d2','font-size':12},svg,'Result');
+  if(view.res.kind==='set'){view.res.items.slice(0,8).forEach((t,i)=>cell(830+i*56,433,50,34,rep(t),OPC,`${rep(t)} is part of the result.`));
+   if(!view.res.items.length)E('text',{x:830,y:455,fill:'#fff','font-size':14},svg,'set()  (empty)');
+   if(view.res.items.length>8)E('text',{x:830+8*56,y:455,fill:OPC,'font-size':13},svg,'+'+(view.res.items.length-8))}
+  else E('text',{x:830,y:455,fill:view.res.bad?BAD:'#fff','font-size':14,'font-weight':600},svg,view.res.text)}
+ link(`M670 305C715 305,715 417,760 417`,OPC);
+ node(760,530,600,95,'Structure Properties','Unordered | Mutable | No duplicates | Items must be hashable','KEY CHARACTERISTICS',BASE);
+ link(`M670 305C700 305,700 577,760 577`,BASE);
+}
+function say(t,bad){const s=$('stepExplanation');s.textContent=t;s.className=bad?'bad':''}
+function PyErr(type,text){return{py:type,text}}
+function one(){const v=parse($('operand').value);if(!v)throw new Error('Enter a value in the second box first.');return v}
+function other(){const t=toks($('operand').value);if(!t.length)throw new Error('Enter the values of set B in the second box, for example 3, 4, 5.');return PSet.from(t.map(parse))}
+function generate(){
+ const op=$('operation').value;
+ try{
+  if(op==='display'){const t=toks($('setInput').value).map(parse);if(!t.length)throw new Error('Enter some values for set A, separated by commas.');
+   A=PSet.from(t);view={code:'A = {'+t.map(rep).join(', ')+'}',b:null,res:null};
+   say(`Python added the ${t.length} values one at a time. ${t.length-A.used?`${t.length-A.used} duplicate value${t.length-A.used>1?'s were':' was'} ignored, so `:''}A holds ${A.used} unique value${A.used==1?'':'s'}: ${rSet(A)}.`)}
+  else if(op==='add'){const v=one(),had=A.has(v);A.add(v);view={code:`A.add(${rep(v)})`,b:null,res:null};
+   say(had?`${rep(v)} was already in A, so nothing changed. A is still ${rSet(A)}.`:`${rep(v)} was stored in the slot chosen by its hash. A is now ${rSet(A)}.`)}
+  else if(op==='remove'||op==='discard'){const v=one(),c=`A.${op}(${rep(v)})`,had=A.discard(v);
+   if(!had&&op==='remove'){view={code:c,b:null,res:{kind:'text',text:'KeyError: '+rep(v),bad:1}};say(`KeyError: ${rep(v)}. remove() raises an error when the value is missing; discard() would stay silent.`,1)}
+   else{view={code:c,b:null,res:null};say(had?`${rep(v)} was removed and its slot now holds a dummy marker (×). A is now ${rSet(A)}.`:`${rep(v)} was not in A, so discard() did nothing and raised no error.`)}}
+  else if(op==='search'){const v=one(),r=A.has(v);view={code:`${rep(v)} in A`,b:null,res:{kind:'text',text:r?'True':'False'}};say(`Python jumps straight to the slot given by the hash, so this check is fast. ${rep(v)} in A is ${r?'True':'False'}.`)}
+  else{const B=other(),f={union:[setUnion,'A | B'],inter:[setInter,'A & B'],diff:[setDiff,'A - B'],sym:[setSym,'A ^ B']}[op],b=items(B);
+   if(f){const r=f[0](A,B);view={code:f[1],b,res:{kind:'set',items:items(r)}};
+    say(`${f[1]} = ${rSet(r)}. ${{union:'Union keeps every value that is in A or B.',inter:'Intersection keeps only values that are in both sets.',diff:'Difference keeps values of A that are not in B.',sym:'Symmetric difference keeps values that are in exactly one of the two sets.'}[op]}`)}
+   else{const r=op==='subset'?items(A).every(x=>B.has(x)):!items(A).some(x=>B.has(x)),c=op==='subset'?'A.issubset(B)':'A.isdisjoint(B)';
+    view={code:c,b,res:{kind:'text',text:r?'True':'False'}};say(`${c} is ${r?'True':'False'}. ${op==='subset'?'True means every value of A is also in B.':'True means A and B share no values.'}`)}}
+  $('engineStatus').textContent='Visualization Updated';
+ }catch(e){if(e instanceof Error){say(e.message,1);$('engineStatus').textContent='Input Error'}}
+ draw();
+}
+const hint={display:['not needed',''],add:['value to add','40'],remove:['value to remove','10'],discard:['value to discard','99'],search:['value to find','20']};
+$('operation').onchange=()=>{const op=$('operation').value,o=$('operand'),h=hint[op]||['Set B values','20, 30, 40, 50'];o.disabled=op==='display';o.placeholder=h[0];o.value=h[1]};
+$('generateButton').onclick=generate;$('operand').onkeydown=$('setInput').onkeydown=e=>{if(e.key==='Enter')generate()};
+/* ---- sidebar ---- */
+const sb=$('explanationSidebar'),EX={
+'Python':['PROGRAMMING LANGUAGE','Python is a high-level programming language. It has built-in data structures to store and organise information. This is the root of everything on this page.'],
+'Data Structures':['PYTHON FUNDAMENTALS','A data structure is a way of storing many values together. Python has four main built-in ones: list, tuple, set and dictionary. A set is one of them.'],
+'Set':['UNIQUE COLLECTION','A set is an unordered collection of unique values, written with curly braces. It has no index. Adding a value that already exists changes nothing. Use set() to create an empty set, because {} is an empty dictionary.'],
+'Stored Data':['HASH TABLE','Python stores a set in a hash table: a row of slots. A value goes to the slot given by its hash and the table size, and printing the set lists the slots in order. That is why a set has no fixed order. Real Python grows the table when it fills up (8 slots, then 32, and so on).'],
+'Operation':['SET METHODS AND OPERATORS','This node shows the exact Python code that just ran, the second set B when one is used, and the result. Operators like | & - ^ combine two sets without changing either one.'],
+'Structure Properties':['KEY CHARACTERISTICS','Sets are unordered, mutable (you can add and remove values), contain no duplicates, and can only hold hashable values such as numbers, strings and tuples. A list cannot be put inside a set.']};
+function openExp(cat,title,text){$('explanationCategory').textContent=cat;$('explanationTitle').textContent=title;$('explanationText').textContent=text;sb.classList.add('active');sb.setAttribute('aria-hidden','false')}
+$('closeExplanation').onclick=()=>{sb.classList.remove('active');sb.setAttribute('aria-hidden','true')};
+svg.addEventListener('click',e=>{const c=e.target.closest('.value-cell');if(c){openExp('SET ELEMENT','Element',c.dataset.info);return}
+ const n=e.target.closest('.visual-node');if(n){const x=EX[n.dataset.title];if(x)openExp(x[0],n.dataset.title,x[1])}});
+$('operand').value='';generate();
+say('Python → Data Structures → Set. Click any node or slot to learn more, then choose an operation and press Generate.');
+</script></body></html>
