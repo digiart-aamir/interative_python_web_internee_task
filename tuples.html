@@ -1,0 +1,1343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Tuples | Interactive Explainer</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#101114;color:#eeeeef;font-family:Arial,Helvetica,sans-serif}
+
+.explainer-header{
+min-height:76px;padding:14px 28px;display:flex;align-items:center;
+justify-content:space-between;gap:20px;flex-wrap:wrap;
+background:#18191e;border-bottom:1px solid #303139
+}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls input,.controls select{
+background:#25262d;color:#eeeeef;border:1px solid #41424a;
+border-radius:6px;padding:10px 12px;font-size:14px;outline:none
+}
+.controls input{width:160px}
+.controls input:focus,.controls select:focus{border-color:#8b9cff}
+.controls input:disabled{opacity:.45}
+.controls button{
+background:#6478d9;color:#fff;border:none;border-radius:6px;
+padding:11px 20px;font-weight:600;cursor:pointer
+}
+.controls button:hover{background:#7b8df5}
+#engineStatus{font-size:12px;color:#a5a6ad}
+
+.visualization-section{
+height:100vh;min-height:650px;padding:18px 24px 16px;
+display:flex;flex-direction:column;overflow:hidden
+}
+.visualization-heading{
+text-align:center;padding:5px 0 12px;flex-shrink:0
+}
+.visualization-heading h1{
+font-size:25px;font-weight:600;margin-bottom:6px
+}
+.visualization-heading p{color:#a2a3aa;font-size:13px}
+
+#visualization{
+flex:1;min-height:0;width:100%;position:relative;overflow:hidden;
+background:#15161b;border:1px solid #292a32;border-radius:10px
+}
+#dataGraph{
+width:100%;height:100%;display:block;overflow:hidden
+}
+
+.visual-node,.value-cell{cursor:pointer}
+.visual-node:hover,.value-cell:hover{filter:brightness(1.35)}
+.flow-line{
+fill:none;stroke-width:2.5;stroke-dasharray:7 7;
+animation:flow 1s linear infinite
+}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pop{from{opacity:0}}
+.fresh{animation:pop .5s}
+
+.explanation-sidebar{
+position:absolute;top:0;right:0;width:330px;max-width:85%;
+height:100%;padding:65px 25px 25px;background:#20222a;
+border-left:1px solid #414450;box-shadow:-12px 0 35px rgba(0,0,0,.35);
+z-index:10;transform:translateX(105%);visibility:hidden;
+transition:transform .3s ease,visibility .3s ease;overflow-y:auto
+}
+.explanation-sidebar.active{
+transform:translateX(0);visibility:visible
+}
+#explanationCategory{
+display:block;color:#d69b5b;font-size:11px;font-weight:700;
+letter-spacing:1.5px;margin-bottom:18px
+}
+#explanationTitle{
+font-size:24px;font-weight:600;line-height:1.4;margin-bottom:18px
+}
+#explanationText{color:#c0c2cb;font-size:14px;line-height:1.9}
+.close-sidebar{
+position:absolute;top:16px;right:18px;width:34px;height:34px;
+border:none;border-radius:50%;background:#343743;color:#fff;
+font-size:25px;line-height:1;cursor:pointer
+}
+#stepExplanation{
+min-height:48px;margin-top:10px;padding:13px 16px;
+background:#191a20;border:1px solid #303139;border-radius:8px;
+color:#c7c8ce;font-size:13px;text-align:center;flex-shrink:0
+}
+#stepExplanation.bad{color:#ff7b95;border-color:#5a2a38}
+
+.theory-section{
+max-width:900px;margin:0 auto;padding:65px 25px 100px;line-height:1.8
+}
+.theory-section h2{font-size:30px;margin-bottom:18px}
+.theory-section h3{font-size:21px;margin:32px 0 10px}
+.theory-section p,.theory-section li{color:#b8b9c0;margin-bottom:12px}
+.theory-section ul{padding-left:24px}
+.theory-section pre{
+background:#1b1c22;border:1px solid #33343c;border-radius:8px;
+padding:20px;overflow-x:auto;color:#b6d5ff;margin:15px 0
+}
+.theory-section code{font-family:Consolas,monospace}
+
+@media(max-width:900px){
+.explainer-header,.controls{justify-content:center}
+#engineStatus{text-align:center;width:100%}
+}
+@media(max-width:700px){
+.visualization-section{padding:12px 10px}
+.visualization-heading h1{font-size:21px}
+.explanation-sidebar{width:290px}
+.theory-section{padding:45px 18px 70px}
+.controls input{width:135px}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="explainer-header">
+<div class="brand">Python Fundamentals</div>
+
+<div class="controls">
+
+<input id="tupleInput"
+value="10, 20, 30, 40, 50"
+placeholder="Tuple values"
+aria-label="Tuple values">
+
+<select id="operation" aria-label="Select operation">
+<option value="display">Create / Display Tuple</option>
+<option value="access">Access by Index</option>
+<option value="negative">Negative Indexing</option>
+<option value="slice">Slicing</option>
+<option value="length">len(tuple)</option>
+<option value="count">count(value)</option>
+<option value="index">index(value)</option>
+<option value="membership">value in tuple</option>
+<option value="concat">Concatenation (+)</option>
+<option value="repeat">Repetition (*)</option>
+<option value="minimum">min(tuple)</option>
+<option value="maximum">max(tuple)</option>
+<option value="sort">sorted(tuple)</option>
+</select>
+
+<input id="operand"
+placeholder="Index / value"
+aria-label="Operation input">
+
+<button id="generateButton">Generate</button>
+
+</div>
+
+<span id="engineStatus">Python Tuple Engine Ready</span>
+</header>
+
+<main>
+
+<section class="visualization-section">
+
+<div class="visualization-heading">
+<h1>How Python Tuples Work</h1>
+<p>Explore tuple creation, indexing, slicing, searching and operations through one interactive visualization.</p>
+</div>
+
+<div id="visualization">
+
+<svg id="dataGraph"
+viewBox="0 0 1400 650"
+preserveAspectRatio="xMidYMid meet"
+role="img"
+aria-label="Interactive Python tuple visualization">
+</svg>
+
+<aside id="explanationSidebar" class="explanation-sidebar" aria-hidden="true">
+<button id="closeExplanation" class="close-sidebar" aria-label="Close explanation">×</button>
+<span id="explanationCategory">TUPLE EXPLAINER</span>
+<h2 id="explanationTitle">Explore a Component</h2>
+<p id="explanationText">Click any component or tuple element to understand how it works.</p>
+</aside>
+
+</div>
+
+<div id="stepExplanation">
+Click a component or tuple element to explore it.
+</div>
+
+</section>
+
+<section class="theory-section">
+
+<h2>Python Tuples</h2>
+
+<h3>1. What is a Tuple?</h3>
+
+<p>
+A tuple is a built-in Python data structure used to store multiple values
+in a single variable. Tuples are ordered and immutable, which means
+their elements cannot be changed after creation.
+</p>
+
+<p>
+Tuples are written using parentheses () and their elements are separated
+by commas.
+</p>
+
+<pre><code>numbers = (10, 20, 30, 40, 50)
+
+print(numbers)
+
+# Output
+(10, 20, 30, 40, 50)</code></pre>
+
+<h3>2. How to Create a Tuple</h3>
+
+<p>
+You can create a tuple by placing multiple values inside parentheses.
+Python also allows tuple creation without parentheses, but the commas
+are essential.
+</p>
+
+<pre><code># Tuple with multiple elements
+fruits = ("apple", "banana", "mango")
+
+# Tuple without parentheses
+colors = "red", "green", "blue"
+
+# Empty tuple
+empty = ()
+
+# Single-element tuple
+single = (10,)
+
+print(single)
+
+# Output
+(10,)</code></pre>
+
+<p>
+Remember: a single-element tuple requires a trailing comma.
+Without the comma, Python treats the expression as an ordinary value.
+</p>
+
+<h3>3. Ordered Collection</h3>
+
+<p>
+Tuples maintain the order in which elements are inserted. Each element
+has a specific position called an index. The first element has index 0.
+</p>
+
+<pre><code>numbers = (10, 20, 30, 40)
+
+print(numbers[0])
+print(numbers[2])
+
+# Output
+10
+30</code></pre>
+
+<h3>4. Positive Indexing</h3>
+
+<p>
+Positive indexing starts from zero and moves from left to right.
+Each element can be accessed using its index inside square brackets.
+</p>
+
+<pre><code>fruits = ("apple", "banana", "mango")
+
+print(fruits[0])
+print(fruits[1])
+print(fruits[2])
+
+# Output
+apple
+banana
+mango</code></pre>
+
+<h3>5. Negative Indexing</h3>
+
+<p>
+Negative indexing starts from the end of the tuple. The last element
+has index -1, the second-last has index -2, and so on.
+</p>
+
+<pre><code>numbers = (10, 20, 30, 40, 50)
+
+print(numbers[-1])
+print(numbers[-2])
+
+# Output
+50
+40</code></pre>
+
+<h3>6. Tuple Slicing</h3>
+
+<p>
+Slicing allows you to extract a portion of a tuple. Its general syntax
+is tuple[start:stop:step]. The stop index is excluded.
+</p>
+
+<pre><code>numbers = (10, 20, 30, 40, 50)
+
+print(numbers[1:4])
+print(numbers[:3])
+print(numbers[::2])
+
+# Output
+(20, 30, 40)
+(10, 20, 30)
+(10, 30, 50)</code></pre>
+
+<h3>7. Tuples are Immutable</h3>
+
+<p>
+Immutable means that once a tuple is created, its existing elements
+cannot be directly modified, added or removed.
+</p>
+
+<pre><code>numbers = (10, 20, 30)
+
+# This will cause an error:
+numbers[0] = 100
+
+# TypeError: 'tuple' object does not support item assignment</code></pre>
+
+<p>
+If you need modified data, you can create a new tuple using the
+existing tuple's elements.
+</p>
+
+<pre><code>numbers = (10, 20, 30)
+
+new_numbers = (100,) + numbers[1:]
+
+print(new_numbers)
+
+# Output
+(100, 20, 30)</code></pre>
+
+<h3>8. Tuple Length</h3>
+
+<p>
+The len() function returns the total number of elements in a tuple.
+</p>
+
+<pre><code>numbers = (10, 20, 30, 40)
+
+print(len(numbers))
+
+# Output
+4</code></pre>
+
+<h3>9. Tuple Methods</h3>
+
+<p>
+Tuples have two built-in methods: count() and index().
+</p>
+
+<ul>
+<li><b>count(value)</b> returns how many times a value appears.</li>
+<li><b>index(value)</b> returns the index of the first matching value.</li>
+</ul>
+
+<pre><code>numbers = (10, 20, 10, 30, 10)
+
+print(numbers.count(10))
+print(numbers.index(20))
+
+# Output
+3
+1</code></pre>
+
+<h3>10. Membership Operators</h3>
+
+<p>
+The in and not in operators check whether an element exists in a tuple.
+They return True or False.
+</p>
+
+<pre><code>fruits = ("apple", "banana", "mango")
+
+print("banana" in fruits)
+print("orange" not in fruits)
+
+# Output
+True
+True</code></pre>
+
+<h3>11. Tuple Concatenation</h3>
+
+<p>
+The + operator joins two tuples and creates a new tuple. The original
+tuples remain unchanged.
+</p>
+
+<pre><code>first = (10, 20)
+second = (30, 40)
+
+result = first + second
+
+print(result)
+
+# Output
+(10, 20, 30, 40)</code></pre>
+
+<h3>12. Tuple Repetition</h3>
+
+<p>
+The multiplication operator repeats the elements of a tuple a specified
+number of times.
+</p>
+
+<pre><code>numbers = (1, 2)
+
+result = numbers * 3
+
+print(result)
+
+# Output
+(1, 2, 1, 2, 1, 2)</code></pre>
+
+<h3>13. Useful Built-in Functions</h3>
+
+<ul>
+<li><b>min()</b> returns the smallest element.</li>
+<li><b>max()</b> returns the largest element.</li>
+<li><b>sum()</b> calculates the total of numeric elements.</li>
+<li><b>sorted()</b> returns a new sorted list from the tuple.</li>
+<li><b>len()</b> returns the number of elements.</li>
+</ul>
+
+<pre><code>numbers = (40, 10, 30, 20)
+
+print(min(numbers))
+print(max(numbers))
+print(sum(numbers))
+print(sorted(numbers))
+
+# Output
+10
+40
+100
+[10, 20, 30, 40]</code></pre>
+
+<h3>14. Tuple vs List</h3>
+
+<p>
+Both tuples and lists can store multiple values. The main difference
+is that lists are mutable, while tuples are immutable.
+</p>
+
+<pre><code># List
+my_list = [10, 20, 30]
+my_list[0] = 100
+
+# Tuple
+my_tuple = (10, 20, 30)
+
+# my_tuple[0] = 100  # TypeError</code></pre>
+
+<h3>15. When Should We Use Tuples?</h3>
+
+<ul>
+<li>When data should remain unchanged.</li>
+<li>When storing fixed coordinates such as (x, y).</li>
+<li>When representing dates such as (year, month, day).</li>
+<li>When returning multiple values from a function.</li>
+<li>When storing fixed records or configurations.</li>
+</ul>
+
+</section>
+
+</main>
+
+<script>
+
+/* ============ PART 1: Tuple Data Logic ============ */
+
+const $ = id => document.getElementById(id);
+const svg = $("dataGraph");
+const NS = "http://www.w3.org/2000/svg";
+
+const BASE = "#6478d9";
+const TUPLE = "#d69b5b";
+const OP = "#55cba1";
+
+let tuple = [];
+
+let view = {
+    code: "",
+    result: null,
+    focus: null,
+    selected: []
+};
+
+function parseValue(value) {
+    value = value.trim();
+
+    if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+    ) {
+        return value.slice(1, -1);
+    }
+
+    if (value === "True") return true;
+    if (value === "False") return false;
+    if (value === "None") return null;
+
+    if (value !== "" && !isNaN(value)) return Number(value);
+
+    return value;
+}
+
+function formatValue(value) {
+    if (typeof value === "string") {
+        return "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+    }
+
+    if (value === null) return "None";
+
+    if (typeof value === "boolean") return value ? "True" : "False";
+
+    return String(value);
+}
+
+function tupleString(arr) {
+    if (arr.length === 0) return "()";
+
+    if (arr.length === 1) return "(" + formatValue(arr[0]) + ",)";
+
+    return "(" + arr.map(formatValue).join(", ") + ")";
+}
+
+function parseTuple(input) {
+    input = input.trim();
+
+    if (!input) return [];
+
+    return input.split(",").map(value => parseValue(value));
+}
+
+function showResult(result) {
+    view.result = result;
+}
+
+function say(message, bad = false) {
+    const el = $("stepExplanation");
+    el.textContent = message;
+    el.className = bad ? "bad" : "";
+}
+
+/* ============ PART 2: SVG Helpers ============ */
+
+function E(tag, attrs, parent, text) {
+    const el = document.createElementNS(NS, tag);
+
+    for (const key in attrs) {
+        el.setAttribute(key, attrs[key]);
+    }
+
+    if (text !== undefined && text !== null) {
+        el.textContent = text;
+    }
+
+    if (parent) parent.appendChild(el);
+
+    return el;
+}
+
+function cut(text, length) {
+    text = String(text);
+
+    return text.length > length
+        ? text.slice(0, length - 1) + "…"
+        : text;
+}
+
+function link(path, color = BASE) {
+    E("path", {
+        d: path,
+        class: "flow-line",
+        stroke: color,
+        "marker-end": "url(#arr)"
+    }, svg);
+}
+
+function node(x, y, w, h, title, sub, tag, color) {
+
+    const g = E("g", {
+        class: "visual-node",
+        transform: `translate(${x},${y})`,
+        "data-title": title
+    }, svg);
+
+    E("rect", {
+        width: w,
+        height: h,
+        rx: 14,
+        fill: "#151d32",
+        stroke: color,
+        "stroke-width": 1.8
+    }, g);
+
+    E("text", {
+        x: 18,
+        y: 30,
+        fill: "#fff",
+        "font-size": 16,
+        "font-weight": 600
+    }, g, title);
+
+    E("text", {
+        x: 18,
+        y: 52,
+        fill: "#a8b4d2",
+        "font-size": 12
+    }, g, sub);
+
+    E("text", {
+        x: 18,
+        y: h - 10,
+        fill: color,
+        "font-size": 10
+    }, g, tag);
+}
+
+function cell(x, y, w, h, title, color, info, index, selected = false) {
+
+    const g = E("g", {
+        class: "value-cell fresh",
+        transform: `translate(${x},${y})`,
+        "data-info": info,
+        "data-index": index
+    }, svg);
+
+    E("rect", {
+        width: w,
+        height: h,
+        rx: 7,
+        fill: selected ? "#354d46" : "#253456",
+        stroke: selected ? OP : color,
+        "stroke-width": selected ? 2.5 : 1.7
+    }, g);
+
+    E("text", {
+        x: w / 2,
+        y: h / 2 + 5,
+        "text-anchor": "middle",
+        fill: "#fff",
+        "font-size": 13
+    }, g, cut(title, Math.floor(w / 8)));
+
+    return g;
+}
+
+/* ============ PART 3: One Permanent Tuple Diagram ============ */
+
+function draw() {
+
+    svg.innerHTML = "";
+
+    const defs = E("defs", {}, svg);
+
+    const marker = E("marker", {
+        id: "arr",
+        viewBox: "0 0 10 10",
+        refX: 9,
+        refY: 5,
+        markerWidth: 7,
+        markerHeight: 7,
+        orient: "auto"
+    }, defs);
+
+    E("path", {
+        d: "M0 0L10 5L0 10z",
+        fill: "#8294ff"
+    }, marker);
+
+    /* Main learning path */
+
+    node(
+        25, 240, 170, 100,
+        "Python",
+        "Programming Language",
+        "FOUNDATION",
+        BASE
+    );
+
+    node(
+        235, 240, 200, 100,
+        "Data Structures",
+        "Organizing and Storing Data",
+        "PYTHON FUNDAMENTALS",
+        BASE
+    );
+
+    node(
+        475, 240, 190, 100,
+        "Tuple",
+        "Ordered Collection",
+        "IMMUTABLE STRUCTURE",
+        TUPLE
+    );
+
+    link("M195 290L235 290", BASE);
+    link("M435 290L475 290", BASE);
+
+    /* Tuple storage */
+
+    const visibleCount = Math.min(tuple.length, 12);
+    const cellWidth = 125;
+    const gap = 12;
+    const totalWidth = visibleCount * (cellWidth + gap) - gap;
+    const startX = 1050 - totalWidth / 2;
+
+    node(
+        755, 25, 610, 245,
+        "Tuple Elements",
+        "Tuple = " + cut(tupleString(tuple), 62),
+        "ORDERED / INDEXED / IMMUTABLE",
+        TUPLE
+    );
+
+    E("text", {
+        x: 790,
+        y: 105,
+        fill: "#d69b5b",
+        "font-size": 12,
+        "font-weight": 600
+    }, svg, "INDEX");
+
+    E("text", {
+        x: 790,
+        y: 135,
+        fill: "#a8b4d2",
+        "font-size": 12
+    }, svg, "POSITION");
+
+    if (tuple.length === 0) {
+
+        cell(
+            790, 155, 530, 48,
+            "Empty Tuple ( )",
+            TUPLE,
+            "This tuple currently has no elements.",
+            -1
+        );
+
+    } else {
+
+        const displayStart = tuple.length > 12
+            ? Math.max(0, tuple.length - 12)
+            : 0;
+
+        for (let i = displayStart; i < tuple.length; i++) {
+
+            const displayIndex = i - displayStart;
+            const x = startX + displayIndex * (cellWidth + gap);
+
+            if (displayIndex >= visibleCount) break;
+
+            const selected = view.selected.includes(i);
+
+            E("text", {
+                x: x + cellWidth / 2,
+                y: 133,
+                fill: selected ? OP : "#a8b4d2",
+                "font-size": 12,
+                "text-anchor": "middle"
+            }, svg, String(i));
+
+            cell(
+                x, 150, cellWidth, 55,
+                formatValue(tuple[i]),
+                TUPLE,
+                `${formatValue(tuple[i])} is stored at positive index ${i}. Its negative index is ${i - tuple.length}.`,
+                i,
+                selected
+            );
+        }
+    }
+
+    link(
+        "M665 290C710 290,710 145,755 145",
+        TUPLE
+    );
+
+    /* Indexing mechanism */
+
+    node(
+        755, 320, 285, 115,
+        "Indexing",
+        "Locate element by position",
+        "POSITION → VALUE",
+        BASE
+    );
+
+    node(
+        1075, 320, 290, 115,
+        "Tuple Access",
+        "Retrieve selected element",
+        "READ-ONLY ACCESS",
+        OP
+    );
+
+    link("M1040 380L1075 380", OP);
+
+    /* Operation */
+
+    node(
+        755, 465, 610, 145,
+        "Tuple Operation",
+        cut(view.code || "Choose an operation and press Generate", 72),
+        "PYTHON TUPLE OPERATION",
+        OP
+    );
+
+    if (view.result !== null && view.result !== undefined) {
+
+        E("text", {
+            x: 780,
+            y: 550,
+            fill: "#55cba1",
+            "font-size": 12,
+            "font-weight": 600
+        }, svg, "RESULT");
+
+        E("text", {
+            x: 850,
+            y: 550,
+            fill: "#fff",
+            "font-size": 13
+        }, svg, cut(view.result, 68));
+    }
+
+    link("M665 290C715 290,715 380,755 380", BASE);
+    link("M1220 435L1220 465", OP);
+
+    /* Selected element indicator */
+
+    if (view.focus !== null && view.focus !== undefined) {
+
+        E("rect", {
+            x: 475,
+            y: 380,
+            width: 190,
+            height: 58,
+            rx: 9,
+            fill: "#1c263a",
+            stroke: OP,
+            "stroke-width": 1.5
+        }, svg);
+
+        E("text", {
+            x: 570,
+            y: 403,
+            fill: "#55cba1",
+            "font-size": 11,
+            "text-anchor": "middle"
+        }, svg, "SELECTED INDEX");
+
+        E("text", {
+            x: 570,
+            y: 425,
+            fill: "#fff",
+            "font-size": 14,
+            "text-anchor": "middle"
+        }, svg, String(view.focus));
+
+        link("M570 340L570 380", OP);
+    }
+
+    /* Automatically fit the complete diagram inside the SVG */
+
+    const bounds = svg.getBBox();
+
+    if (bounds.width > 0 && bounds.height > 0) {
+
+        const padding = 35;
+
+        const scaleX = 1400 / (bounds.width + padding * 2);
+        const scaleY = 650 / (bounds.height + padding * 2);
+
+        const scale = Math.min(scaleX, scaleY, 1);
+
+        const offsetX =
+            (1400 - bounds.width * scale) / 2 - bounds.x * scale;
+
+        const offsetY =
+            (650 - bounds.height * scale) / 2 - bounds.y * scale;
+
+        const content = document.createElementNS(NS, "g");
+
+        while (svg.firstChild) {
+            content.appendChild(svg.firstChild);
+        }
+
+        svg.appendChild(content);
+
+        content.setAttribute(
+            "transform",
+            `translate(${offsetX},${offsetY}) scale(${scale})`
+        );
+    }
+}
+
+/* ============ PART 4: Tuple Operations ============ */
+
+function getOperand() {
+    const value = $("operand").value.trim();
+
+    if (!value) {
+        throw new Error("Enter an index, value or slice range in the second box.");
+    }
+
+    return value;
+}
+
+function generate() {
+
+    const operation = $("operation").value;
+
+    view.result = null;
+    view.focus = null;
+    view.selected = [];
+
+    try {
+
+        tuple = parseTuple($("tupleInput").value);
+
+        if (operation === "display") {
+
+            view.code = "numbers = " + tupleString(tuple);
+            showResult(tupleString(tuple));
+
+            say(
+                `Tuple created successfully with ${tuple.length} elements. Its order is preserved and its elements cannot be changed.`
+            );
+        }
+
+        else if (operation === "access") {
+
+            const index = Number(getOperand());
+
+            if (!Number.isInteger(index)) {
+                throw new Error("Index must be an integer.");
+            }
+
+            if (index < 0 || index >= tuple.length) {
+                throw new Error("IndexError: tuple index out of range.");
+            }
+
+            view.focus = index;
+            view.selected = [index];
+            view.code = `numbers[${index}]`;
+
+            showResult(formatValue(tuple[index]));
+
+            say(
+                `Python accessed index ${index} and retrieved ${formatValue(tuple[index])}. Indexing starts at 0.`
+            );
+        }
+
+        else if (operation === "negative") {
+
+            const index = Number(getOperand());
+
+            if (!Number.isInteger(index) || index >= 0) {
+                throw new Error("Enter a negative index such as -1 or -2.");
+            }
+
+            if (Math.abs(index) > tuple.length) {
+                throw new Error("IndexError: tuple index out of range.");
+            }
+
+            const actualIndex = tuple.length + index;
+
+            view.focus = actualIndex;
+            view.selected = [actualIndex];
+            view.code = `numbers[${index}]`;
+
+            showResult(formatValue(tuple[actualIndex]));
+
+            say(
+                `Negative index ${index} points to position ${actualIndex} from the beginning. The value is ${formatValue(tuple[actualIndex])}.`
+            );
+        }
+
+        else if (operation === "slice") {
+
+            const input = getOperand();
+            const parts = input.split(":");
+
+            if (parts.length < 2 || parts.length > 3) {
+                throw new Error("Enter a slice like 1:4 or 0:5:2.");
+            }
+
+            const start = parts[0] === "" ? 0 : Number(parts[0]);
+            const stop = parts[1] === "" ? tuple.length : Number(parts[1]);
+            const step = parts[2] === "" || parts[2] === undefined
+                ? 1
+                : Number(parts[2]);
+
+            if (![start, stop, step].every(Number.isInteger) || step === 0) {
+                throw new Error("Use valid integer slice values. Step cannot be zero.");
+            }
+
+            const result = tuple.slice(start, stop, step);
+
+            view.code = `numbers[${input}]`;
+
+            const selected = [];
+
+            for (let i = 0; i < tuple.length; i++) {
+                if (result.includes(tuple[i]) && !selected.includes(i)) {
+                    selected.push(i);
+                }
+            }
+
+            view.selected = selected;
+            showResult(tupleString(result));
+
+            say(
+                `Slicing extracted ${result.length} element(s) from the original tuple. The stop position is excluded.`
+            );
+        }
+
+        else if (operation === "length") {
+
+            view.code = "len(numbers)";
+            showResult(String(tuple.length));
+
+            say(`The tuple contains ${tuple.length} elements.`);
+        }
+
+        else if (operation === "count") {
+
+            const value = parseValue(getOperand());
+            const count = tuple.filter(x => x === value).length;
+
+            view.code = `numbers.count(${formatValue(value)})`;
+            showResult(String(count));
+
+            say(
+                `${formatValue(value)} appears ${count} time(s) in the tuple.`
+            );
+        }
+
+        else if (operation === "index") {
+
+            const value = parseValue(getOperand());
+            const index = tuple.indexOf(value);
+
+            if (index === -1) {
+                throw new Error(`ValueError: ${formatValue(value)} is not in tuple.`);
+            }
+
+            view.focus = index;
+            view.selected = [index];
+            view.code = `numbers.index(${formatValue(value)})`;
+
+            showResult(String(index));
+
+            say(
+                `The first occurrence of ${formatValue(value)} is at index ${index}.`
+            );
+        }
+
+        else if (operation === "membership") {
+
+            const value = parseValue(getOperand());
+            const exists = tuple.includes(value);
+
+            view.code = `${formatValue(value)} in numbers`;
+            showResult(exists ? "True" : "False");
+
+            if (exists) {
+                view.selected = tuple
+                    .map((item, index) => item === value ? index : -1)
+                    .filter(index => index !== -1);
+            }
+
+            say(
+                exists
+                ? `${formatValue(value)} exists in the tuple. The membership operator returned True.`
+                : `${formatValue(value)} does not exist in the tuple. The membership operator returned False.`
+            );
+        }
+
+        else if (operation === "concat") {
+
+            const other = parseTuple(getOperand());
+            const result = tuple.concat(other);
+
+            view.code = "numbers + other";
+            showResult(tupleString(result));
+
+            say(
+                `Concatenation joined both tuples. The original tuple contains ${tuple.length} elements and the second contains ${other.length}.`
+            );
+        }
+
+        else if (operation === "repeat") {
+
+            const count = Number(getOperand());
+
+            if (!Number.isInteger(count) || count < 0 || count > 100) {
+                throw new Error("Enter a whole number between 0 and 100.");
+            }
+
+            const result = [];
+
+            for (let i = 0; i < count; i++) {
+                result.push(...tuple);
+            }
+
+            view.code = `numbers * ${count}`;
+            showResult(tupleString(result));
+
+            say(
+                `The tuple was repeated ${count} time(s). Repetition creates a new tuple.`
+            );
+        }
+
+        else if (operation === "minimum") {
+
+            if (!tuple.length) {
+                throw new Error("min() arg is an empty sequence.");
+            }
+
+            if (tuple.some(x => typeof x !== "number")) {
+                throw new Error("min() in this demo requires numeric tuple values.");
+            }
+
+            const result = Math.min(...tuple);
+
+            view.code = "min(numbers)";
+            showResult(String(result));
+
+            say(`The smallest number in the tuple is ${result}.`);
+        }
+
+        else if (operation === "maximum") {
+
+            if (!tuple.length) {
+                throw new Error("max() arg is an empty sequence.");
+            }
+
+            if (tuple.some(x => typeof x !== "number")) {
+                throw new Error("max() in this demo requires numeric tuple values.");
+            }
+
+            const result = Math.max(...tuple);
+
+            view.code = "max(numbers)";
+            showResult(String(result));
+
+            say(`The largest number in the tuple is ${result}.`);
+        }
+
+        else if (operation === "sort") {
+
+            if (tuple.some(x => typeof x !== "number")) {
+                throw new Error("Sorting in this demo requires numeric tuple values.");
+            }
+
+            const result = [...tuple].sort((a, b) => a - b);
+
+            view.code = "sorted(numbers)";
+            showResult("[" + result.join(", ") + "]");
+
+            say(
+                "sorted() returns a new sorted LIST. It does not modify the original tuple."
+            );
+        }
+
+        $("engineStatus").textContent = "Visualization Updated";
+
+    } catch (error) {
+
+        view.code = "Operation could not be completed";
+        view.result = "Error";
+        view.focus = null;
+        view.selected = [];
+
+        say(error.message, true);
+
+        $("engineStatus").textContent = "Input Error";
+    }
+
+    draw();
+}
+
+/* ============ PART 5: Input Controls ============ */
+
+const hints = {
+    display: ["Not required", ""],
+    access: ["Index e.g. 2", "2"],
+    negative: ["Negative index e.g. -1", "-1"],
+    slice: ["Slice e.g. 1:4", "1:4"],
+    length: ["Not required", ""],
+    count: ["Value e.g. 10", "10"],
+    index: ["Value e.g. 30", "30"],
+    membership: ["Value to search", "20"],
+    concat: ["Second tuple values", "60, 70"],
+    repeat: ["Repeat count e.g. 2", "2"],
+    minimum: ["Not required", ""],
+    maximum: ["Not required", ""],
+    sort: ["Not required", ""]
+};
+
+$("operation").onchange = () => {
+
+    const op = $("operation").value;
+    const input = $("operand");
+    const hint = hints[op] || ["Enter value", ""];
+
+    input.disabled = hint[0] === "Not required";
+    input.placeholder = hint[0];
+    input.value = hint[1];
+};
+
+$("generateButton").onclick = generate;
+
+$("operand").onkeydown = event => {
+    if (event.key === "Enter") generate();
+};
+
+$("tupleInput").onkeydown = event => {
+    if (event.key === "Enter") generate();
+};
+
+/* ============ PART 6: Explanation Sidebar ============ */
+
+const sidebar = $("explanationSidebar");
+
+const explanations = {
+
+    "Python": [
+        "PROGRAMMING LANGUAGE",
+        "Python is a high-level programming language. It provides built-in data structures such as lists, tuples, sets and dictionaries."
+    ],
+
+    "Data Structures": [
+        "PYTHON FUNDAMENTALS",
+        "Data structures organize and store information. A tuple is one of Python's built-in collection types. It is particularly useful when data should remain unchanged."
+    ],
+
+    "Tuple": [
+        "ORDERED IMMUTABLE COLLECTION",
+        "A tuple stores multiple values in an ordered collection. It supports indexing and slicing, but its elements cannot be directly changed after creation."
+    ],
+
+    "Tuple Elements": [
+        "ORDERED ELEMENT STORAGE",
+        "Each tuple element has a position called an index. Positive indexing begins at zero, while negative indexing starts at -1 from the end. Tuples preserve their original element order."
+    ],
+
+    "Indexing": [
+        "POSITION-BASED ACCESS",
+        "Indexing allows Python to access a specific element. For example, numbers[0] retrieves the first element. Negative indexes count from the end."
+    ],
+
+    "Tuple Access": [
+        "READING ELEMENTS",
+        "Python retrieves an element using its index. You can read tuple elements, but you cannot assign a new value to an existing position."
+    ],
+
+    "Tuple Operation": [
+        "TUPLE OPERATIONS",
+        "Python supports operations such as slicing, concatenation, repetition, searching and counting. Most operations create a new result instead of modifying the original tuple."
+    ]
+};
+
+function openExplanation(category, title, description) {
+
+    $("explanationCategory").textContent = category;
+    $("explanationTitle").textContent = title;
+    $("explanationText").textContent = description;
+
+    sidebar.classList.add("active");
+    sidebar.setAttribute("aria-hidden", "false");
+}
+
+$("closeExplanation").onclick = () => {
+    sidebar.classList.remove("active");
+    sidebar.setAttribute("aria-hidden", "true");
+};
+
+svg.addEventListener("click", event => {
+
+    const clickedCell = event.target.closest(".value-cell");
+
+    if (clickedCell) {
+
+        openExplanation(
+            "TUPLE ELEMENT",
+            "Element at Index " + clickedCell.dataset.index,
+            clickedCell.dataset.info
+        );
+
+        return;
+    }
+
+    const clickedNode = event.target.closest(".visual-node");
+
+    if (clickedNode) {
+
+        const title = clickedNode.dataset.title;
+        const explanation = explanations[title];
+
+        if (explanation) {
+            openExplanation(
+                explanation[0],
+                title,
+                explanation[1]
+            );
+        }
+    }
+});
+
+/* ============ PART 7: Initial Diagram ============ */
+
+tuple = parseTuple($("tupleInput").value);
+
+draw();
+
+say(
+    "Python → Data Structures → Tuple. Click any node or element to explore it. Choose an operation and press Generate to update this same diagram."
+);
+
+</script>
+
+</body>
+</html>
