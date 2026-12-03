@@ -1,0 +1,1737 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Data Structures | Interactive Explainer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<style>
+/* =====================================
+   GLOBAL SETTINGS
+===================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: #101114;
+    color: #eeeeef;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+.explainer-header {
+    min-height: 76px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #18191e;
+    border-bottom: 1px solid #303139;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.controls input,
+.controls select {
+    background: #25262d;
+    color: #eeeeef;
+    border: 1px solid #41424a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.controls input { width: 190px; }
+
+.controls input:focus,
+.controls select:focus {
+    border-color: #8b9cff;
+}
+
+.controls button {
+    background: #6479e8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.controls button:hover { background: #7b8df5; }
+
+.controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#engineStatus {
+    font-size: 12px;
+    color: #a5a6ad;
+}
+
+/* =====================================
+   VISUALIZATION SECTION
+===================================== */
+.visualization-section {
+    height: 100vh;
+    min-height: 650px;
+    padding: 18px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.visualization-heading {
+    text-align: center;
+    padding: 5px 0 12px;
+    flex-shrink: 0;
+}
+
+.visualization-heading h1 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.visualization-heading p {
+    color: #a2a3aa;
+    font-size: 13px;
+}
+
+/* =====================================
+   VISUALIZATION CANVAS
+===================================== */
+#visualization {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #15161b;
+    border: 1px solid #292a32;
+    border-radius: 10px;
+}
+
+#dataGraph {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* =====================================
+   INTERACTIVE NODES
+===================================== */
+.visual-node {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.visual-node:hover { filter: brightness(1.3); }
+
+.value-cell {
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.value-cell:hover { filter: brightness(1.4); }
+
+.flow-line {
+    stroke-linecap: round;
+    animation: flowGlow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flowGlow {
+    from { stroke-opacity: 0.35; }
+    to { stroke-opacity: 1; }
+}
+
+/* =====================================
+   EXPLANATION SIDEBAR
+===================================== */
+.explanation-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 330px;
+    max-width: 85%;
+    height: 100%;
+    padding: 65px 25px 25px;
+    background: #20222a;
+    border-left: 1px solid #414450;
+    box-shadow: -12px 0 35px rgba(0,0,0,0.35);
+    z-index: 10;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
+    overflow-y: auto;
+}
+
+.explanation-sidebar.active {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+#explanationCategory {
+    display: block;
+    color: #91a3ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+}
+
+#explanationTitle {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 18px;
+}
+
+#explanationText {
+    color: #c0c2cb;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.close-sidebar {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #343743;
+    color: white;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.close-sidebar:hover { background: #4a4e5c; }
+
+/* =====================================
+   COMPUTATION EXPLANATION
+===================================== */
+#stepExplanation {
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 13px 16px;
+    background: #191a20;
+    border: 1px solid #303139;
+    border-radius: 8px;
+    color: #c7c8ce;
+    font-size: 13px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* =====================================
+   THEORY SECTION
+===================================== */
+.theory-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 65px 25px 100px;
+    line-height: 1.8;
+}
+
+.theory-section h2 {
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.theory-section h3 {
+    font-size: 21px;
+    margin-top: 32px;
+    margin-bottom: 10px;
+}
+
+.theory-section h4 {
+    font-size: 16px;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+
+.theory-section p {
+    color: #b8b9c0;
+    margin-bottom: 15px;
+}
+
+.theory-section ul {
+    color: #b8b9c0;
+    padding-left: 24px;
+    margin-bottom: 15px;
+}
+
+.theory-section pre {
+    background: #1b1c22;
+    border: 1px solid #33343c;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    color: #b6d5ff;
+    margin: 15px 0;
+}
+
+.theory-section code {
+    font-family: Consolas, monospace;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+@media (max-width: 900px) {
+    .explainer-header { justify-content: center; }
+    .controls { justify-content: center; }
+    #engineStatus {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+@media (max-width: 700px) {
+    .visualization-section {
+        height: 100vh;
+        min-height: 600px;
+        padding: 12px 10px;
+    }
+
+    .visualization-heading h1 { font-size: 21px; }
+    .visualization-heading p { font-size: 12px; }
+
+    .explanation-sidebar {
+        width: 290px;
+        max-width: 90%;
+    }
+
+    #stepExplanation {
+        font-size: 12px;
+        padding: 12px;
+    }
+
+    .theory-section { padding: 45px 18px 70px; }
+    .theory-section h2 { font-size: 25px; }
+    .theory-section h3 { font-size: 19px; }
+
+    .controls input { width: 150px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================
+     HEADER
+===================================== -->
+<header class="explainer-header">
+
+    <div class="brand">Python Fundamentals</div>
+
+    <div class="controls">
+
+        <select id="structureType" aria-label="Select data structure">
+            <option value="list">List</option>
+            <option value="tuple">Tuple</option>
+            <option value="set">Set</option>
+            <option value="dict">Dictionary</option>
+        </select>
+
+        <input
+            type="text"
+            id="dataInput"
+            value="10, 20, 30"
+            placeholder="Enter values"
+            aria-label="Enter data values"
+        >
+
+        <select id="operation" aria-label="Select operation">
+            <option value="display">Display</option>
+            <option value="add">Add Element</option>
+            <option value="remove">Remove Element</option>
+            <option value="search">Search Element</option>
+        </select>
+
+        <button id="generateButton">Generate</button>
+
+    </div>
+
+    <span id="engineStatus">JavaScript Visualization Ready</span>
+
+</header>
+
+<main>
+
+<!-- =====================================
+     MAIN VISUALIZATION
+===================================== -->
+<section class="visualization-section">
+
+    <div class="visualization-heading">
+        <h1>How Python Data Structures Work</h1>
+        <p>
+            Explore how Lists, Tuples, Sets and Dictionaries organize and manage data.
+        </p>
+    </div>
+
+    <div id="visualization">
+
+        <svg
+            id="dataGraph"
+            viewBox="0 0 1400 650"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Interactive Python data structures visualization"
+        >
+            <g id="connections"></g>
+            <g id="computationNodes"></g>
+        </svg>
+
+        <!-- Explanation Sidebar -->
+        <aside
+            id="explanationSidebar"
+            class="explanation-sidebar"
+            aria-hidden="true"
+        >
+            <button
+                id="closeExplanation"
+                class="close-sidebar"
+                aria-label="Close explanation"
+            >×</button>
+
+            <span id="explanationCategory">DATA STRUCTURES EXPLAINER</span>
+
+            <h2 id="explanationTitle">Explore a Component</h2>
+
+            <p id="explanationText">
+                Click any component in the visualization to understand how it works.
+            </p>
+        </aside>
+
+    </div>
+
+    <div id="stepExplanation">
+        Explore the visualization by clicking its components.
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     THEORY SECTION
+===================================== -->
+<section class="theory-section">
+
+    <h2>Python Data Structures</h2>
+
+    <div class="theory-topic">
+
+        <h3>1. What are Data Structures?</h3>
+
+        <p>
+            Data structures are ways of organizing and storing data
+            so that it can be accessed, managed and modified efficiently.
+            They help programmers handle multiple values in a structured way.
+        </p>
+
+        <p>
+            Python provides built-in data structures that make it easier
+            to store and work with collections of information.
+        </p>
+
+        <h4>Why do we use Data Structures?</h4>
+
+        <ul>
+            <li>Organize multiple values in one variable.</li>
+            <li>Make data easier to access and manage.</li>
+            <li>Perform operations on collections of data.</li>
+            <li>Improve the organization of program logic.</li>
+        </ul>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>2. Main Python Collection Data Structures</h3>
+
+        <p>
+            Python provides four commonly used built-in collection
+            data structures: List, Tuple, Set and Dictionary.
+        </p>
+
+        <pre><code>my_list = [10, 20, 30]
+
+my_tuple = (10, 20, 30)
+
+my_set = {10, 20, 30}
+
+my_dict = {
+    "name": "Ali",
+    "age": 22
+}</code></pre>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>3. Python List</h3>
+
+        <p>
+            A list is an ordered and mutable collection that stores
+            multiple items. Lists allow duplicate values and support
+            indexing.
+        </p>
+
+        <h4>Creating a List</h4>
+
+        <pre><code>numbers = [10, 20, 30, 40]
+
+print(numbers)</code></pre>
+
+        <h4>Accessing Elements</h4>
+
+        <pre><code>print(numbers[0])
+print(numbers[1])</code></pre>
+
+        <h4>Adding and Removing Elements</h4>
+
+        <pre><code>numbers.append(50)
+
+numbers.remove(20)
+
+print(numbers)</code></pre>
+
+        <p>
+            Lists are useful when data needs to be changed,
+            updated or accessed through positions.
+        </p>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>4. Python Tuple</h3>
+
+        <p>
+            A tuple is an ordered and immutable collection.
+            It allows duplicate values and supports indexing.
+            Once created, its elements cannot be changed.
+        </p>
+
+        <h4>Creating a Tuple</h4>
+
+        <pre><code>colors = ("red", "blue", "green")
+
+print(colors)</code></pre>
+
+        <h4>Accessing Elements</h4>
+
+        <pre><code>print(colors[0])
+
+print(colors[1])</code></pre>
+
+        <p>
+            Tuples are useful when data should remain unchanged
+            throughout the program.
+        </p>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>5. Python Set</h3>
+
+        <p>
+            A set is an unordered collection of unique elements.
+            It does not allow duplicate values and does not support
+            indexing.
+        </p>
+
+        <h4>Creating a Set</h4>
+
+        <pre><code>numbers = {10, 20, 30, 20}
+
+print(numbers)
+
+# Output: {10, 20, 30}</code></pre>
+
+        <h4>Adding and Removing Elements</h4>
+
+        <pre><code>numbers.add(40)
+
+numbers.remove(10)
+
+print(numbers)</code></pre>
+
+        <h4>Set Operations</h4>
+
+        <pre><code>a = {1, 2, 3}
+b = {3, 4, 5}
+
+print(a.union(b))
+
+print(a.intersection(b))
+
+print(a.difference(b))</code></pre>
+
+        <p>
+            Sets are useful when working with unique values
+            and mathematical operations such as union and intersection.
+        </p>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>6. Python Dictionary</h3>
+
+        <p>
+            A dictionary stores information in key-value pairs.
+            Each key is unique and is used to access its associated value.
+            Dictionaries are mutable and preserve insertion order.
+        </p>
+
+        <h4>Creating a Dictionary</h4>
+
+        <pre><code>student = {
+    "name": "Ali",
+    "age": 22,
+    "city": "Islamabad"
+}
+
+print(student)</code></pre>
+
+        <h4>Accessing Values</h4>
+
+        <pre><code>print(student["name"])
+
+print(student["age"])</code></pre>
+
+        <h4>Adding and Updating Values</h4>
+
+        <pre><code>student["grade"] = "A"
+
+student["age"] = 23
+
+print(student)</code></pre>
+
+        <p>
+            Dictionaries are useful when data needs to be stored
+            with meaningful labels instead of numerical indexes.
+        </p>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>7. Mutable vs Immutable</h3>
+
+        <p>
+            Mutability describes whether an object can be changed
+            after it has been created.
+        </p>
+
+        <ul>
+            <li><strong>Mutable:</strong> The object can be modified after creation.</li>
+            <li><strong>Immutable:</strong> The object cannot be modified after creation.</li>
+        </ul>
+
+        <pre><code># Mutable
+numbers = [10, 20, 30]
+numbers[0] = 100
+
+# Immutable
+values = (10, 20, 30)
+# values[0] = 100  # TypeError</code></pre>
+
+        <p>
+            Lists, sets and dictionaries are mutable.
+            Tuples are immutable.
+        </p>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>8. Comparison of Python Data Structures</h3>
+
+        <pre><code>Feature       List       Tuple      Set        Dictionary
+
+Ordered       Yes        Yes        No*        Yes
+Mutable       Yes        No         Yes        Yes
+Duplicates    Yes        Yes        No         Keys: No
+Indexing      Yes        Yes        No         By key
+Structure     Values     Values     Values     Key-value
+
+*Sets do not support positional indexing.
+Dictionaries preserve insertion order in modern Python.</code></pre>
+
+    </div>
+
+
+    <div class="theory-topic">
+
+        <h3>9. When Should We Use Each Structure?</h3>
+
+        <ul>
+            <li><strong>List:</strong> When you need an editable ordered collection.</li>
+            <li><strong>Tuple:</strong> When you need an ordered collection that should not change.</li>
+            <li><strong>Set:</strong> When you need unique elements or set operations.</li>
+            <li><strong>Dictionary:</strong> When you need to organize data using keys and values.</li>
+        </ul>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- =====================================
+     JAVASCRIPT VISUALIZATION
+===================================== -->
+<script>
+
+// ##################################################
+// DATA STRUCTURE ENGINE
+// ##################################################
+
+const svg = d3.select("#dataGraph");
+
+const WIDTH = 1400;
+const HEIGHT = 650;
+
+svg.attr("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+
+const workspace = svg.append("g").attr("id", "workspace");
+
+const connectionLayer = workspace.append("g");
+const nodeLayer = workspace.append("g");
+
+let currentData = [10, 20, 30];
+
+let currentStructure = "list";
+
+let currentOperation = "display";
+
+
+// ##################################################
+// ZOOM AND PAN
+// ##################################################
+
+const zoom = d3.zoom()
+    .scaleExtent([0.55, 1.8])
+    .on("zoom", event => {
+        workspace.attr("transform", event.transform);
+    });
+
+svg.call(zoom);
+
+
+// ##################################################
+// ARROW MARKER
+// ##################################################
+
+const defs = svg.append("defs");
+
+defs.append("marker")
+    .attr("id", "connectionArrow")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 9)
+    .attr("refY", 5)
+    .attr("markerWidth", 7)
+    .attr("markerHeight", 7)
+    .attr("orient", "auto")
+    .append("path")
+    .attr("d", "M 0 0 L 10 5 L 0 10 z")
+    .attr("fill", "#8294ff");
+
+
+// ##################################################
+// CONNECTIONS
+// ##################################################
+
+function drawConnection(path, delay = 0, color = "#8294ff") {
+
+    const line = connectionLayer.append("path")
+        .attr("class", "flow-line")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", color)
+        .attr("stroke-width", 2.5)
+        .attr("marker-end", "url(#connectionArrow)");
+
+    const length = line.node().getTotalLength();
+
+    line
+        .attr("stroke-dasharray", length)
+        .attr("stroke-dashoffset", length)
+        .transition()
+        .delay(delay)
+        .duration(1000)
+        .ease(d3.easeCubicOut)
+        .attr("stroke-dashoffset", 0);
+}
+
+
+// ##################################################
+// GENERAL NODE
+// ##################################################
+
+function createNode(x, y, w, h, title, subtitle, category) {
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", `translate(${x},${y})`);
+
+    node.append("rect")
+        .attr("width", w)
+        .attr("height", h)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", "#6478d9")
+        .attr("stroke-width", 1.5);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 32)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 16)
+        .attr("font-weight", 600)
+        .text(title);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", 57)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 12)
+        .text(subtitle);
+
+    node.append("text")
+        .attr("x", 15)
+        .attr("y", h - 15)
+        .attr("fill", "#8294ff")
+        .attr("font-size", 10)
+        .text(category);
+
+    return node;
+}
+
+
+// ##################################################
+// DATA STRUCTURE DETAILS
+// ##################################################
+
+const structureInfo = {
+
+    list: {
+        title: "List",
+        description: "Ordered and mutable collection",
+        category: "ORDERED COLLECTION",
+        properties: "Ordered | Mutable | Duplicates allowed",
+        example: "[10, 20, 30]",
+        color: "#6478d9"
+    },
+
+    tuple: {
+        title: "Tuple",
+        description: "Ordered and immutable collection",
+        category: "IMMUTABLE COLLECTION",
+        properties: "Ordered | Immutable | Duplicates allowed",
+        example: "(10, 20, 30)",
+        color: "#9b7be8"
+    },
+
+    set: {
+        title: "Set",
+        description: "Unordered unique elements",
+        category: "UNIQUE COLLECTION",
+        properties: "Unordered | Mutable | No duplicates",
+        example: "{10, 20, 30}",
+        color: "#d69b5b"
+    },
+
+    dict: {
+        title: "Dictionary",
+        description: "Key-value pair collection",
+        category: "MAPPING COLLECTION",
+        properties: "Ordered | Mutable | Unique keys",
+        example: '{"name": "Ali"}',
+        color: "#55cba1"
+    }
+
+};
+
+
+// ##################################################
+// PYTHON FOUNDATION
+// ##################################################
+
+function drawPythonFoundation() {
+
+    createNode(
+        30, 260, 190, 100,
+        "Python",
+        "Programming Language",
+        "FOUNDATION"
+    );
+
+    createNode(
+        270, 260, 220, 100,
+        "Data Structures",
+        "Organizing and Storing Data",
+        "PYTHON FUNDAMENTALS"
+    );
+
+    drawConnection(
+        "M 220 310 C 240 310, 250 310, 270 310",
+        100
+    );
+
+}
+
+
+// ##################################################
+// COLLECTION BRANCHES
+// ##################################################
+
+function drawCollectionBranches() {
+
+    const positions = [
+        { x: 580, y: 70, type: "list" },
+        { x: 580, y: 205, type: "tuple" },
+        { x: 580, y: 340, type: "set" },
+        { x: 580, y: 475, type: "dict" }
+    ];
+
+    positions.forEach((item, index) => {
+
+        const info = structureInfo[item.type];
+
+        const node = createNode(
+            item.x,
+            item.y,
+            230,
+            95,
+            info.title,
+            info.description,
+            info.category
+        );
+
+        node.select("rect")
+            .attr("stroke", info.color);
+
+        const startY = 310;
+        const endY = item.y + 47;
+
+        drawConnection(
+            `M 490 ${startY} C 530 ${startY}, 530 ${endY}, 580 ${endY}`,
+            250 + index * 120,
+            info.color
+        );
+
+    });
+
+}
+
+
+// ##################################################
+// DATA ELEMENTS
+// ##################################################
+
+function formatData(data, type) {
+
+    if (type === "dict") {
+        return data.map(item => {
+            if (typeof item === "object" && item !== null) {
+                return item;
+            }
+            return String(item);
+        });
+    }
+
+    return data;
+}
+
+
+function drawDataNode(x, y, data, type) {
+
+    const info = structureInfo[type];
+
+    const node = nodeLayer.append("g")
+        .attr("class", "visual-node")
+        .attr("transform", `translate(${x},${y})`);
+
+    node.append("rect")
+        .attr("width", 440)
+        .attr("height", 145)
+        .attr("rx", 14)
+        .attr("fill", "#151d32")
+        .attr("stroke", info.color)
+        .attr("stroke-width", 1.8);
+
+    node.append("text")
+        .attr("x", 18)
+        .attr("y", 29)
+        .attr("fill", "#ffffff")
+        .attr("font-size", 16)
+        .attr("font-weight", 600)
+        .text("Stored Data");
+
+    node.append("text")
+        .attr("x", 18)
+        .attr("y", 49)
+        .attr("fill", "#a8b4d2")
+        .attr("font-size", 11)
+        .text(info.example);
+
+    const values = data.slice(0, 8);
+
+    const cellWidth = Math.min(
+        48,
+        400 / Math.max(values.length, 1)
+    );
+
+    values.forEach((value, index) => {
+
+        const cellX = 18 + index * (cellWidth + 3);
+
+        const cell = node.append("g")
+            .attr("class", "value-cell");
+
+        cell.append("rect")
+            .attr("x", cellX)
+            .attr("y", 70)
+            .attr("width", cellWidth)
+            .attr("height", 36)
+            .attr("rx", 5)
+            .attr("fill", "#253456")
+            .attr("stroke", info.color);
+
+        let label = typeof value === "object"
+            ? JSON.stringify(value)
+            : String(value);
+
+        if (label.length > 7) {
+            label = label.slice(0, 6) + "…";
+        }
+
+        cell.append("text")
+            .attr("x", cellX + cellWidth / 2)
+            .attr("y", 92)
+            .attr("text-anchor", "middle")
+            .attr("fill", "#ffffff")
+            .attr("font-size", 10)
+            .text(label);
+
+        cell.append("title")
+            .text(String(value));
+
+    });
+
+    node.append("text")
+        .attr("x", 18)
+        .attr("y", 128)
+        .attr("fill", info.color)
+        .attr("font-size", 10)
+        .text("DATA ELEMENTS");
+
+}
+
+
+// ##################################################
+// PROPERTIES NODE
+// ##################################################
+
+function drawPropertiesNode() {
+
+    const info = structureInfo[currentStructure];
+
+    const node = createNode(
+        1100, 100, 245, 115,
+        "Structure Properties",
+        info.properties,
+        "KEY CHARACTERISTICS"
+    );
+
+    node.select("rect")
+        .attr("stroke", info.color);
+
+    drawConnection(
+        "M 810 310 C 930 310, 960 155, 1100 155",
+        800,
+        info.color
+    );
+
+}
+
+
+// ##################################################
+// OPERATION NODE
+// ##################################################
+
+function drawOperationNode() {
+
+    const node = createNode(
+        1100, 390, 245, 115,
+        "Data Operations",
+        "Add | Remove | Search",
+        "COLLECTION METHODS"
+    );
+
+    node.select("rect")
+        .attr("stroke", "#55cba1");
+
+    drawConnection(
+        "M 810 310 C 930 310, 960 445, 1100 445",
+        1000,
+        "#55cba1"
+    );
+
+}
+
+
+// ##################################################
+// FULL VISUALIZATION
+// ##################################################
+
+function drawVisualization(data, type) {
+
+    connectionLayer.selectAll("*").remove();
+    nodeLayer.selectAll("*").remove();
+
+    drawPythonFoundation();
+
+    drawCollectionBranches();
+
+    drawDataNode(820, 245, data, type);
+
+    drawPropertiesNode();
+
+    drawOperationNode();
+
+    updateStepExplanation(
+        "Python provides built-in data structures. Select List, Tuple, Set or Dictionary to explore how each one stores and manages data."
+    );
+
+}
+
+
+// ##################################################
+// INPUT PARSING
+// ##################################################
+
+function parseInput(value, type) {
+
+    if (!value.trim()) {
+        throw new Error("Please enter some data.");
+    }
+
+    if (type === "dict") {
+
+        const pairs = value.split(",");
+
+        const result = {};
+
+        pairs.forEach(pair => {
+
+            const parts = pair.split(":");
+
+            if (parts.length < 2) {
+                throw new Error(
+                    "For dictionaries, use key:value format. Example: name:Ali,age:22"
+                );
+            }
+
+            const key = parts[0].trim();
+            const rawValue = parts.slice(1).join(":").trim();
+
+            if (!key || !rawValue) {
+                throw new Error("Dictionary keys and values cannot be empty.");
+            }
+
+            result[key] = convertValue(rawValue);
+
+        });
+
+        return result;
+
+    }
+
+    return value.split(",").map(item => convertValue(item.trim()));
+
+}
+
+
+function convertValue(value) {
+
+    if (value === "true") return true;
+    if (value === "false") return false;
+
+    if (value !== "" && !isNaN(Number(value))) {
+        return Number(value);
+    }
+
+    return value;
+
+}
+
+
+// ##################################################
+// FORMAT DATA FOR VISUALIZATION
+// ##################################################
+
+function getDisplayData(data, type) {
+
+    if (type === "dict") {
+
+        return Object.entries(data).map(([key, value]) => ({
+            key,
+            value
+        }));
+
+    }
+
+    if (type === "set") {
+        return [...new Set(data)];
+    }
+
+    return data;
+
+}
+
+
+// ##################################################
+// PERFORM OPERATIONS
+// ##################################################
+
+function performOperation(data, type, operation, inputValue) {
+
+    const value = convertValue(inputValue.trim());
+
+    if (operation === "display") {
+        return {
+            data,
+            message: "Data displayed successfully. Explore the elements in the visualization."
+        };
+    }
+
+    if (operation === "add") {
+
+        if (!inputValue.trim()) {
+            throw new Error("Enter a value to add.");
+        }
+
+        if (type === "list") {
+
+            data.push(value);
+
+        } else if (type === "tuple") {
+
+            throw new Error(
+                "Tuples are immutable. You cannot add elements after creation."
+            );
+
+        } else if (type === "set") {
+
+            data.push(value);
+            data = [...new Set(data)];
+
+        } else if (type === "dict") {
+
+            const parts = inputValue.split(":");
+
+            if (parts.length < 2) {
+                throw new Error(
+                    "For a dictionary, enter key:value. Example: city:London"
+                );
+            }
+
+            const key = parts[0].trim();
+            const newValue = convertValue(parts.slice(1).join(":").trim());
+
+            if (!key) throw new Error("Dictionary key cannot be empty.");
+
+            data[key] = newValue;
+
+        }
+
+        return {
+            data,
+            message: "New data has been added successfully."
+        };
+
+    }
+
+
+    if (operation === "remove") {
+
+        if (!inputValue.trim()) {
+            throw new Error("Enter a value or key to remove.");
+        }
+
+        if (type === "list") {
+
+            const index = data.findIndex(item => String(item) === inputValue.trim());
+
+            if (index === -1) throw new Error("Value not found in the list.");
+
+            data.splice(index, 1);
+
+        } else if (type === "tuple") {
+
+            throw new Error(
+                "Tuples are immutable. You cannot remove elements after creation."
+            );
+
+        } else if (type === "set") {
+
+            const index = data.findIndex(item => String(item) === inputValue.trim());
+
+            if (index === -1) throw new Error("Value not found in the set.");
+
+            data.splice(index, 1);
+
+        } else if (type === "dict") {
+
+            const key = inputValue.trim();
+
+            if (!(key in data)) {
+                throw new Error("Dictionary key not found.");
+            }
+
+            delete data[key];
+
+        }
+
+        return {
+            data,
+            message: "Selected data has been removed successfully."
+        };
+
+    }
+
+
+    if (operation === "search") {
+
+        if (!inputValue.trim()) {
+            throw new Error("Enter a value or key to search.");
+        }
+
+        let found = false;
+
+        if (type === "dict") {
+
+            found = Object.prototype.hasOwnProperty.call(data, inputValue.trim());
+
+        } else {
+
+            found = data.some(item => String(item) === inputValue.trim());
+
+        }
+
+        return {
+            data,
+            message: found
+                ? "The requested value was found in the data structure."
+                : "The requested value was not found."
+        };
+
+    }
+
+}
+
+
+// ##################################################
+// UPDATE STEP EXPLANATION
+// ##################################################
+
+function updateStepExplanation(message) {
+
+    document.getElementById("stepExplanation").textContent = message;
+
+}
+
+
+// ##################################################
+// UPDATE HEADER INPUT
+// ##################################################
+
+function updateInputPlaceholder() {
+
+    const type = document.getElementById("structureType").value;
+
+    const input = document.getElementById("dataInput");
+
+    if (type === "dict") {
+
+        input.value = "name:Ali, age:22";
+        input.placeholder = "key:value";
+
+    } else if (type === "tuple") {
+
+        input.value = "10, 20, 30";
+        input.placeholder = "Enter tuple values";
+
+    } else if (type === "set") {
+
+        input.value = "10, 20, 30";
+        input.placeholder = "Enter unique values";
+
+    } else {
+
+        input.value = "10, 20, 30";
+        input.placeholder = "Enter list values";
+
+    }
+
+    const operation = document.getElementById("operation");
+
+    const addOption = operation.querySelector('option[value="add"]');
+    const removeOption = operation.querySelector('option[value="remove"]');
+
+    if (type === "tuple") {
+
+        addOption.textContent = "Add Element (Not Allowed)";
+        removeOption.textContent = "Remove Element (Not Allowed)";
+
+    } else {
+
+        addOption.textContent = "Add Element";
+        removeOption.textContent = "Remove Element";
+
+    }
+
+}
+
+
+// ##################################################
+// GENERATE VISUALIZATION
+// ##################################################
+
+function generateVisualization() {
+
+    try {
+
+        const type = document.getElementById("structureType").value;
+
+        const operation = document.getElementById("operation").value;
+
+        const inputValue = document.getElementById("dataInput").value;
+
+        let data;
+
+        if (operation === "display") {
+
+            data = parseInput(inputValue, type);
+
+        } else {
+
+            data = currentData;
+
+            if (type !== currentStructure) {
+                data = parseInput(inputValue, type);
+            }
+
+            if (type === "dict") {
+                data = { ...data };
+            } else {
+                data = [...data];
+            }
+
+        }
+
+        const result = performOperation(
+            data,
+            type,
+            operation,
+            inputValue
+        );
+
+        currentData = result.data;
+
+        currentStructure = type;
+
+        currentOperation = operation;
+
+        const displayData = getDisplayData(currentData, type);
+
+        drawVisualization(displayData, type);
+
+        updateStepExplanation(result.message);
+
+        document.getElementById("engineStatus").textContent =
+            "Visualization Updated";
+
+        if (type === "dict") {
+
+            document.getElementById("dataInput").value =
+                Object.entries(currentData)
+                    .map(([key, value]) => `${key}:${value}`)
+                    .join(", ");
+
+        } else {
+
+            document.getElementById("dataInput").value =
+                currentData.join(", ");
+
+        }
+
+    } catch (error) {
+
+        updateStepExplanation(error.message);
+
+        document.getElementById("engineStatus").textContent =
+            "Input Error";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ##################################################
+// EVENT LISTENERS
+// ##################################################
+
+document.getElementById("generateButton")
+    .addEventListener("click", generateVisualization);
+
+document.getElementById("structureType")
+    .addEventListener("change", updateInputPlaceholder);
+
+
+// ##################################################
+// INITIAL DISPLAY
+// ##################################################
+
+window.addEventListener("load", () => {
+
+    currentData = [10, 20, 30];
+
+    currentStructure = "list";
+
+    drawVisualization(currentData, currentStructure);
+
+    updateStepExplanation(
+        "Python data structures organize collections of information. Click the nodes to explore Python, Data Structures, their types, properties and operations."
+    );
+
+});
+
+</script>
+
+
+<!-- =====================================
+     EXPLANATION SIDEBAR LOGIC
+===================================== -->
+<script>
+
+// ##################################################
+// SIDEBAR ELEMENTS
+// ##################################################
+
+const sidebar = document.getElementById("explanationSidebar");
+
+const sidebarTitle = document.getElementById("explanationTitle");
+
+const sidebarText = document.getElementById("explanationText");
+
+const sidebarCategory = document.getElementById("explanationCategory");
+
+const closeButton = document.getElementById("closeExplanation");
+
+const graph = document.getElementById("dataGraph");
+
+
+// ##################################################
+// COMPONENT EXPLANATIONS
+// ##################################################
+
+const explanations = {
+
+    "PYTHON": {
+        category: "PROGRAMMING LANGUAGE",
+        title: "Python",
+        text: "Python is a high-level, interpreted programming language. It provides built-in data structures that allow developers to organize, store and manage information efficiently."
+    },
+
+    "DATA STRUCTURES": {
+        category: "PYTHON FUNDAMENTALS",
+        title: "Data Structures",
+        text: "Data structures are ways of organizing and storing data. They allow programmers to manage collections of information and perform operations such as accessing, adding, removing and searching for values."
+    },
+
+    "LIST": {
+        category: "ORDERED COLLECTION",
+        title: "Python List",
+        text: "A list is an ordered and mutable collection. It supports duplicate values and indexing. You can add elements using append(), remove elements using remove(), and access elements using their index."
+    },
+
+    "TUPLE": {
+        category: "IMMUTABLE COLLECTION",
+        title: "Python Tuple",
+        text: "A tuple is an ordered and immutable collection. It supports duplicate values and indexing, but its elements cannot be changed after creation. Tuples are useful for storing fixed information."
+    },
+
+    "SET": {
+        category: "UNIQUE COLLECTION",
+        title: "Python Set",
+        text: "A set is an unordered collection of unique elements. Duplicate values are automatically removed. Sets do not support indexing, but they provide useful methods such as add(), remove(), union() and intersection()."
+    },
+
+    "DICTIONARY": {
+        category: "KEY-VALUE COLLECTION",
+        title: "Python Dictionary",
+        text: "A dictionary stores information in key-value pairs. Each key must be unique and is used to access its corresponding value. Dictionaries are mutable and preserve insertion order."
+    },
+
+    "STORED DATA": {
+        category: "DATA ELEMENTS",
+        title: "Stored Data",
+        text: "This component represents the actual values stored inside the selected data structure. The way these values are organized depends on whether you are using a list, tuple, set or dictionary."
+    },
+
+    "STRUCTURE PROPERTIES": {
+        category: "KEY CHARACTERISTICS",
+        title: "Structure Properties",
+        text: "Each Python data structure has different characteristics. Lists are ordered and mutable, tuples are ordered and immutable, sets store unique elements without positional indexing, and dictionaries organize data using key-value pairs."
+    },
+
+    "DATA OPERATIONS": {
+        category: "COLLECTION METHODS",
+        title: "Data Operations",
+        text: "Python data structures support different operations. Common operations include adding, removing, searching and accessing data. The available operations depend on the selected data structure."
+    }
+
+};
+
+
+// ##################################################
+// OPEN SIDEBAR
+// ##################################################
+
+function openExplanation(title, customText = null) {
+
+    const key = title.trim().toUpperCase();
+
+    const information = explanations[key];
+
+    if (information) {
+
+        sidebarCategory.textContent = information.category;
+
+        sidebarTitle.textContent = information.title;
+
+        sidebarText.textContent = information.text;
+
+    } else {
+
+        sidebarCategory.textContent = "DATA STRUCTURE ELEMENT";
+
+        sidebarTitle.textContent = title;
+
+        sidebarText.textContent = customText ||
+            "This element represents a value stored inside the selected Python data structure.";
+
+    }
+
+    sidebar.classList.add("active");
+
+    sidebar.setAttribute("aria-hidden", "false");
+
+}
+
+
+// ##################################################
+// CLOSE SIDEBAR
+// ##################################################
+
+function closeExplanation() {
+
+    sidebar.classList.remove("active");
+
+    sidebar.setAttribute("aria-hidden", "true");
+
+}
+
+closeButton.addEventListener("click", closeExplanation);
+
+
+// ##################################################
+// CLICK ON VISUALIZATION
+// ##################################################
+
+graph.addEventListener("click", function(event) {
+
+    const clickedNode = event.target.closest(".visual-node");
+
+    const clickedCell = event.target.closest(".value-cell");
+
+
+    if (clickedCell) {
+
+        const value = clickedCell.querySelector("text");
+
+        const valueText = value ? value.textContent : "Value";
+
+        openExplanation(
+            "Array Element",
+            "This element contains the value " + valueText +
+            ". Each element is stored within the selected Python data structure. Its position or access method depends on the structure type."
+        );
+
+        return;
+
+    }
+
+
+    if (clickedNode) {
+
+        const heading = clickedNode.querySelector("text");
+
+        if (!heading) return;
+
+        openExplanation(heading.textContent.trim());
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
