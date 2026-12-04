@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Variables - Interactive Explainer</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --purple:#7950e8;
+ --blue:#5796e9;
+ --green:#42b995;
+ --orange:#e99a62;
+ --ink:#263348;
+ --muted:#9299a5;
+}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:var(--ink);
+ background:#fff;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+/* HEADER */
+header{
+ min-height:76px;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ padding:12px 3%;
+ border-bottom:1px solid #eee;
+ background:white;
+ position:relative;
+ z-index:5;
+}
+.logo{
+ font-weight:900;
+ font-size:23px;
+ letter-spacing:-1px;
+ color:#7950e8;
+ margin-right:auto;
+ white-space:nowrap;
+}
+.editor{
+ display:flex;
+ height:44px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ overflow:hidden;
+}
+.editor select{
+ border:0;
+ border-right:1px solid #ddd;
+ background:white;
+ padding:0 10px;
+ outline:none;
+}
+.editor input{
+ border:0;
+ outline:none;
+ padding:0 12px;
+ width:260px;
+}
+.generate{
+ border:0;
+ background:#7950e8;
+ color:white;
+ border-radius:10px;
+ padding:12px 20px;
+ font-weight:600;
+}
+
+/* VISUALIZATION */
+#visual-section{
+ height:calc(100vh - 76px);
+ min-height:570px;
+ position:relative;
+ background:linear-gradient(180deg,#fff,#fbfaff);
+ overflow:hidden;
+}
+.visual-heading{
+ position:absolute;
+ left:3%;
+ top:20px;
+ color:#a1a5af;
+ font-size:12px;
+ letter-spacing:1.5px;
+}
+.controls{
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:3;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ background:white;
+ border:1px solid #e8e6ee;
+ box-shadow:0 4px 16px #0000000b;
+ border-radius:12px;
+ padding:7px;
+}
+.controls button{
+ border:0;
+ background:#f3efff;
+ color:#6843d3;
+ border-radius:8px;
+ padding:9px 13px;
+ font-weight:600;
+}
+.controls .run{
+ background:#7950e8;
+ color:white;
+}
+.controls button:disabled{
+ opacity:.35;
+ cursor:not-allowed;
+}
+#stepLabel{
+ color:#858b96;
+ font-size:12px;
+ min-width:85px;
+ text-align:center;
+}
+#visual{
+ width:100%;
+ height:100%;
+ display:block;
+}
+.stage{
+ cursor:pointer;
+}
+.stage-bg{
+ fill:#fff;
+ stroke:#e4e5ed;
+ stroke-width:1.5;
+ filter:drop-shadow(0 5px 12px #0000000b);
+ transition:.2s;
+}
+.stage:hover .stage-bg,
+.stage.selected .stage-bg{
+ stroke:#9475e9;
+ stroke-width:2.5;
+ fill:#fcfaff;
+}
+.stage-circle{
+ fill:#f0ebff;
+ stroke:#bba8f5;
+ stroke-width:1.5;
+}
+.stage.selected .stage-circle{
+ fill:#7950e8;
+ stroke:#7950e8;
+}
+.stage-number{
+ fill:#7950e8;
+ font-size:12px;
+ font-weight:bold;
+}
+.stage.selected .stage-number{
+ fill:white;
+}
+.node-title{
+ font-size:14px;
+ fill:#505c70;
+ font-weight:bold;
+}
+.node-small{
+ font-size:11px;
+ fill:#9ba1aa;
+}
+.node-value{
+ font-size:14px;
+ fill:#384357;
+ font-weight:bold;
+}
+.flow{
+ fill:none;
+ stroke-width:2.5;
+ opacity:.35;
+ stroke-linecap:round;
+}
+.flow.active{opacity:.8}
+.particle{
+ fill:white;
+ stroke:#7950e8;
+ stroke-width:2;
+}
+.memory-box{
+ fill:#fff;
+ stroke:#ded8f2;
+ stroke-width:1.2;
+}
+
+/* EXPLANATION BELOW VISUAL */
+#explanation{
+ padding:25px 7% 35px;
+ background:#fff;
+ border-top:1px solid #eceaf1;
+}
+.explanation-inner{
+ max-width:1100px;
+ margin:auto;
+ background:#faf9fe;
+ border:1px solid #eeeaf8;
+ border-radius:15px;
+ padding:22px 25px;
+ min-height:135px;
+}
+.explanation-top{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-bottom:10px;
+}
+.explanation-number{
+ width:30px;
+ height:30px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:#eee8ff;
+ color:#7950e8;
+ font-weight:bold;
+}
+#infoTitle{
+ color:#7950e8;
+ font-size:18px;
+ font-weight:bold;
+}
+#infoText{
+ font-size:14px;
+ line-height:1.8;
+ color:#657080;
+ margin:0;
+}
+#infoCode{
+ display:inline-block;
+ background:#f0ebff;
+ color:#6843d3;
+ padding:5px 10px;
+ border-radius:6px;
+ font-family:Consolas,monospace;
+ margin-top:10px;
+ font-size:13px;
+}
+
+/* THEORY */
+#theory{
+ max-width:1000px;
+ margin:auto;
+ padding:50px 7%;
+ line-height:1.8;
+ color:#566171;
+}
+#theory h1{color:#263348;font-size:32px}
+#theory h2{color:#7950e8;margin-top:35px}
+.example{
+ padding:17px 20px;
+ border-radius:10px;
+ background:#f7f5fc;
+ border:1px solid #ebe7f5;
+ font-family:Consolas,monospace;
+ white-space:pre-wrap;
+ color:#6843d3;
+}
+#theory code{
+ background:#f0ebff;
+ color:#6843d3;
+ padding:3px 6px;
+ border-radius:5px;
+}
+
+/* MOBILE */
+@media(max-width:850px){
+ header{flex-wrap:wrap}
+ .logo{width:100%}
+ .editor{flex:1}
+ .editor input{width:100%;min-width:80px}
+ #visual-section{height:650px}
+ #visual{min-width:850px}
+ #visual-section{overflow-x:auto}
+ .controls{
+  left:425px;
+  transform:translateX(-50%);
+ }
+ .visual-heading{top:80px}
+}
+@media(max-width:500px){
+ .editor select{max-width:100px}
+ .generate{padding:10px}
+ .controls{gap:4px}
+ .controls button{padding:8px}
+ #stepLabel{min-width:65px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">PYTHON VARIABLES</div>
+
+ <div class="editor">
+  <select id="examples">
+   <option value="">Examples</option>
+   <option value="age = 20">Simple variable</option>
+   <option value="name = 'Tanzeela'">String variable</option>
+   <option value="x = 10&#10;y = x">Variable reference</option>
+   <option value="x = 10&#10;x = 25">Reassignment</option>
+   <option value="numbers = [1, 2, 3]&#10;other = numbers">Shared list</option>
+   <option value="price = 12.5&#10;is_valid = True">Different types</option>
+  </select>
+  <input id="codeInput" value="age = 20" spellcheck="false">
+ </div>
+
+ <button class="generate" id="generate">Generate</button>
+</header>
+
+
+<!-- VISUALIZATION -->
+
+<section id="visual-section">
+
+ <div class="visual-heading">
+  PYTHON VARIABLE EXECUTION
+ </div>
+
+ <div class="controls">
+  <button id="reset">Reset</button>
+  <button id="prev">←</button>
+  <span id="stepLabel">Ready</span>
+  <button id="next">→</button>
+  <button class="run" id="play">Run Animation</button>
+ </div>
+
+ <svg id="visual" viewBox="0 0 1400 650"
+      preserveAspectRatio="xMidYMid meet">
+
+  <defs>
+   <linearGradient id="flowGradient">
+    <stop offset="0%" stop-color="#5796e9"/>
+    <stop offset="50%" stop-color="#9b79e9"/>
+    <stop offset="100%" stop-color="#42b995"/>
+   </linearGradient>
+   <filter id="glow">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge>
+     <feMergeNode in="blur"/>
+     <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+   </filter>
+  </defs>
+
+  <g id="wires"></g>
+  <g id="stages"></g>
+  <g id="memory"></g>
+
+ </svg>
+
+</section>
+
+
+<!-- INFORMATION APPEARS BELOW VISUALIZATION -->
+
+<section id="explanation">
+
+ <div class="explanation-inner">
+
+  <div class="explanation-top">
+
+   <div class="explanation-number" id="infoNumber">1</div>
+
+   <div id="infoTitle">Explore Python Variables</div>
+
+  </div>
+
+  <p id="infoText">
+   Move your mouse over any stage in the visualization above.
+   Its explanation will appear here. You can also click a stage
+   to select it.
+  </p>
+
+  <div id="infoCode"></div>
+
+ </div>
+
+</section>
+
+
+<!-- THEORY -->
+
+<section id="theory">
+
+ <h1>Understanding Python Variables</h1>
+
+ <p>
+  A variable is a name that refers to an object in Python.
+  It allows you to store, access and reuse values in your program.
+ </p>
+
+ <h2>1. Creating a variable</h2>
+
+ <div class="example">age = 20</div>
+
+ <p>
+  Python evaluates the value and binds the name
+  <code>age</code> to the corresponding object.
+  Python does not require you to declare a variable type first.
+ </p>
+
+ <h2>2. Assigning different values</h2>
+
+ <div class="example">name = "Tanzeela"
+age = 20
+height = 5.4</div>
+
+ <p>
+  Python supports different kinds of values including strings,
+  integers, floats, lists and Boolean values.
+ </p>
+
+ <h2>3. Reassigning a variable</h2>
+
+ <div class="example">score = 10
+score = 25</div>
+
+ <p>
+  A variable name can be rebound to a different object.
+  After reassignment, the name refers to the new value.
+ </p>
+
+ <h2>4. Multiple names and one object</h2>
+
+ <div class="example">numbers = [1, 2, 3]
+other = numbers</div>
+
+ <p>
+  Both names refer to the same list object.
+  Changes made to the list through one name can be observed
+  through the other name.
+ </p>
+
+ <h2>5. Rules for naming variables</h2>
+
+ <ul>
+  <li>A variable name must start with a letter or underscore.</li>
+  <li>It cannot start with a number.</li>
+  <li>Variable names are case-sensitive.</li>
+  <li>Spaces are not allowed in variable names.</li>
+  <li>Python keywords cannot be used as variable names.</li>
+ </ul>
+
+</section>
+
+
+<script>
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+
+let steps=[];
+let current=-1;
+let timer=null;
+let selectedStage=-1;
+
+const stageInfo=[
+ {
+  title:"Python Code",
+  description:"This is the statement written by the programmer. Python reads the assignment statement and identifies the variable name and the expression on the right-hand side.",
+  code:"age = 20"
+ },
+ {
+  title:"Expression Evaluation",
+  description:"Python evaluates the right-hand side first. In this example, the expression 20 evaluates to an integer value.",
+  code:"20"
+ },
+ {
+  title:"Object Creation",
+  description:"The evaluated value is represented by a Python object. This simplified visualization assigns an illustrative object ID so you can follow the reference.",
+  code:"Object: obj1"
+ },
+ {
+  title:"Variable Binding",
+  description:"Python binds the name age to the object. A variable is a name referring to an object, rather than a box that physically contains the value.",
+  code:"age → obj1"
+ },
+ {
+  title:"Memory Overview",
+  description:"This stage shows the names currently created and the objects they refer to. Multiple variable names can refer to the same object.",
+  code:"Variable references"
+ }
+];
+
+function svg(tag,attrs,parent){
+ const n=document.createElementNS(NS,tag);
+ Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));
+ parent.appendChild(n);
+ return n;
+}
+
+function label(x,y,value,cls,parent,anchor){
+ const n=svg("text",{x,y,class:cls},parent);
+ n.textContent=value;
+ if(anchor)n.setAttribute("text-anchor",anchor);
+ return n;
+}
+
+function valueText(v){
+ if(typeof v==="string")return "'"+v+"'";
+ if(Array.isArray(v))return "["+v.join(", ")+"]";
+ if(v===null)return "None";
+ return String(v);
+}
+
+function parseValue(expr,vars){
+ expr=expr.trim();
+
+ if(Object.prototype.hasOwnProperty.call(vars,expr)){
+  return {value:vars[expr].value,ref:vars[expr].ref,alias:true};
+ }
+
+ if(expr==="True")return {value:true};
+ if(expr==="False")return {value:false};
+ if(expr==="None")return {value:null};
+
+ if(/^(['"]).*\1$/.test(expr)){
+  return {value:expr.slice(1,-1)};
+ }
+
+ if(/^-?\d+$/.test(expr)){
+  return {value:Number(expr)};
+ }
+
+ if(/^-?\d+\.\d+$/.test(expr)){
+  return {value:Number(expr)};
+ }
+
+ if(/^\[.*\]$/.test(expr)){
+  const inside=expr.slice(1,-1).trim();
+  return {value:inside?inside.split(",").map(x=>parseValue(x,vars).value):[]};
+ }
+
+ const arithmetic=expr.match(/^(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)$/);
+
+ if(arithmetic){
+  const a=Number(arithmetic[1]);
+  const b=Number(arithmetic[3]);
+  const op=arithmetic[2];
+
+  if(op==="/"&&b===0)throw Error("Division by zero");
+
+  return {value:
+   op==="+"?a+b:
+   op==="-"?a-b:
+   op==="*"?a*b:
+   a/b
+  };
+ }
+
+ throw Error("Unsupported expression: "+expr);
+}
+
+function createSteps(source){
+ const lines=source.split("\n")
+  .map(x=>x.trim())
+  .filter(x=>x&&!x.startsWith("#"));
+
+ if(!lines.length)throw Error("Enter a Python assignment first.");
+
+ let vars={};
+ let objectCounter=1;
+ let result=[];
+
+ lines.forEach((line,index)=>{
+  const match=line.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/);
+
+  if(!match){
+   throw Error("Line "+(index+1)+": Use a valid assignment such as age = 20");
+  }
+
+  const name=match[1];
+  const expr=match[2];
+  const parsed=parseValue(expr,vars);
+
+  let ref=parsed.ref;
+
+  if(!ref)ref="obj"+objectCounter++;
+
+  vars[name]={
+   value:parsed.value,
+   ref
+  };
+
+  const snapshot=JSON.parse(JSON.stringify(vars));
+
+  for(let stage=0;stage<5;stage++){
+   result.push({
+    name,
+    expr,
+    value:parsed.value,
+    ref,
+    alias:!!parsed.alias,
+    stage,
+    snapshot:JSON.parse(JSON.stringify(snapshot)),
+    line
+   });
+  }
+ });
+
+ return result;
+}
+
+const xs=[115,400,685,970,1250];
+
+function showInformation(index){
+ const info=stageInfo[index];
+
+ $("infoNumber").textContent=index+1;
+ $("infoTitle").textContent=info.title;
+ $("infoText").textContent=info.description;
+ $("infoCode").textContent=info.code;
+}
+
+function updateInformationForCurrent(){
+ if(current>=0&&steps[current]){
+  const stage=steps[current].stage;
+  showInformation(stage);
+ }else{
+  $("infoNumber").textContent="1";
+  $("infoTitle").textContent="Explore Python Variables";
+  $("infoText").textContent="Move your mouse over any stage in the visualization above. Its explanation will appear here. You can also click a stage to select it.";
+  $("infoCode").textContent="";
+ }
+}
+
+function draw(){
+ const wires=$("wires");
+ const stages=$("stages");
+ const memory=$("memory");
+
+ wires.innerHTML="";
+ stages.innerHTML="";
+ memory.innerHTML="";
+
+ const s=current>=0?steps[current]:null;
+ const active=s?s.stage:-1;
+
+ const titles=[
+  "PYTHON CODE",
+  "EVALUATION",
+  "OBJECT CREATION",
+  "VARIABLE BINDING",
+  "MEMORY"
+ ];
+
+ const descriptions=[
+  "Program statement",
+  "Expression value",
+  "Object in memory",
+  "Name reference",
+  "Stored variables"
+ ];
+
+ /* CONNECTIONS */
+
+ for(let i=0;i<4;i++){
+  const x1=xs[i]+86;
+  const x2=xs[i+1]-86;
+
+  const d=`M${x1} 320 C${x1+65} 230 ${x2-65} 410 ${x2} 320`;
+
+  svg("path",{
+   d,
+   class:"flow "+(active>=i?"active":""),
+   stroke:"url(#flowGradient)"
+  },wires);
+
+  if(active>=i){
+   const particle=svg("circle",{
+    r:6,
+    class:"particle",
+    filter:"url(#glow)"
+   },wires);
+
+   svg("animateMotion",{
+    dur:"2.2s",
+    repeatCount:"indefinite",
+    path:d
+   },particle);
+  }
+ }
+
+ /* STAGES */
+
+ xs.forEach((x,i)=>{
+  const g=svg("g",{
+   class:"stage "+(selectedStage===i?"selected":""),
+   tabindex:"0"
+  },stages);
+
+  svg("rect",{
+   x:x-90,
+   y:190,
+   width:180,
+   height:265,
+   rx:16,
+   class:"stage-bg"
+  },g);
+
+  svg("circle",{
+   cx:x,
+   cy:225,
+   r:17,
+   class:"stage-circle"
+  },g);
+
+  label(x,229,String(i+1),"stage-number",g,"middle");
+
+  label(x,272,titles[i],"node-title",g,"middle");
+
+  label(x,296,descriptions[i],"node-small",g,"middle");
+
+  /* CODE */
+  if(i===0){
+   const lines=$("codeInput").value.split("\n").slice(0,5);
+   lines.forEach((line,j)=>{
+    label(x-67,345+j*23,line.slice(0,19),"node-value",g);
+   });
+  }
+
+  /* EVALUATION */
+  if(i===1){
+   label(x-65,350,"Expression","node-small",g);
+   label(x-65,380,s?s.expr:"Waiting...","node-value",g);
+   label(x-65,415,"Result","node-small",g);
+   label(x-65,438,s?valueText(s.value):"—","node-value",g);
+  }
+
+  /* OBJECT */
+  if(i===2){
+   svg("circle",{
+    cx:x,
+    cy:365,
+    r:38,
+    fill:"#e9f7f2",
+    stroke:"#42b995",
+    "stroke-width":2
+   },g);
+
+   label(x,370,s?s.ref:"Object","node-value",g,"middle");
+   label(x-65,425,"Object value","node-small",g);
+   label(x-65,442,s?valueText(s.value):"—","node-value",g);
+  }
+
+  /* BINDING */
+  if(i===3){
+   label(x-65,350,"Variable name","node-small",g);
+   label(x-65,380,s?s.name:"—","node-value",g);
+   label(x-65,415,"Object reference","node-small",g);
+   label(x-65,438,s?s.ref:"—","node-value",g);
+  }
+
+  /* MEMORY */
+  if(i===4){
+   const entries=s?Object.entries(s.snapshot):[];
+
+   if(!entries.length){
+    label(x,365,"Waiting for variables","node-small",g,"middle");
+   }
+
+   entries.slice(-4).forEach(([name,item],j)=>{
+    const y=330+j*32;
+
+    svg("rect",{
+     x:x-70,
+     y:y-18,
+     width:140,
+     height:27,
+     rx:6,
+     fill:"#f7f4ff",
+     stroke:"#e7e0fa"
+    },g);
+
+    label(x-60,y,name,"node-small",g);
+    label(x+5,y,valueText(item.value).slice(0,12),"node-value",g);
+   });
+  }
+
+  /* HOVER AND CLICK */
+  g.addEventListener("mouseenter",()=>{
+   selectedStage=i;
+   showInformation(i);
+   highlightStage();
+  });
+
+  g.addEventListener("click",()=>{
+   selectedStage=i;
+   showInformation(i);
+   highlightStage();
+  });
+
+  g.addEventListener("focus",()=>{
+   selectedStage=i;
+   showInformation(i);
+   highlightStage();
+  });
+ });
+
+ /* MEMORY REFERENCES */
+
+ const entries=s?Object.entries(s.snapshot):[];
+
+ label(700,510,"VARIABLE REFERENCES","node-small",memory,"middle");
+
+ if(!entries.length){
+  label(700,540,"Run your Python code to visualize variable references","node-small",memory,"middle");
+ }else{
+  const visible=entries.slice(-5);
+  const start=700-visible.length*140/2;
+
+  visible.forEach(([name,item],j)=>{
+   const x=start+j*140;
+
+   svg("rect",{
+    x,
+    y:530,
+    width:125,
+    height:64,
+    rx:9,
+    class:"memory-box"
+   },memory);
+
+   label(x+12,550,name,"node-small",memory);
+   label(x+12,572,valueText(item.value).slice(0,14),"node-value",memory);
+   label(x+12,587,item.ref,"node-small",memory);
+  });
+ }
+
+ updateControls();
+}
+
+function highlightStage(){
+ document.querySelectorAll(".stage").forEach((g,i)=>{
+  g.classList.toggle("selected",i===selectedStage);
+ });
+}
+
+function updateControls(){
+ $("stepLabel").textContent=current<0?"Ready":`Step ${current+1}/${steps.length}`;
+ $("prev").disabled=current<=0;
+ $("next").disabled=current>=steps.length-1;
+ $("play").textContent=timer?"Pause":"Run Animation";
+}
+
+function stop(){
+ if(timer){
+  clearInterval(timer);
+  timer=null;
+ }
+ updateControls();
+}
+
+function run(){
+ stop();
+
+ if(!steps.length)return;
+
+ if(current>=steps.length-1)current=-1;
+
+ timer=setInterval(()=>{
+  if(current<steps.length-1){
+   current++;
+   draw();
+   updateInformationForCurrent();
+  }else{
+   stop();
+  }
+ },1100);
+
+ updateControls();
+}
+
+function generate(){
+ stop();
+
+ try{
+  steps=createSteps($("codeInput").value);
+  current=0;
+  selectedStage=0;
+  draw();
+  updateInformationForCurrent();
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+$("generate").addEventListener("click",generate);
+
+$("examples").addEventListener("change",e=>{
+ if(e.target.value){
+  $("codeInput").value=e.target.value;
+ }
+});
+
+$("next").addEventListener("click",()=>{
+ stop();
+ if(current<steps.length-1){
+  current++;
+  draw();
+  updateInformationForCurrent();
+ }
+});
+
+$("prev").addEventListener("click",()=>{
+ stop();
+ if(current>0){
+  current--;
+  draw();
+  updateInformationForCurrent();
+ }
+});
+
+$("reset").addEventListener("click",()=>{
+ stop();
+ current=-1;
+ selectedStage=-1;
+ draw();
+ updateInformationForCurrent();
+});
+
+$("play").addEventListener("click",()=>{
+ if(timer)stop();
+ else run();
+});
+
+draw();
+</script>
+
+</body>
+</html>
