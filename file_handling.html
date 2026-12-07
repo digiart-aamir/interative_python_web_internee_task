@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python File Handling | Interactive Learning</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0c1020;
+    --panel: #151b30;
+    --panel2: #1c2540;
+    --purple: #a78bfa;
+    --cyan: #5eead4;
+    --pink: #f0abfc;
+    --text: #f1f5ff;
+    --muted: #a0abc4;
+    --border: #303b5c;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.hero {
+    min-height: 100vh;
+    padding: 24px 5%;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(circle at 15% 25%, #35266a55, transparent 32%),
+        radial-gradient(circle at 85% 70%, #087c8050, transparent 30%),
+        var(--bg);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--cyan);
+    letter-spacing: 1px;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: #5eead420;
+    font-size: 20px;
+}
+
+.header-tag {
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.intro h1 {
+    font-size: clamp(28px, 4vw, 43px);
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+}
+
+.intro h1 span {
+    color: var(--purple);
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.operations {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.operation-btn {
+    padding: 10px 17px;
+    background: #151b30;
+    color: #bac4dc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: .25s;
+}
+
+.operation-btn:hover,
+.operation-btn.active {
+    color: white;
+    background: #7055c9;
+    border-color: #a78bfa;
+    box-shadow: 0 0 18px #a78bfa35;
+}
+
+.main-panel {
+    width: min(1050px, 100%);
+    margin: auto;
+    background: #141a2c;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 20px 65px #00000035;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.panel-heading h2 {
+    font-size: 18px;
+}
+
+.live-tag {
+    color: var(--cyan);
+    background: #5eead412;
+    border: 1px solid #5eead438;
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 11px;
+}
+
+.flow-area {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    background:
+        linear-gradient(#ffffff06 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+    background-size: 25px 25px;
+    border: 1px solid #29334d;
+    border-radius: 13px;
+    padding: 20px 10px;
+}
+
+.flow-node {
+    width: 155px;
+    min-height: 135px;
+    border-radius: 14px;
+    background: #202a46;
+    border: 1px solid #465477;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px;
+    text-align: center;
+    transition: .3s;
+}
+
+.flow-node.active {
+    border-color: var(--purple);
+    box-shadow: 0 0 24px #a78bfa35;
+    transform: translateY(-4px);
+}
+
+.flow-node.file {
+    background: #2a2141;
+    border-color: #8064c7;
+}
+
+.flow-node.result {
+    background: #163b3b;
+    border-color: #3d9d91;
+}
+
+.node-icon {
+    font-size: 34px;
+}
+
+.flow-node strong {
+    font-size: 14px;
+}
+
+.flow-node small {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.flow-arrow {
+    color: var(--cyan);
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.flow-arrow.moving {
+    animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+    from { opacity: .3; transform: translateX(-3px); }
+    to { opacity: 1; transform: translateX(4px); }
+}
+
+.step-label {
+    text-align: center;
+    color: var(--cyan);
+    font-size: 12px;
+    margin: 15px 0 5px;
+    letter-spacing: .6px;
+}
+
+.input-area {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(120px, 1fr));
+    gap: 13px;
+    margin-top: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    outline: none;
+    background: #0e1425;
+    border: 1px solid var(--border);
+    color: white;
+    font-size: 13px;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--purple);
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+.run-btn,
+.reset-btn {
+    padding: 11px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.run-btn {
+    color: #101329;
+    background: var(--cyan);
+    border: none;
+}
+
+.run-btn:hover {
+    background: #a0fff0;
+    transform: translateY(-2px);
+}
+
+.reset-btn {
+    color: #e0d7ff;
+    background: transparent;
+    border: 1px solid #66578f;
+}
+
+.reset-btn:hover {
+    background: #a78bfa20;
+}
+
+.file-preview {
+    background: #0c1323;
+    border: 1px solid #303c5c;
+    border-radius: 11px;
+    padding: 16px;
+    margin-top: 20px;
+}
+
+.preview-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--cyan);
+}
+
+.file-preview pre {
+    color: #d4dcef;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 40px;
+}
+
+.status {
+    text-align: center;
+    color: var(--cyan);
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 18px;
+}
+
+.explain-section {
+    padding: 45px 0 5px;
+}
+
+.explain-heading {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.explain-heading h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.explain-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.explanation-card {
+    background: #1a2238;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.explanation-card h3 {
+    color: var(--purple);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.explanation-card p {
+    color: #c0c9dc;
+    font-size: 14px;
+    line-height: 1.85;
+    margin-bottom: 11px;
+}
+
+.syntax {
+    background: #0b1120;
+    border: 1px solid #303a55;
+    border-radius: 9px;
+    padding: 15px;
+    color: #b9f5e8;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    margin-top: 12px;
+}
+
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.concept {
+    background: #182139;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.concept .icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.concept h3 {
+    font-size: 15px;
+    color: var(--cyan);
+    margin-bottom: 8px;
+}
+
+.concept p {
+    font-size: 13px;
+    color: #b4bfd3;
+    line-height: 1.7;
+}
+
+.modes-section {
+    margin-top: 42px;
+}
+
+.modes-section h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.modes-section > p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.mode-card {
+    background: #182139;
+    border: 1px solid var(--border);
+    padding: 17px;
+    border-radius: 11px;
+}
+
+.mode-card h3 {
+    color: var(--purple);
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.mode-card p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #b4bfd3;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px 10px 5px;
+    color: #75809a;
+    font-size: 12px;
+}
+
+@media(max-width: 700px) {
+    .hero {
+        padding: 17px 12px;
+    }
+
+    .header-tag {
+        display: none;
+    }
+
+    .main-panel {
+        padding: 14px;
+    }
+
+    .input-area {
+        grid-template-columns: 1fr;
+    }
+
+    .flow-area {
+        gap: 9px;
+    }
+
+    .flow-node {
+        width: 105px;
+        min-height: 110px;
+    }
+
+    .flow-arrow {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">📂</div>
+            PYTHON LEARNING LAB
+        </div>
+        <div class="header-tag">INTERACTIVE EXPLAINER</div>
+    </header>
+
+    <div class="intro">
+        <h1>Python <span>File Handling</span></h1>
+        <p>
+            Discover how Python interacts with files through a visual,
+            step-by-step learning experience.
+        </p>
+    </div>
+
+    <div class="operations">
+        <button class="operation-btn active" data-op="open">01 Open</button>
+        <button class="operation-btn" data-op="read">02 Read</button>
+        <button class="operation-btn" data-op="write">03 Write</button>
+        <button class="operation-btn" data-op="append">04 Append</button>
+        <button class="operation-btn" data-op="close">05 Close</button>
+        <button class="operation-btn" data-op="with">06 With Statement</button>
+    </div>
+
+    <main class="main-panel">
+
+        <div class="panel-heading">
+            <h2 id="operationTitle">Opening a File</h2>
+            <span class="live-tag">● LIVE SIMULATION</span>
+        </div>
+
+        <div class="flow-area">
+
+            <div class="flow-node active" id="pythonNode">
+                <div class="node-icon">💻</div>
+                <strong>Python Program</strong>
+                <small>Executes file commands</small>
+            </div>
+
+            <div class="flow-arrow" id="arrowOne">➜</div>
+
+            <div class="flow-node file" id="fileNode">
+                <div class="node-icon">📄</div>
+                <strong id="graphFileName">sample.txt</strong>
+                <small id="graphMode">File Mode: r</small>
+            </div>
+
+            <div class="flow-arrow" id="arrowTwo">➜</div>
+
+            <div class="flow-node result" id="resultNode">
+                <div class="node-icon" id="resultIcon">🔓</div>
+                <strong id="resultTitle">File Opened</strong>
+                <small id="resultDescription">Ready to use</small>
+            </div>
+
+        </div>
+
+        <div class="step-label" id="stepLabel">
+            STEP 01 — CONNECTING PYTHON TO A FILE
+        </div>
+
+        <div class="input-area">
+
+            <div class="field">
+                <label for="fileName">FILE NAME</label>
+                <input type="text" id="fileName" value="sample.txt">
+            </div>
+
+            <div class="field">
+                <label for="fileMode">FILE MODE</label>
+                <select id="fileMode">
+                    <option value="r">r — Read</option>
+                    <option value="w">w — Write</option>
+                    <option value="a">a — Append</option>
+                    <option value="x">x — Create</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="fileInput">TEXT TO WRITE</label>
+                <input type="text" id="fileInput" value="Hello Python!">
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button class="run-btn" id="runBtn">▶ Run Operation</button>
+            <button class="reset-btn" id="resetBtn">↻ Reset Demo</button>
+        </div>
+
+        <div class="file-preview">
+            <div class="preview-heading">
+                <span>📄 FILE CONTENT</span>
+                <span id="previewStatus">SAMPLE DATA</span>
+            </div>
+            <pre id="fileContent">Hello! This is a sample file.</pre>
+        </div>
+
+        <div class="status" id="status">
+            Select an operation and click Run Operation.
+        </div>
+
+    </main>
+
+    <section class="explain-section">
+
+        <div class="explain-heading">
+            <h2 id="explanationHeading">How Opening a File Works</h2>
+            <p>Understand the concept, syntax and actual Python behavior.</p>
+        </div>
+
+        <div class="explanation-card">
+            <h3 id="explanationTitle">What happens when we open a file?</h3>
+
+            <p id="explanationText">
+                Python uses the built-in open() function to access a file.
+                When this function is called, Python searches for the requested
+                file and opens it according to the selected mode. It returns
+                a file object that allows the program to perform operations
+                such as reading or writing.
+            </p>
+
+            <p id="explanationExtra">
+                The file object acts as a connection between your Python
+                program and the file. After opening it, you can use suitable
+                methods to work with the stored information.
+            </p>
+
+            <div class="syntax" id="syntax">
+file = open("sample.txt", "r")
+            </div>
+        </div>
+
+        <div class="explain-heading">
+            <h2>Important File Handling Concepts</h2>
+            <p>Key concepts to understand before working with files.</p>
+        </div>
+
+        <div class="concept-grid">
+
+            <div class="concept">
+                <div class="icon">📂</div>
+                <h3>File Object</h3>
+                <p>
+                    A file object is returned by open(). It provides methods
+                    and properties that allow Python to interact with a file.
+                </p>
+            </div>
+
+            <div class="concept">
+                <div class="icon">📖</div>
+                <h3>Reading Data</h3>
+                <p>
+                    Reading means retrieving information already stored in a
+                    file. Python provides read(), readline() and readlines()
+                    for different reading tasks.
+                </p>
+            </div>
+
+            <div class="concept">
+                <div class="icon">✍️</div>
+                <h3>Writing Data</h3>
+                <p>
+                    Writing stores new information in a file. In write mode,
+                    old content is replaced. The write() method accepts text
+                    that you want to store.
+                </p>
+            </div>
+
+            <div class="concept">
+                <div class="icon">➕</div>
+                <h3>Appending Data</h3>
+                <p>
+                    Appending adds information after existing content.
+                    It is useful when you want to keep old data and add
+                    new records at the end.
+                </p>
+            </div>
+
+            <div class="concept">
+                <div class="icon">🔒</div>
+                <h3>Closing Files</h3>
+                <p>
+                    Closing a file ends the connection between Python and
+                    the file. It releases resources and helps ensure that
+                    pending changes are properly handled.
+                </p>
+            </div>
+
+            <div class="concept">
+                <div class="icon">♻️</div>
+                <h3>Context Manager</h3>
+                <p>
+                    The with statement automatically manages the file
+                    lifecycle. It closes the file when the indented block
+                    finishes, including when an exception occurs.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="modes-section">
+            <h2>Understanding Python File Modes</h2>
+            <p>
+                A file mode tells Python what you want to do with a file.
+                Choosing the correct mode is important because some modes
+                can replace existing data.
+            </p>
+
+            <div class="concept-grid">
+
+                <div class="mode-card">
+                    <h3>r — Read Mode</h3>
+                    <p>
+                        Opens an existing file for reading. Python raises
+                        FileNotFoundError if the requested file does not exist.
+                        This mode does not modify the file's content.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h3>w — Write Mode</h3>
+                    <p>
+                        Opens a file for writing. If the file already exists,
+                        its previous content is truncated. If it does not
+                        exist, Python creates a new file.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h3>a — Append Mode</h3>
+                    <p>
+                        Opens a file for adding content at the end. Existing
+                        information is preserved. Python creates the file
+                        if it does not already exist.
+                    </p>
+                </div>
+
+                <div class="mode-card">
+                    <h3>x — Exclusive Creation</h3>
+                    <p>
+                        Creates a new file only if the specified filename
+                        does not already exist. If the file exists,
+                        Python raises FileExistsError.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modes-section">
+            <h2>More File Methods</h2>
+            <p>Python provides several useful methods for working with file content.</p>
+
+            <div class="concept-grid">
+
+                <div class="mode-card">
+                    <h3>read()</h3>
+                    <p>Reads the complete file content or a specified number of characters.</p>
+                    <div class="syntax">content = file.read()</div>
+                </div>
+
+                <div class="mode-card">
+                    <h3>readline()</h3>
+                    <p>Reads one line from the file at a time.</p>
+                    <div class="syntax">line = file.readline()</div>
+                </div>
+
+                <div class="mode-card">
+                    <h3>readlines()</h3>
+                    <p>Reads all lines and returns them as a list of strings.</p>
+                    <div class="syntax">lines = file.readlines()</div>
+                </div>
+
+                <div class="mode-card">
+                    <h3>write()</h3>
+                    <p>Writes a string into the file. It does not automatically add a newline.</p>
+                    <div class="syntax">file.write("Hello!")</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modes-section">
+            <h2>Complete Example</h2>
+            <p>
+                The following example demonstrates a safe and common way
+                to write and read a file using Python.
+            </p>
+
+            <div class="syntax"># Writing to a file
+with open("sample.txt", "w") as file:
+    file.write("Learning Python File Handling!")
+
+# Reading the file
+with open("sample.txt", "r") as file:
+    content = file.read()
+    print(content)</div>
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        Python Learning Lab · File Handling Interactive Explainer
+    </footer>
+
+</section>
+
+<script>
+const initialContent = "Hello! This is a sample file.";
+
+let simulatedFiles = {
+    "sample.txt": initialContent
+};
+
+let currentOperation = "open";
+let isOpen = false;
+let openedFileName = "";
+let openedMode = "";
+
+const details = {
+    open: {
+        title: "Opening a File",
+        heading: "How Opening a File Works",
+        subtitle: "What happens when we open a file?",
+        text: "Python uses the built-in open() function to access a file. When this function is called, Python searches for the requested file and opens it according to the selected mode. It returns a file object that allows the program to perform operations such as reading or writing.",
+        extra: "The file object acts as a connection between your Python program and the file. After opening it, you can use suitable methods to work with the stored information.",
+        syntax: 'file = open("sample.txt", "r")',
+        step: "STEP 01 — CONNECTING PYTHON TO A FILE"
+    },
+
+    read: {
+        title: "Reading a File",
+        heading: "How Reading a File Works",
+        subtitle: "How does Python retrieve file content?",
+        text: "Reading is the process of retrieving information stored inside a file. Python uses the read() method to access the content. When read() is executed, the file's text is returned as a string that can be displayed, processed or stored in another variable.",
+        extra: "You can also use readline() to read one line or readlines() to retrieve all lines as a list. A file should be opened in a suitable reading mode before using these methods.",
+        syntax: 'with open("sample.txt", "r") as file:\n    content = file.read()\n    print(content)',
+        step: "STEP 02 — RETRIEVING STORED INFORMATION"
+    },
+
+    write: {
+        title: "Writing to a File",
+        heading: "How Writing to a File Works",
+        subtitle: "How does Python store new information?",
+        text: "Writing allows a Python program to save text into a file. The write() method sends a string to the file. When a file is opened using write mode (w), Python creates it if it does not exist. If the file already exists, its previous content is removed before the new text is written.",
+        extra: "This behavior is important to understand because write mode can permanently replace existing information. Use append mode instead when you want to preserve previous content.",
+        syntax: 'with open("sample.txt", "w") as file:\n    file.write("Hello Python!")',
+        step: "STEP 03 — STORING NEW INFORMATION"
+    },
+
+    append: {
+        title: "Appending to a File",
+        heading: "How Appending Works",
+        subtitle: "How can we add data without deleting old content?",
+        text: "Appending is used when you want to add new information to an existing file. Python provides append mode (a) for this purpose. When a file is opened in append mode, new content is written at the end of the file while the existing information remains unchanged.",
+        extra: "Append mode is useful for logs, records and activity histories where new information needs to be added continuously. If the file does not exist, Python creates it.",
+        syntax: 'with open("sample.txt", "a") as file:\n    file.write("\\nNew content")',
+        step: "STEP 04 — ADDING INFORMATION AT THE END"
+    },
+
+    close: {
+        title: "Closing a File",
+        heading: "Why Closing a File Is Important",
+        subtitle: "What happens when a file is closed?",
+        text: "After completing file operations, the file should be closed using the close() method. Closing ends the active connection between the Python program and the file. It also helps release system resources and ensures buffered data is handled correctly.",
+        extra: "If a file remains open unnecessarily, it can consume resources and may cause problems when another part of the program tries to use it. The with statement is generally recommended because it closes files automatically.",
+        syntax: 'file = open("sample.txt", "r")\ncontent = file.read()\nfile.close()',
+        step: "STEP 05 — ENDING THE FILE CONNECTION"
+    },
+
+    with: {
+        title: "With Statement",
+        heading: "How the With Statement Works",
+        subtitle: "How can Python close files automatically?",
+        text: "The with statement is a context manager used to manage resources such as files. When Python enters the with block, it opens the file and makes the file object available. When the block ends, Python automatically closes the file.",
+        extra: "This approach is safer and cleaner than manually calling close(). Even if an error occurs inside the block, the context manager takes care of closing the file.",
+        syntax: 'with open("sample.txt", "r") as file:\n    content = file.read()\n    print(content)',
+        step: "STEP 06 — AUTOMATIC FILE MANAGEMENT"
+    }
+};
+
+const $ = id => document.getElementById(id);
+
+function setOperation(operation) {
+    currentOperation = operation;
+
+    document.querySelectorAll(".operation-btn").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.op === operation
+        );
+    });
+
+    const data = details[operation];
+
+    $("operationTitle").textContent = data.title;
+    $("explanationHeading").textContent = data.heading;
+    $("explanationTitle").textContent = data.subtitle;
+    $("explanationText").textContent = data.text;
+    $("explanationExtra").textContent = data.extra;
+    $("syntax").textContent = data.syntax;
+    $("stepLabel").textContent = data.step;
+
+    const defaultModes = {
+        open: "r",
+        read: "r",
+        write: "w",
+        append: "a",
+        close: "r",
+        with: "r"
+    };
+
+    $("fileMode").value = defaultModes[operation];
+
+    const icons = {
+        open: "🔓",
+        read: "📖",
+        write: "✍️",
+        append: "➕",
+        close: "🔒",
+        with: "♻️"
+    };
+
+    const outputs = {
+        open: ["File Opened", "Connection established"],
+        read: ["Data Retrieved", "Content available"],
+        write: ["Data Written", "Content saved"],
+        append: ["Data Added", "Content extended"],
+        close: ["File Closed", "Connection ended"],
+        with: ["Auto Closed", "Block completed"]
+    };
+
+    $("resultIcon").textContent = icons[operation];
+    $("resultTitle").textContent = outputs[operation][0];
+    $("resultDescription").textContent = outputs[operation][1];
+
+    runOperation();
+}
+
+function renderFileContent(fileName) {
+    $("fileContent").textContent =
+        Object.prototype.hasOwnProperty.call(simulatedFiles, fileName)
+        ? simulatedFiles[fileName]
+        : "(File does not exist)";
+}
+
+function setFlow(active, error = false) {
+    $("pythonNode").classList.toggle("active", active === "python");
+    $("fileNode").classList.toggle("active", active === "file");
+    $("resultNode").classList.toggle("active", active === "result");
+
+    $("resultNode").style.borderColor = error ? "#fb7185" : "";
+    $("resultNode").style.background = error ? "#471e30" : "";
+}
+
+function runOperation() {
+    const fileName = $("fileName").value.trim();
+    const mode = $("fileMode").value;
+    const inputText = $("fileInput").value;
+
+    if (!fileName) {
+        $("status").textContent = "Please enter a file name.";
+        return;
+    }
+
+    $("graphFileName").textContent = fileName;
+    $("graphMode").textContent = "File Mode: " + mode;
+
+    let message = "";
+    let output = "";
+    let icon = "";
+    let error = false;
+    let command = "";
+
+    const exists = Object.prototype.hasOwnProperty.call(simulatedFiles, fileName);
+
+    switch(currentOperation) {
+
+        case "open":
+            if (mode === "r" && !exists) {
+                message = "FileNotFoundError: The file does not exist. Read mode requires an existing file.";
+                output = "File Not Found";
+                icon = "⚠️";
+                error = true;
+            } else if (mode === "x" && exists) {
+                message = "FileExistsError: A file with this name already exists. Choose another file name.";
+                output = "Already Exists";
+                icon = "⚠️";
+                error = true;
+            } else {
+                if (mode === "w") simulatedFiles[fileName] = "";
+                if (mode === "x") simulatedFiles[fileName] = "";
+
+                isOpen = true;
+                openedFileName = fileName;
+                openedMode = mode;
+
+                message = `The file "${fileName}" has been opened successfully in "${mode}" mode.`;
+                output = "File Opened";
+                icon = "🔓";
+                command = `file = open("${fileName}", "${mode}")`;
+            }
+            break;
+
+        case "read":
+            if (mode !== "r") {
+                message = "Reading requires read mode (r). Select r from the file mode dropdown.";
+                output = "Invalid Mode";
+                icon = "⚠️";
+                error = true;
+            } else if (!exists) {
+                message = "FileNotFoundError: This file does not exist. Create it or choose an existing file.";
+                output = "File Not Found";
+                icon = "⚠️";
+                error = true;
+            } else {
+                message = "Python has retrieved the file content. The result is available in the file preview below.";
+                output = "Data Retrieved";
+                icon = "📖";
+                command = `content = file.read()`;
+            }
+            break;
+
+        case "write":
+            if (mode !== "w") {
+                message = "Writing requires write mode (w). Select w from the file mode dropdown.";
+                output = "Invalid Mode";
+                icon = "⚠️";
+                error = true;
+            } else {
+                simulatedFiles[fileName] = inputText;
+                isOpen = true;
+                openedFileName = fileName;
+                openedMode = mode;
+
+                message = "The new text has been written to the file. Any previous content has been replaced.";
+                output = "Data Written";
+                icon = "✍️";
+                command = `file.write("${inputText}")`;
+            }
+            break;
+
+        case "append":
+            if (mode !== "a") {
+                message = "Appending requires append mode (a). Select a from the file mode dropdown.";
+                output = "Invalid Mode";
+                icon = "⚠️";
+                error = true;
+            } else {
+                if (!exists) simulatedFiles[fileName] = "";
+                simulatedFiles[fileName] += inputText;
+
+                isOpen = true;
+                openedFileName = fileName;
+                openedMode = mode;
+
+                message = "The new text has been added to the end of the file. Existing content has been preserved.";
+                output = "Data Added";
+                icon = "➕";
+                command = `file.write("${inputText}")`;
+            }
+            break;
+
+        case "close":
+            if (!isOpen) {
+                message = "No file is currently open in this simulation. Open a file first to demonstrate closing it.";
+                output = "No Open File";
+                icon = "⚠️";
+                error = true;
+            } else {
+                message = `The connection to "${openedFileName}" has been closed successfully.`;
+                output = "File Closed";
+                icon = "🔒";
+                command = "file.close()";
+                isOpen = false;
+                openedFileName = "";
+                openedMode = "";
+            }
+            break;
+
+        case "with":
+            if (mode === "r" && !exists) {
+                message = "FileNotFoundError: The selected file does not exist for reading.";
+                output = "File Not Found";
+                icon = "⚠️";
+                error = true;
+            } else {
+                if (mode === "w") simulatedFiles[fileName] = inputText;
+                if (mode === "a") {
+                    if (!exists) simulatedFiles[fileName] = "";
+                    simulatedFiles[fileName] += inputText;
+                }
+                if (mode === "x") {
+                    if (exists) {
+                        message = "FileExistsError: This file already exists. Choose another name.";
+                        output = "Already Exists";
+                        icon = "⚠️";
+                        error = true;
+                        break;
+                    }
+                    simulatedFiles[fileName] = inputText;
+                }
+
+                message = "The file operation was completed inside the with block. Python automatically closes the file when the block ends.";
+                output = "Auto Closed";
+                icon = "♻️";
+                command = `with open("${fileName}", "${mode}") as file:`;
+                isOpen = false;
+                openedFileName = "";
+                openedMode = "";
+            }
+            break;
+    }
+
+    $("resultIcon").textContent = icon;
+    $("resultTitle").textContent = output;
+    $("resultDescription").textContent = error ? "Operation needs attention" : "Operation completed";
+    $("status").textContent = message;
+    $("currentInfo")?.remove();
+
+    if (command) {
+        $("previewStatus").textContent = "OPERATION COMPLETED";
+    } else {
+        $("previewStatus").textContent = error ? "CHECK OPERATION" : "FILE PREVIEW";
+    }
+
+    renderFileContent(fileName);
+    setFlow(error ? "result" : "file", error);
+
+    if (error) {
+        $("resultNode").style.borderColor = "#fb7185";
+    } else {
+        $("resultNode").style.borderColor = "";
+    }
+
+    $("arrowOne").classList.toggle("moving", !error);
+    $("arrowTwo").classList.toggle("moving", !error);
+}
+
+function resetDemo() {
+    simulatedFiles = {
+        "sample.txt": initialContent
+    };
+
+    isOpen = false;
+    openedFileName = "";
+    openedMode = "";
+
+    $("fileName").value = "sample.txt";
+    $("fileInput").value = "Hello Python!";
+    $("fileMode").value = "r";
+
+    setFlow("python");
+    $("status").textContent = "Demo reset. Select an operation to begin.";
+    $("previewStatus").textContent = "SAMPLE DATA";
+
+    renderFileContent("sample.txt");
+    setOperation("open");
+}
+
+document.querySelectorAll(".operation-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        setOperation(button.dataset.op);
+    });
+});
+
+$("runBtn").addEventListener("click", runOperation);
+$("resetBtn").addEventListener("click", resetDemo);
+
+$("fileName").addEventListener("input", () => {
+    $("graphFileName").textContent =
+        $("fileName").value.trim() || "File Name";
+});
+
+$("fileMode").addEventListener("change", () => {
+    $("graphMode").textContent = "File Mode: " + $("fileMode").value;
+});
+
+setOperation("open");
+</script>
+
+</body>
+</html>
