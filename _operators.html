@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Operators - Interactive Explainer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8fc;
+    color: #20243a;
+}
+
+.hero {
+    min-height: 100vh;
+    padding: 24px 5%;
+    display: flex;
+    flex-direction: column;
+}
+
+.top {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.top h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.top p {
+    color: #74798d;
+    font-size: 14px;
+}
+
+.workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.operator-types {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 900px;
+}
+
+.type-btn {
+    border: 1px solid #dfe2ee;
+    background: white;
+    padding: 9px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.type-btn:hover,
+.type-btn.active {
+    background: #6257dc;
+    color: white;
+    border-color: #6257dc;
+}
+
+.visual-card {
+    background: white;
+    width: min(900px, 100%);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 35px rgba(30, 35, 80, .07);
+}
+
+.visual-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.operator-graph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 185px;
+    flex-wrap: wrap;
+}
+
+.value-box {
+    width: 125px;
+    min-height: 90px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #eef0ff;
+    border: 1px solid #d9dcff;
+}
+
+.value-box small {
+    color: #777b90;
+    font-size: 12px;
+}
+
+.value-box strong {
+    font-size: 25px;
+    color: #5147ca;
+}
+
+.operator-symbol {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #6257dc;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px #6257dc44;
+}
+
+.arrow {
+    color: #a1a5b5;
+    font-size: 25px;
+}
+
+.result-box {
+    min-width: 125px;
+    min-height: 90px;
+    border-radius: 14px;
+    background: #e7f8ef;
+    border: 1px solid #c7eed8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+}
+
+.result-box small {
+    color: #53866a;
+    font-size: 12px;
+}
+
+.result-box strong {
+    color: #16834a;
+    font-size: 25px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.control-group label {
+    font-size: 12px;
+    color: #73788d;
+}
+
+.control-group input {
+    width: 100px;
+    padding: 9px;
+    border: 1px solid #dfe2ed;
+    border-radius: 8px;
+    outline: none;
+}
+
+.control-group input:focus {
+    border-color: #6257dc;
+}
+
+.run-btn {
+    border: none;
+    background: #6257dc;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 17px;
+}
+
+.run-btn:hover {
+    background: #4e44c2;
+}
+
+.explanation {
+    text-align: center;
+    margin-top: 12px;
+    color: #555b70;
+    font-size: 14px;
+    min-height: 22px;
+}
+
+.current-info {
+    color: #16834a;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 8px;
+}
+
+.theory {
+    background: white;
+    padding: 55px 8%;
+}
+
+.theory h2 {
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.theory p {
+    color: #62677a;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+.theory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.theory-card {
+    border: 1px solid #e7e8f0;
+    padding: 20px;
+    border-radius: 13px;
+    background: #fcfcff;
+}
+
+.theory-card h3 {
+    margin-bottom: 10px;
+    color: #5147ca;
+}
+
+.theory-card p {
+    font-size: 14px;
+    margin: 0;
+}
+
+.example {
+    background: #20243a;
+    color: #e8eaff;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+@media(max-width: 600px) {
+    .top h1 {
+        font-size: 25px;
+    }
+
+    .hero {
+        padding: 18px 12px;
+    }
+
+    .visual-card {
+        padding: 14px 8px;
+    }
+
+    .operator-graph {
+        gap: 9px;
+    }
+
+    .value-box,
+    .result-box {
+        width: 85px;
+        min-height: 75px;
+    }
+
+    .value-box strong,
+    .result-box strong {
+        font-size: 20px;
+    }
+
+    .operator-symbol {
+        width: 45px;
+        height: 45px;
+        font-size: 22px;
+    }
+
+    .arrow {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+
+    <div class="top">
+        <h1>Python Operators</h1>
+        <p>Understand how Python operators work through interactive visualization</p>
+    </div>
+
+    <div class="workspace">
+
+        <div class="operator-types" id="operatorTypes">
+            <button class="type-btn active" data-type="arithmetic">Arithmetic</button>
+            <button class="type-btn" data-type="comparison">Comparison</button>
+            <button class="type-btn" data-type="assignment">Assignment</button>
+            <button class="type-btn" data-type="logical">Logical</button>
+            <button class="type-btn" data-type="bitwise">Bitwise</button>
+            <button class="type-btn" data-type="membership">Membership</button>
+            <button class="type-btn" data-type="identity">Identity</button>
+        </div>
+
+        <div class="visual-card">
+
+            <div class="visual-title" id="visualTitle">
+                Arithmetic Operators
+            </div>
+
+            <div class="operator-graph">
+
+                <div class="value-box">
+                    <small id="leftLabel">Value A</small>
+                    <strong id="valueA">10</strong>
+                </div>
+
+                <div class="arrow">→</div>
+
+                <div class="operator-symbol" id="operatorSymbol">+</div>
+
+                <div class="arrow">←</div>
+
+                <div class="value-box">
+                    <small id="rightLabel">Value B</small>
+                    <strong id="valueB">5</strong>
+                </div>
+
+                <div class="arrow">→</div>
+
+                <div class="result-box">
+                    <small>Result</small>
+                    <strong id="result">15</strong>
+                </div>
+
+            </div>
+
+            <div class="controls">
+
+                <div class="control-group">
+                    <label id="inputALabel">Value A</label>
+                    <input type="text" id="inputA" value="10">
+                </div>
+
+                <div class="control-group">
+                    <label id="inputBLabel">Value B</label>
+                    <input type="text" id="inputB" value="5">
+                </div>
+
+                <div class="control-group">
+                    <label>Operator</label>
+                    <select id="operatorSelect"
+                    style="padding:9px;border:1px solid #dfe2ed;border-radius:8px;">
+                    </select>
+                </div>
+
+                <button class="run-btn" onclick="calculate()">Run</button>
+
+            </div>
+
+            <div class="explanation" id="explanation">
+                Addition combines two values to produce a sum.
+            </div>
+
+            <div class="current-info" id="currentInfo">
+                10 + 5 = 15
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<section class="theory">
+
+    <h2>Understanding Python Operators</h2>
+
+    <p>
+        Operators are special symbols or keywords in Python that perform
+        operations on values and variables. They allow us to perform
+        calculations, compare values, assign data, and make logical decisions.
+    </p>
+
+    <p>
+        Python provides different types of operators. Each category performs
+        a specific task. Select any category above, change the input values,
+        and click Run to see how the operator works.
+    </p>
+
+    <div class="theory-grid">
+
+        <div class="theory-card">
+            <h3>1. Arithmetic Operators</h3>
+            <p>
+                Arithmetic operators perform mathematical calculations such
+                as addition, subtraction, multiplication, division, modulus,
+                exponentiation, and floor division.
+            </p>
+            <div class="example">
+                a = 10<br>
+                b = 5<br>
+                print(a + b) &nbsp; # 15<br>
+                print(a * b) &nbsp; # 50
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>2. Comparison Operators</h3>
+            <p>
+                Comparison operators compare two values. The result is always
+                a Boolean value: True or False.
+            </p>
+            <div class="example">
+                a = 10<br>
+                b = 5<br>
+                print(a > b) &nbsp; # True<br>
+                print(a == b) # False
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>3. Assignment Operators</h3>
+            <p>
+                Assignment operators assign values to variables. Compound
+                assignment operators update an existing variable.
+            </p>
+            <div class="example">
+                x = 10<br>
+                x += 5<br>
+                print(x) &nbsp; # 15
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>4. Logical Operators</h3>
+            <p>
+                Logical operators combine conditional statements.
+                Python provides three logical operators: and, or, and not.
+            </p>
+            <div class="example">
+                a = True<br>
+                b = False<br>
+                print(a and b) # False<br>
+                print(a or b) &nbsp; # True
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>5. Bitwise Operators</h3>
+            <p>
+                Bitwise operators work on the binary representation of
+                integer values. They perform operations bit by bit.
+            </p>
+            <div class="example">
+                a = 5<br>
+                b = 3<br>
+                print(a & b) # 1<br>
+                print(a | b) # 7
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>6. Membership Operators</h3>
+            <p>
+                Membership operators check whether a value exists inside
+                a sequence such as a string, list, or tuple.
+            </p>
+            <div class="example">
+                fruits = ["apple", "banana"]<br>
+                print("apple" in fruits)<br>
+                # True
+            </div>
+        </div>
+
+        <div class="theory-card">
+            <h3>7. Identity Operators</h3>
+            <p>
+                Identity operators check whether two variables refer to
+                the same object in memory. Python provides is and is not.
+            </p>
+            <div class="example">
+                a = [1, 2]<br>
+                b = a<br>
+                print(a is b) # True
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<script>
+
+const categories = {
+
+    arithmetic: {
+        title: "Arithmetic Operators",
+        operators: ["+", "-", "*", "/", "%", "**", "//"],
+        a: "10",
+        b: "5",
+        description: "Arithmetic operators perform mathematical calculations."
+    },
+
+    comparison: {
+        title: "Comparison Operators",
+        operators: ["==", "!=", ">", "<", ">=", "<="],
+        a: "10",
+        b: "5",
+        description: "Comparison operators compare two values and return True or False."
+    },
+
+    assignment: {
+        title: "Assignment Operators",
+        operators: ["=", "+=", "-=", "*=", "/=", "%=", "//=", "**="],
+        a: "10",
+        b: "5",
+        description: "Assignment operators assign or update the value of a variable."
+    },
+
+    logical: {
+        title: "Logical Operators",
+        operators: ["and", "or", "not"],
+        a: "True",
+        b: "False",
+        description: "Logical operators combine or reverse Boolean conditions."
+    },
+
+    bitwise: {
+        title: "Bitwise Operators",
+        operators: ["&", "|", "^", "~", "<<", ">>"],
+        a: "5",
+        b: "3",
+        description: "Bitwise operators perform operations on binary values."
+    },
+
+    membership: {
+        title: "Membership Operators",
+        operators: ["in", "not in"],
+        a: "apple",
+        b: "apple, banana, mango",
+        description: "Membership operators check whether a value exists in a sequence."
+    },
+
+    identity: {
+        title: "Identity Operators",
+        operators: ["is", "is not"],
+        a: "10",
+        b: "10",
+        description: "Identity operators check whether two values refer to the same object."
+    }
+
+};
+
+let currentType = "arithmetic";
+
+const typeButtons = document.querySelectorAll(".type-btn");
+const operatorSelect = document.getElementById("operatorSelect");
+
+typeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        typeButtons.forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        currentType = button.dataset.type;
+
+        loadCategory();
+    });
+});
+
+function loadCategory() {
+
+    const data = categories[currentType];
+
+    document.getElementById("visualTitle").textContent = data.title;
+    document.getElementById("inputA").value = data.a;
+    document.getElementById("inputB").value = data.b;
+
+    operatorSelect.innerHTML = "";
+
+    data.operators.forEach(operator => {
+        const option = document.createElement("option");
+        option.value = operator;
+        option.textContent = operator;
+        operatorSelect.appendChild(option);
+    });
+
+    document.getElementById("explanation").textContent = data.description;
+
+    calculate();
+}
+
+function calculate() {
+
+    const aRaw = document.getElementById("inputA").value.trim();
+    const bRaw = document.getElementById("inputB").value.trim();
+    const operator = operatorSelect.value;
+
+    let a = Number(aRaw);
+    let b = Number(bRaw);
+    let result;
+    let displayA = aRaw;
+    let displayB = bRaw;
+    let explanation = "";
+
+    try {
+
+        if (currentType === "arithmetic") {
+
+            if (!Number.isFinite(a) || !Number.isFinite(b)) {
+                throw new Error("Please enter valid numbers.");
+            }
+
+            switch(operator) {
+                case "+": result = a + b; explanation = "Addition combines two values."; break;
+                case "-": result = a - b; explanation = "Subtraction finds the difference between two values."; break;
+                case "*": result = a * b; explanation = "Multiplication multiplies two values."; break;
+                case "/":
+                    if (b === 0) throw new Error("Cannot divide by zero.");
+                    result = a / b;
+                    explanation = "Division divides the first value by the second.";
+                    break;
+                case "%":
+                    if (b === 0) throw new Error("Cannot use modulus with zero.");
+                    result = a % b;
+                    explanation = "Modulus returns the remainder after division.";
+                    break;
+                case "**": result = a ** b; explanation = "Exponentiation raises the first value to the power of the second."; break;
+                case "//":
+                    if (b === 0) throw new Error("Cannot divide by zero.");
+                    result = Math.floor(a / b);
+                    explanation = "Floor division returns the quotient rounded down.";
+                    break;
+            }
+
+        } else if (currentType === "comparison") {
+
+            if (!Number.isFinite(a) || !Number.isFinite(b)) {
+                throw new Error("Please enter valid numbers.");
+            }
+
+            switch(operator) {
+                case "==": result = a === b; break;
+                case "!=": result = a !== b; break;
+                case ">": result = a > b; break;
+                case "<": result = a < b; break;
+                case ">=": result = a >= b; break;
+                case "<=": result = a <= b; break;
+            }
+
+            explanation = "The comparison returns a Boolean result.";
+
+        } else if (currentType === "assignment") {
+
+            if (!Number.isFinite(a) || !Number.isFinite(b)) {
+                throw new Error("Please enter valid numbers.");
+            }
+
+            switch(operator) {
+                case "=": result = b; break;
+                case "+=": result = a + b; break;
+                case "-=": result = a - b; break;
+                case "*=": result = a * b; break;
+                case "/=":
+                    if (b === 0) throw new Error("Cannot divide by zero.");
+                    result = a / b;
+                    break;
+                case "%=":
+                    if (b === 0) throw new Error("Cannot use modulus with zero.");
+                    result = a % b;
+                    break;
+                case "//=":
+                    if (b === 0) throw new Error("Cannot divide by zero.");
+                    result = Math.floor(a / b);
+                    break;
+                case "**=": result = a ** b; break;
+            }
+
+            explanation = "The variable's updated value is shown as the result.";
+
+        } else if (currentType === "logical") {
+
+            const boolA = aRaw.toLowerCase() === "true";
+            const boolB = bRaw.toLowerCase() === "true";
+
+            if (!["true", "false"].includes(aRaw.toLowerCase()) ||
+                !["true", "false"].includes(bRaw.toLowerCase())) {
+                throw new Error("Enter True or False for logical operators.");
+            }
+
+            switch(operator) {
+                case "and": result = boolA && boolB; break;
+                case "or": result = boolA || boolB; break;
+                case "not": result = !boolA; break;
+            }
+
+            explanation = "Logical operators evaluate Boolean conditions.";
+
+        } else if (currentType === "bitwise") {
+
+            if (!Number.isInteger(a) || !Number.isInteger(b)) {
+                throw new Error("Bitwise operators require whole numbers.");
+            }
+
+            switch(operator) {
+                case "&": result = a & b; break;
+                case "|": result = a | b; break;
+                case "^": result = a ^ b; break;
+                case "~": result = ~a; break;
+                case "<<": result = a << b; break;
+                case ">>": result = a >> b; break;
+            }
+
+            explanation = "The operation is performed on binary representations.";
+
+        } else if (currentType === "membership") {
+
+            const sequence = bRaw.split(",").map(item => item.trim());
+
+            switch(operator) {
+                case "in": result = sequence.includes(aRaw); break;
+                case "not in": result = !sequence.includes(aRaw); break;
+            }
+
+            displayA = aRaw;
+            displayB = "[" + sequence.join(", ") + "]";
+            explanation = "Python checks whether the item exists in the sequence.";
+
+        } else if (currentType === "identity") {
+
+            switch(operator) {
+                case "is": result = aRaw === bRaw; break;
+                case "is not": result = aRaw !== bRaw; break;
+            }
+
+            explanation = "This simplified demonstration compares the entered values. In Python, identity checks whether two references point to the same object.";
+
+        }
+
+        document.getElementById("valueA").textContent = displayA;
+        document.getElementById("valueB").textContent = displayB;
+        document.getElementById("operatorSymbol").textContent = operator;
+        document.getElementById("result").textContent = String(result);
+
+        document.getElementById("explanation").textContent = explanation;
+
+        document.getElementById("currentInfo").textContent =
+            `${displayA} ${operator} ${displayB} = ${result}`;
+
+    } catch(error) {
+
+        document.getElementById("result").textContent = "Error";
+        document.getElementById("explanation").textContent = error.message;
+        document.getElementById("currentInfo").textContent = "Please check your input values.";
+
+    }
+}
+
+operatorSelect.addEventListener("change", calculate);
+
+loadCategory();
+
+</script>
+
+</body>
+</html>
