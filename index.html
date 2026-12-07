@@ -34,6 +34,7 @@ body {
 }
 
 /* SIDEBAR */
+
 .sidebar {
     width: 255px;
     background: #fff;
@@ -141,6 +142,7 @@ body {
 }
 
 /* MAIN */
+
 .main {
     flex: 1;
     min-width: 0;
@@ -181,6 +183,7 @@ body {
 }
 
 /* HERO */
+
 .hero {
     position: relative;
     overflow: hidden;
@@ -263,6 +266,7 @@ body {
 }
 
 /* TOPIC SECTION */
+
 .section-top {
     display: flex;
     justify-content: space-between;
@@ -301,6 +305,7 @@ body {
 }
 
 /* CARDS */
+
 .cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -429,6 +434,7 @@ body {
 }
 
 /* RESPONSIVE */
+
 @media (max-width: 1100px) {
     .cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -513,6 +519,7 @@ body {
 <div class="app">
 
     <!-- SIDEBAR -->
+
     <aside class="sidebar">
 
         <div class="logo">
@@ -546,6 +553,7 @@ body {
     </aside>
 
     <!-- MAIN CONTENT -->
+
     <main class="main">
 
         <div class="topbar">
@@ -558,6 +566,7 @@ body {
         </div>
 
         <!-- HERO SECTION -->
+
         <section class="hero">
             <div class="hero-content">
 
@@ -582,6 +591,7 @@ body {
         </section>
 
         <!-- TOPICS -->
+
         <section>
 
             <div class="section-top">
@@ -612,6 +622,40 @@ body {
                         <div class="art">📖</div>
                         <h3>Python Introduction</h3>
                         <p>Learn what Python is and understand its basic concepts.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>PYTHON BASICS</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- PYTHON VARIABLES -->
+
+                <a href="python_variables.html"
+                   class="card c-yellow"
+                   data-category="basics"
+                   data-name="python variables">
+                    <div>
+                        <div class="art">📦</div>
+                        <h3>Python Variables</h3>
+                        <p>Learn how variables store and represent data in Python.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>PYTHON BASICS</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <!-- PYTHON STRINGS -->
+
+                <a href="python_strings.html"
+                   class="card c-pink"
+                   data-category="basics"
+                   data-name="python strings">
+                    <div>
+                        <div class="art">🔤</div>
+                        <h3>Python Strings</h3>
+                        <p>Explore string characters, indexing, slicing and string operations.</p>
                     </div>
                     <div class="card-footer">
                         <span>PYTHON BASICS</span>
@@ -664,8 +708,6 @@ body {
                     </div>
                 </a>
 
-                <!-- NEW PAGE 1: PYTHON DATA TYPES -->
-
                 <a href="python_data_types.html"
                    class="card c-orange"
                    data-category="basics"
@@ -680,8 +722,6 @@ body {
                         <span>↗</span>
                     </div>
                 </a>
-
-                <!-- NEW PAGE 2: DATA STRUCTURE -->
 
                 <a href="data_structure.html"
                    class="card c-yellow"
@@ -776,6 +816,7 @@ body {
 </div>
 
 <script>
+
 const filterButtons = document.querySelectorAll(".nav-btn");
 const cards = document.querySelectorAll(".card");
 const searchInput = document.getElementById("searchInput");
@@ -829,6 +870,7 @@ filterButtons.forEach(button => {
 });
 
 searchInput.addEventListener("input", filterTopics);
+
 </script>
 
 </body>
