@@ -1,0 +1,1582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Strings | Interactive Visualizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080d19;
+    --panel: #101a2b;
+    --border: #293b54;
+    --cyan: #38d9f5;
+    --purple: #ae91ff;
+    --green: #5ce0a1;
+    --orange: #ffbd69;
+    --muted: #93a4bb;
+    --white: #f0f5ff;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--white);
+}
+
+/* HERO / FIRST SCREEN */
+
+.hero {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 14px 5% 16px;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(ellipse at center, #142b43 0%, #0a1221 48%, #080d19 100%);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+
+.logo {
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--cyan);
+    letter-spacing: 0.5px;
+}
+
+.nav-label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.heading {
+    text-align: center;
+    margin: 13px 0 4px;
+}
+
+.heading h1 {
+    font-size: clamp(25px, 3.5vw, 37px);
+    letter-spacing: -1px;
+}
+
+.heading h1 span {
+    color: var(--cyan);
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+/* GRAPH CENTER */
+
+.graph-area {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    text-align: center;
+}
+
+.graph-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 0;
+}
+
+.graph-heading h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+}
+
+.graph-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.graph-card {
+    width: 100%;
+    max-width: 1000px;
+    margin: 7px auto 0;
+    background: rgba(13, 25, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 15px 50px #00000030;
+}
+
+.graph-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(#31445a20 1px, transparent 1px),
+        linear-gradient(90deg, #31445a20 1px, transparent 1px);
+    background-size: 35px 35px;
+    pointer-events: none;
+}
+
+#stringGraph {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+}
+
+.graph-line {
+    stroke: #33536c;
+    stroke-width: 2;
+    fill: none;
+}
+
+.graph-line.active {
+    stroke: var(--cyan);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 5px #38d9f5);
+}
+
+.flow-line {
+    stroke: var(--cyan);
+    stroke-width: 3;
+    stroke-dasharray: 7 12;
+    fill: none;
+    animation: flow 1.5s linear infinite;
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -38;
+    }
+}
+
+.node {
+    cursor: pointer;
+}
+
+.node circle {
+    fill: #172c43;
+    stroke: #41627e;
+    stroke-width: 2;
+    transition: 0.2s;
+}
+
+.node:hover circle,
+.node.selected circle {
+    fill: #10516a;
+    stroke: var(--cyan);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 9px #38d9f5a0);
+}
+
+.node text {
+    pointer-events: none;
+    font-family: Consolas, monospace;
+    text-anchor: middle;
+}
+
+.node .character {
+    fill: var(--green);
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.node .index-label {
+    fill: var(--cyan);
+    font-size: 12px;
+}
+
+.node .negative-label {
+    fill: var(--orange);
+    font-size: 11px;
+}
+
+.graph-label {
+    fill: #8fa5bd;
+    font-size: 12px;
+    text-anchor: middle;
+}
+
+.graph-guide {
+    stroke: #3a536d;
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+}
+
+.graph-axis {
+    stroke: #59748e;
+    stroke-width: 1.5;
+}
+
+#graphInfo {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 15px;
+    background: #101e30;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+#graphInfo strong {
+    color: var(--cyan);
+    font-size: 12px;
+}
+
+#graphInfo p {
+    color: #b2c1d5;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+/* GREEN OUTPUT - MOVED UP */
+
+#resultLine {
+    text-align: center;
+    color: var(--green);
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    min-height: 18px;
+    margin-top: 7px;
+    margin-bottom: 3px;
+    overflow-wrap: anywhere;
+}
+
+/* CONTROLS */
+
+.controls {
+    max-width: 1000px;
+    width: 100%;
+    margin: 10px auto 0;
+    padding: 12px 15px;
+    background: rgba(16, 26, 43, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.controls-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.controls input,
+.controls select {
+    background: #091321;
+    border: 1px solid #344963;
+    color: white;
+    padding: 9px 11px;
+    border-radius: 7px;
+    outline: none;
+    font-size: 12px;
+    min-width: 110px;
+}
+
+.controls input:focus,
+.controls select:focus {
+    border-color: var(--cyan);
+}
+
+#stringInput {
+    width: 190px;
+}
+
+#valueInput {
+    width: 135px;
+}
+
+.controls button {
+    padding: 9px 15px;
+    border-radius: 7px;
+    border: 1px solid #3b5875;
+    background: #1a3048;
+    color: white;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.controls button:hover {
+    border-color: var(--cyan);
+    background: #214e67;
+}
+
+.controls button.primary {
+    background: #087d96;
+    border-color: #1ba5c0;
+}
+
+.controls button.primary:hover {
+    background: #0b9ab5;
+}
+
+.control-description {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 8px;
+}
+
+#error {
+    text-align: center;
+    color: #ff8e8e;
+    font-size: 11px;
+    min-height: 14px;
+}
+
+/* LEGEND */
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.cyan-dot { background: var(--cyan); }
+.orange-dot { background: var(--orange); }
+.green-dot { background: var(--green); }
+
+/* THEORY */
+
+.theory {
+    background: #f5f8fc;
+    color: #17243a;
+    padding: 65px 8%;
+}
+
+.theory-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.theory-header {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.theory-header h2 {
+    font-size: 32px;
+    color: #102c49;
+}
+
+.theory-header p {
+    color: #66768b;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.theory-section {
+    margin-bottom: 35px;
+}
+
+.theory-section h3 {
+    color: #087e96;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.theory-section p {
+    color: #4c5b6f;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 12px;
+}
+
+.theory-section ul {
+    color: #4c5b6f;
+    font-size: 14px;
+    padding-left: 22px;
+    line-height: 1.9;
+}
+
+.code {
+    background: #101c2d;
+    color: #65e8ad;
+    padding: 16px 20px;
+    border-radius: 9px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 13px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.example {
+    background: white;
+    border: 1px solid #dbe4ed;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 14px 0;
+}
+
+.example h4 {
+    color: #087e96;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.footer {
+    text-align: center;
+    padding: 22px;
+    background: #101c2d;
+    color: #94a5ba;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+
+    .hero {
+        padding: 12px 3%;
+    }
+
+    .nav-label {
+        font-size: 10px;
+    }
+
+    .heading {
+        margin-top: 15px;
+    }
+
+    .graph-card {
+        border-radius: 10px;
+    }
+
+    #stringGraph {
+        min-height: 190px;
+    }
+
+    .controls {
+        padding: 12px 8px;
+    }
+
+    .controls-top {
+        gap: 7px;
+    }
+
+    #stringInput {
+        width: 100%;
+    }
+
+    #valueInput {
+        width: 100%;
+    }
+
+    .controls input,
+    .controls select {
+        flex: 1;
+    }
+
+    .controls button {
+        flex: 1;
+    }
+
+    .theory {
+        padding: 42px 6%;
+    }
+
+    .theory-header h2 {
+        font-size: 25px;
+    }
+}
+
+@media(max-height: 760px) and (min-width: 701px) {
+
+    .hero {
+        padding-top: 8px;
+        padding-bottom: 9px;
+    }
+
+    .heading {
+        margin: 6px 0 2px;
+    }
+
+    .graph-heading {
+        margin-top: 3px;
+    }
+
+    #stringGraph {
+        max-height: 255px;
+    }
+
+    .controls {
+        margin-top: 7px;
+        padding: 8px 12px;
+    }
+
+    .control-description {
+        margin-top: 4px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+
+    <header class="navbar">
+        <div class="logo">PyLearn</div>
+        <div class="nav-label">Interactive Python Learning</div>
+    </header>
+
+    <div class="heading">
+        <h1>Python <span>Strings</span></h1>
+        <p>Understand strings through interactive visual representation</p>
+    </div>
+
+    <main class="graph-area">
+
+        <div class="graph-heading">
+            <span class="live-dot"></span>
+            <h2>String Graph Visualization</h2>
+        </div>
+
+        <p class="graph-subtitle">
+            Explore characters, connections and their index positions
+        </p>
+
+        <div class="graph-card">
+
+            <svg id="stringGraph"
+                 viewBox="0 0 1000 390"
+                 role="img"
+                 aria-label="Interactive Python string character graph">
+
+                <g id="connections"></g>
+                <g id="guides"></g>
+                <g id="nodes"></g>
+
+            </svg>
+
+            <div id="graphInfo">
+                <strong>Interactive Graph</strong>
+                <p>Hover over any character node to explore its details.</p>
+            </div>
+
+        </div>
+
+        <!-- GREEN OUTPUT NOW ABOVE LEGEND AND CONTROLS -->
+
+        <div id="resultLine">Output: PYTHON</div>
+
+        <div class="legend">
+            <span><i class="cyan-dot"></i> Positive Index</span>
+            <span><i class="orange-dot"></i> Negative Index</span>
+            <span><i class="green-dot"></i> Character</span>
+        </div>
+
+        <div class="controls">
+
+            <div class="controls-top">
+
+                <input
+                    type="text"
+                    id="stringInput"
+                    value="PYTHON"
+                    maxlength="14"
+                    placeholder="Enter your string"
+                    aria-label="Enter string"
+                >
+
+                <select id="operation">
+                    <option value="index">Indexing</option>
+                    <option value="slice">Slicing</option>
+                    <option value="upper">Uppercase</option>
+                    <option value="lower">Lowercase</option>
+                    <option value="reverse">Reverse</option>
+                    <option value="replace">Replace</option>
+                    <option value="concat">Concatenation</option>
+                    <option value="repeat">Repetition</option>
+                </select>
+
+                <input
+                    type="text"
+                    id="valueInput"
+                    placeholder="Index / value"
+                    value="2"
+                    aria-label="Operation value"
+                >
+
+                <button class="primary" id="runBtn">Run</button>
+                <button id="playBtn">▶ Play</button>
+                <button id="pauseBtn">Ⅱ Pause</button>
+                <button id="resetBtn">Reset</button>
+
+            </div>
+
+
+            <div id="error"></div>
+
+        </div>
+
+    </main>
+
+</section>
+
+<section class="theory">
+
+<div class="theory-container">
+
+    <div class="theory-header">
+        <h2>Understanding Python Strings</h2>
+        <p>Complete explanation of Python string concepts with practical examples.</p>
+    </div>
+
+    <div class="theory-section">
+
+        <h3>1. What is a String?</h3>
+
+        <p>
+            A string is a sequence of characters used to represent text
+            in Python. It can contain letters, digits, spaces and special
+            characters. Strings are one of the most commonly used data
+            types in Python programming.
+        </p>
+
+        <p>
+            Strings are created by placing text inside single quotes,
+            double quotes or triple quotes.
+        </p>
+
+        <div class="code">name = "Python"
+message = 'Hello World'
+description = """Python is easy to learn."""
+
+print(name)
+print(message)</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>2. Creating Strings</h3>
+
+        <p>
+            You can create strings by assigning text to a variable.
+            Python automatically identifies the value as a string
+            when it is enclosed in quotation marks.
+        </p>
+
+        <div class="code">first_name = "Ali"
+last_name = "Ahmed"
+
+print(first_name)
+print(last_name)</div>
+
+        <p>
+            Both single and double quotes can be used. Triple quotes
+            are also useful for creating multiline strings.
+        </p>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>3. String Indexing</h3>
+
+        <p>
+            Indexing is used to access individual characters in a string.
+            Python follows zero-based indexing, which means the first
+            character has index 0.
+        </p>
+
+        <p>
+            Positive indexes move from left to right. Negative indexes
+            move from right to left, starting at -1.
+        </p>
+
+        <div class="code">text = "PYTHON"
+
+print(text[0])   # P
+print(text[1])   # Y
+print(text[2])   # T
+
+print(text[-1])  # N
+print(text[-2])  # O</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>4. String Slicing</h3>
+
+        <p>
+            Slicing extracts a portion of a string. The general syntax
+            is string[start:stop:step].
+        </p>
+
+        <p>
+            The start position is included, but the stop position is
+            excluded. The step determines how many positions are skipped
+            between selected characters.
+        </p>
+
+        <div class="code">text = "PYTHON"
+
+print(text[0:3])   # PYT
+print(text[2:5])   # THO
+print(text[:3])    # PYT
+print(text[2:])    # THON
+print(text[::-1])  # NOHTYP</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>5. String Concatenation</h3>
+
+        <p>
+            Concatenation means combining two or more strings into
+            a single string. Python uses the plus (+) operator
+            for concatenation.
+        </p>
+
+        <div class="code">first = "Hello"
+second = "Python"
+
+result = first + " " + second
+
+print(result)
+# Hello Python</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>6. String Repetition</h3>
+
+        <p>
+            The multiplication operator (*) repeats a string a
+            specified number of times.
+        </p>
+
+        <div class="code">word = "Python "
+
+result = word * 3
+
+print(result)
+# Python Python Python</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>7. Important String Methods</h3>
+
+        <p>
+            Python provides built-in methods to manipulate strings.
+            These methods return a new result rather than changing
+            the original string.
+        </p>
+
+        <div class="example">
+            <h4>upper()</h4>
+            <p>Converts all letters to uppercase.</p>
+            <div class="code">text = "python"
+print(text.upper())
+# PYTHON</div>
+        </div>
+
+        <div class="example">
+            <h4>lower()</h4>
+            <p>Converts all letters to lowercase.</p>
+            <div class="code">text = "PYTHON"
+print(text.lower())
+# python</div>
+        </div>
+
+        <div class="example">
+            <h4>capitalize()</h4>
+            <p>Makes the first character uppercase.</p>
+            <div class="code">text = "hello world"
+print(text.capitalize())
+# Hello world</div>
+        </div>
+
+        <div class="example">
+            <h4>title()</h4>
+            <p>Capitalizes the first character of each word.</p>
+            <div class="code">text = "hello python world"
+print(text.title())
+# Hello Python World</div>
+        </div>
+
+        <div class="example">
+            <h4>replace()</h4>
+            <p>Replaces one substring with another.</p>
+            <div class="code">text = "Hello World"
+print(text.replace("World", "Python"))
+# Hello Python</div>
+        </div>
+
+        <div class="example">
+            <h4>strip()</h4>
+            <p>Removes whitespace from the beginning and end.</p>
+            <div class="code">text = "  Python  "
+print(text.strip())
+# Python</div>
+        </div>
+
+        <div class="example">
+            <h4>find()</h4>
+            <p>Returns the index of the first occurrence of a substring, or -1 if it is not found.</p>
+            <div class="code">text = "Hello Python"
+print(text.find("Python"))
+# 6</div>
+        </div>
+
+        <div class="example">
+            <h4>count()</h4>
+            <p>Counts the occurrences of a substring.</p>
+            <div class="code">text = "banana"
+print(text.count("a"))
+# 3</div>
+        </div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>8. Strings are Immutable</h3>
+
+        <p>
+            Strings are immutable in Python. This means that
+            individual characters cannot be modified directly
+            after a string has been created.
+        </p>
+
+        <div class="code">text = "Python"
+
+# This causes a TypeError:
+# text[0] = "J"
+
+# Create a new string instead:
+text = "J" + text[1:]
+
+print(text)
+# Jython</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>9. Finding String Length</h3>
+
+        <p>
+            The len() function returns the total number of characters
+            in a string, including spaces and symbols.
+        </p>
+
+        <div class="code">text = "Python"
+
+print(len(text))
+# 6</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>10. Escape Characters</h3>
+
+        <p>
+            Escape characters are special sequences that allow
+            formatting and special characters inside strings.
+        </p>
+
+        <div class="code">print("Hello\nWorld")
+# Hello
+# World
+
+print("Hello\tPython")
+# Hello    Python
+
+print("It's Python")</div>
+
+    </div>
+
+    <div class="theory-section">
+
+        <h3>11. Important Points to Remember</h3>
+
+        <ul>
+            <li>Strings represent text in Python.</li>
+            <li>Strings can use single, double or triple quotes.</li>
+            <li>Positive indexing starts from zero.</li>
+            <li>Negative indexing starts from -1.</li>
+            <li>Slicing extracts part of a string.</li>
+            <li>The plus operator joins strings.</li>
+            <li>The multiplication operator repeats strings.</li>
+            <li>String methods manipulate text.</li>
+            <li>Strings are immutable.</li>
+            <li>The len() function returns the length of a string.</li>
+        </ul>
+
+    </div>
+
+</div>
+
+</section>
+
+<footer class="footer">
+    Python Learning Platform | Interactive Python Strings
+</footer>
+
+<script>
+
+/* GRAPH VARIABLES */
+
+const stringInput = document.getElementById("stringInput");
+const operation = document.getElementById("operation");
+const valueInput = document.getElementById("valueInput");
+
+const nodesGroup = document.getElementById("nodes");
+const connectionsGroup = document.getElementById("connections");
+const guidesGroup = document.getElementById("guides");
+
+const graphInfo = document.getElementById("graphInfo");
+const resultLine = document.getElementById("resultLine");
+const description = document.getElementById("description");
+const errorBox = document.getElementById("error");
+
+let originalString = "PYTHON";
+let animationTimer = null;
+let animationIndex = 0;
+let selectedIndexes = [];
+
+/* SVG ELEMENT */
+
+function svgElement(tag, attributes = {}, text = "") {
+
+    const element = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        tag
+    );
+
+    Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+    });
+
+    if (text !== "") {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function showInfo(title, message) {
+
+    graphInfo.innerHTML = "";
+
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    graphInfo.append(heading, paragraph);
+}
+
+/* DRAW GRAPH */
+
+function drawGraph(text, highlighted = []) {
+
+    originalString = text;
+    selectedIndexes = highlighted;
+
+    nodesGroup.innerHTML = "";
+    connectionsGroup.innerHTML = "";
+    guidesGroup.innerHTML = "";
+
+    if (text.length === 0) {
+        showInfo("Empty String", "Enter text to create a string graph.");
+        return;
+    }
+
+    const total = text.length;
+
+    const startX = 110;
+    const endX = 890;
+
+    const gap = total === 1 ? 0 : (endX - startX) / (total - 1);
+
+    const centerY = 190;
+
+    const positions = [];
+
+    for (let i = 0; i < total; i++) {
+        const x = total === 1 ? 500 : startX + gap * i;
+        positions.push(x);
+    }
+
+    const pathPoints = positions.map((x, i) =>
+        `${i === 0 ? "M" : "L"} ${x} ${centerY}`
+    ).join(" ");
+
+    connectionsGroup.appendChild(
+        svgElement("path", {
+            d: pathPoints,
+            class: "graph-line"
+        })
+    );
+
+    connectionsGroup.appendChild(
+        svgElement("path", {
+            d: pathPoints,
+            class: "flow-line"
+        })
+    );
+
+    guidesGroup.appendChild(
+        svgElement("text", {
+            x: 500,
+            y: 27,
+            class: "graph-label"
+        }, "POSITIVE INDEX")
+    );
+
+    guidesGroup.appendChild(
+        svgElement("text", {
+            x: 500,
+            y: 372,
+            class: "graph-label"
+        }, "NEGATIVE INDEX")
+    );
+
+    for (let i = 0; i < total; i++) {
+
+        const x = positions[i];
+        const positive = i;
+        const negative = i - total;
+        const isSelected = highlighted.includes(i);
+
+        guidesGroup.appendChild(
+            svgElement("line", {
+                x1: x,
+                y1: 119,
+                x2: x,
+                y2: 260,
+                class: "graph-guide"
+            })
+        );
+
+        guidesGroup.appendChild(
+            svgElement("text", {
+                x: x,
+                y: 88,
+                class: "graph-label",
+                fill: "#38d9f5"
+            }, String(positive))
+        );
+
+        guidesGroup.appendChild(
+            svgElement("text", {
+                x: x,
+                y: 300,
+                class: "graph-label",
+                fill: "#ffbd69"
+            }, String(negative))
+        );
+
+        const node = svgElement("g", {
+            class: "node" + (isSelected ? " selected" : ""),
+            tabindex: "0",
+            role: "button",
+            "aria-label": "Character " + text[i] +
+                ", positive index " + positive +
+                ", negative index " + negative,
+            "data-index": i
+        });
+
+        node.appendChild(
+            svgElement("circle", {
+                cx: x,
+                cy: centerY,
+                r: isSelected ? 29 : 25
+            })
+        );
+
+        node.appendChild(
+            svgElement("text", {
+                x: x,
+                y: centerY + 6,
+                class: "character"
+            }, text[i] === " " ? "␣" : text[i])
+        );
+
+        node.addEventListener("mouseenter", () => {
+            showCharacterInfo(text, i);
+        });
+
+        node.addEventListener("focus", () => {
+            showCharacterInfo(text, i);
+        });
+
+        node.addEventListener("click", () => {
+
+            document.querySelectorAll(".node").forEach(n => {
+                n.classList.remove("selected");
+            });
+
+            node.classList.add("selected");
+
+            showCharacterInfo(text, i);
+        });
+
+        nodesGroup.appendChild(node);
+    }
+
+    showInfo(
+        "String Graph",
+        "The string contains " + total +
+        " characters. Hover over a node to explore its indexes."
+    );
+}
+
+/* CHARACTER INFORMATION */
+
+function showCharacterInfo(text, index) {
+
+    const character = text[index];
+
+    showInfo(
+        "Character: " + (character === " " ? "Space" : character),
+        "Positive index: " + index +
+        " | Negative index: " + (index - text.length) +
+        " | Character position: " + (index + 1) +
+        " | Total characters: " + text.length
+    );
+
+}
+
+/* STOP ANIMATION */
+
+function stopAnimation() {
+
+    if (animationTimer !== null) {
+        clearInterval(animationTimer);
+        animationTimer = null;
+    }
+
+    document.getElementById("playBtn").textContent = "▶ Play";
+}
+
+/* RUN OPERATIONS */
+
+function runOperation() {
+
+    stopAnimation();
+
+    errorBox.textContent = "";
+
+    const text = stringInput.value;
+    const mode = operation.value;
+    const value = valueInput.value;
+
+    let result = "";
+    let selected = [];
+
+    try {
+
+        if (mode === "index") {
+
+            const index = Number(value);
+
+            if (value.trim() === "" || !Number.isInteger(index)) {
+                throw new Error("Enter a valid integer index.");
+            }
+
+            if (index < -text.length || index >= text.length) {
+                throw new Error("Index out of range.");
+            }
+
+            const actualIndex = index < 0 ? text.length + index : index;
+
+            result = text[actualIndex];
+            selected = [actualIndex];
+
+            description.textContent =
+                "Indexing selects one character from the string.";
+
+            showInfo(
+                "Indexing",
+                "Character '" + result +
+                "' is at index " + index +
+                " and position " + (actualIndex + 1) + "."
+            );
+
+        }
+
+        else if (mode === "slice") {
+
+            const parts = value.split(":");
+
+            if (parts.length > 3) {
+                throw new Error("Use start:stop or start:stop:step.");
+            }
+
+            const [startPart, stopPart, stepPart] = parts;
+
+            const start = startPart === "" ? undefined : Number(startPart);
+            const stop = stopPart === undefined || stopPart === "" ?
+                undefined : Number(stopPart);
+
+            const step = stepPart === undefined || stepPart === "" ?
+                1 : Number(stepPart);
+
+            if (
+                (start !== undefined && !Number.isInteger(start)) ||
+                (stop !== undefined && !Number.isInteger(stop)) ||
+                !Number.isInteger(step) ||
+                step === 0
+            ) {
+                throw new Error("Enter valid integer slice values.");
+            }
+
+            result = text.slice(start, stop === undefined ? undefined : stop);
+
+            let a = start === undefined ?
+                (step < 0 ? text.length - 1 : 0) : start;
+
+            let b = stop === undefined ?
+                (step < 0 ? -1 : text.length) : stop;
+
+            if (a < 0) a += text.length;
+            if (b < 0 && stop !== undefined) b += text.length;
+
+            if (step > 0) {
+                for (let i = Math.max(0, a); i < Math.min(text.length, b); i += step) {
+                    selected.push(i);
+                }
+            } else {
+                for (let i = Math.min(text.length - 1, a); i > b && i >= 0; i += step) {
+                    selected.push(i);
+                }
+            }
+
+            description.textContent =
+                "Slicing highlights the characters included in the selected range.";
+
+            showInfo(
+                "Slicing",
+                "Selected characters: " + result +
+                ". The ending index is excluded."
+            );
+
+        }
+
+        else if (mode === "upper") {
+
+            result = text.toUpperCase();
+
+            description.textContent = "Converts every letter into uppercase.";
+
+            showInfo("Uppercase Method", "All letters are converted to uppercase.");
+
+        }
+
+        else if (mode === "lower") {
+
+            result = text.toLowerCase();
+
+            description.textContent = "Converts every letter into lowercase.";
+
+            showInfo("Lowercase Method", "All letters are converted to lowercase.");
+
+        }
+
+        else if (mode === "reverse") {
+
+            result = Array.from(text).reverse().join("");
+
+            description.textContent = "Reverses the order of characters.";
+
+            showInfo("Reverse String", "The character order is reversed.");
+
+        }
+
+        else if (mode === "replace") {
+
+            const parts = value.split(",");
+
+            if (parts.length < 2) {
+                throw new Error("Enter old,new separated by a comma.");
+            }
+
+            const oldValue = parts[0];
+            const newValue = parts.slice(1).join(",");
+
+            if (oldValue === "") {
+                throw new Error("Old value cannot be empty.");
+            }
+
+            result = text.split(oldValue).join(newValue);
+
+            description.textContent = "Replaces one part of the string with another.";
+
+            showInfo(
+                "Replace Method",
+                "Every occurrence of '" + oldValue +
+                "' is replaced with '" + newValue + "'."
+            );
+
+        }
+
+        else if (mode === "concat") {
+
+            result = text + value;
+
+            description.textContent = "Combines two strings using the plus operator.";
+
+            showInfo(
+                "Concatenation",
+                "The original string is joined with the second string."
+            );
+
+        }
+
+        else if (mode === "repeat") {
+
+            if (!/^\d+$/.test(value)) {
+                throw new Error("Enter a non-negative whole number.");
+            }
+
+            const count = Number(value);
+
+            if (count > 20) {
+                throw new Error("Use a repetition value of 20 or less.");
+            }
+
+            result = text.repeat(count);
+
+            description.textContent = "Repeats the string using the multiplication operator.";
+
+            showInfo(
+                "String Repetition",
+                "The string is repeated " + count + " times."
+            );
+
+        }
+
+        drawGraph(result, selected);
+
+        resultLine.textContent = "Output: " + JSON.stringify(result);
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+
+        showInfo("Invalid Operation", error.message);
+
+    }
+
+}
+
+/* PLAY ANIMATION */
+
+function playAnimation() {
+
+    stopAnimation();
+
+    const text = stringInput.value;
+
+    if (!text.length) {
+        errorBox.textContent = "Enter a string before starting animation.";
+        return;
+    }
+
+    animationIndex = 0;
+
+    function nextFrame() {
+
+        const index = animationIndex;
+
+        drawGraph(text, [index]);
+
+        showInfo(
+            "Character Animation",
+            "Exploring character '" +
+            (text[index] === " " ? "space" : text[index]) +
+            "' | Positive index: " + index +
+            " | Negative index: " + (index - text.length)
+        );
+
+        /* GREEN OUTPUT IS NOW ABOVE THE CONTROLS */
+
+        resultLine.textContent =
+            "Current character: " + text[index] +
+            " | Position: " + (index + 1);
+
+        animationIndex++;
+
+        if (animationIndex >= text.length) {
+            animationIndex = 0;
+        }
+
+    }
+
+    nextFrame();
+
+    animationTimer = setInterval(nextFrame, 1000);
+
+    document.getElementById("playBtn").textContent = "▶ Playing";
+}
+
+/* BUTTON EVENTS */
+
+document.getElementById("runBtn").addEventListener("click", runOperation);
+
+document.getElementById("playBtn").addEventListener("click", playAnimation);
+
+document.getElementById("pauseBtn").addEventListener("click", () => {
+
+    stopAnimation();
+
+    showInfo(
+        "Animation Paused",
+        "The graph animation has been paused."
+    );
+
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+
+    stopAnimation();
+
+    stringInput.value = "PYTHON";
+    operation.value = "index";
+    valueInput.value = "2";
+
+
+    errorBox.textContent = "";
+    resultLine.textContent = "Output: PYTHON";
+
+    drawGraph("PYTHON");
+
+});
+
+/* INPUT EVENTS */
+
+stringInput.addEventListener("input", () => {
+
+    stopAnimation();
+
+    const text = stringInput.value;
+
+    if (text.length > 14) {
+        stringInput.value = text.slice(0, 14);
+    }
+
+    const updated = stringInput.value;
+
+    drawGraph(updated);
+
+    resultLine.textContent = "Output: " + JSON.stringify(updated);
+
+});
+
+operation.addEventListener("change", () => {
+
+    stopAnimation();
+
+    const descriptions = {
+        index: "Enter an index such as 0, 1 or -1.",
+        slice: "Enter slicing values such as 0:3 or ::-1.",
+        upper: "Convert all characters to uppercase.",
+        lower: "Convert all characters to lowercase.",
+        reverse: "Reverse the character sequence.",
+        replace: "Enter old,new separated by a comma.",
+        concat: "Enter another string to combine.",
+        repeat: "Enter a repetition count such as 3."
+    };
+
+    const defaults = {
+        index: "2",
+        slice: "0:3",
+        upper: "",
+        lower: "",
+        reverse: "",
+        replace: "P,J",
+        concat: " Learning",
+        repeat: "3"
+    };
+
+    valueInput.value = defaults[operation.value];
+
+    description.textContent = descriptions[operation.value];
+
+    drawGraph(stringInput.value);
+
+});
+
+valueInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") runOperation();
+});
+
+stringInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") runOperation();
+});
+
+/* INITIAL GRAPH */
+
+drawGraph("PYTHON");
+
+</script>
+
+</body>
+</html>
