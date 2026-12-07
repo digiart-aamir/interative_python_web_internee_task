@@ -1,0 +1,1439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PythonLab | OOP Explainer</title>
+
+<style>
+:root {
+    --purple:#7656d6;
+    --dark:#28213f;
+    --light:#f5f2ff;
+    --border:#e6e0f2;
+    --muted:#77718b;
+    --green:#16865d;
+    --orange:#c17a19;
+    --red:#d94c63;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:var(--light);
+    color:var(--dark);
+}
+
+header{
+    background:linear-gradient(120deg,#302054,#7958d8);
+    color:white;
+    padding:38px 7%;
+}
+
+header small{
+    letter-spacing:3px;
+    color:#d9ccff;
+    font-weight:bold;
+}
+
+header h1{
+    font-size:clamp(30px,5vw,45px);
+    margin:12px 0;
+}
+
+header p{
+    max-width:760px;
+    color:#e5ddff;
+    line-height:1.8;
+}
+
+.top-info{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:20px;
+}
+
+.top-info span{
+    background:#ffffff20;
+    border:1px solid #ffffff35;
+    border-radius:30px;
+    padding:7px 13px;
+    font-size:12px;
+}
+
+.container{
+    max-width:1250px;
+    margin:28px auto;
+    padding:0 18px;
+    display:grid;
+    grid-template-columns:250px minmax(0,1fr);
+    gap:20px;
+}
+
+.sidebar,.content{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:17px;
+    box-shadow:0 5px 20px #30205408;
+}
+
+.sidebar{
+    padding:18px;
+    height:fit-content;
+    position:sticky;
+    top:15px;
+    max-height:calc(100vh - 30px);
+    overflow-y:auto;
+}
+
+.sidebar .side-title{
+    font-size:12px;
+    color:#918aa4;
+    letter-spacing:1.5px;
+    font-weight:bold;
+    margin:5px 8px 13px;
+}
+
+.sidebar button{
+    display:block;
+    width:100%;
+    text-align:left;
+    border:0;
+    background:transparent;
+    padding:11px 12px;
+    border-radius:9px;
+    margin:4px 0;
+    cursor:pointer;
+    color:#51496c;
+    font-size:13px;
+    transition:.2s;
+}
+
+.sidebar button:hover,
+.sidebar button.active{
+    background:#eee8ff;
+    color:var(--purple);
+    font-weight:bold;
+}
+
+.content{
+    padding:clamp(18px,3vw,32px);
+    min-height:720px;
+    overflow:hidden;
+}
+
+.tag{
+    color:var(--purple);
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:bold;
+}
+
+h2{
+    font-size:29px;
+    margin:8px 0 12px;
+}
+
+h3{
+    margin:20px 0 10px;
+    font-size:18px;
+}
+
+p{
+    color:#69647d;
+    line-height:1.8;
+    margin:10px 0;
+}
+
+.lead{
+    font-size:16px;
+    max-width:850px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+    margin:20px 0;
+}
+
+.grid.three{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.card{
+    background:#faf9ff;
+    border:1px solid var(--border);
+    padding:18px;
+    border-radius:13px;
+}
+
+.card h3{
+    margin:0 0 8px;
+}
+
+.card p{
+    font-size:14px;
+}
+
+.icon{
+    font-size:26px;
+    margin-bottom:8px;
+}
+
+pre{
+    background:#211d35;
+    color:#e7e1ff;
+    padding:19px;
+    border-radius:12px;
+    overflow-x:auto;
+    margin:15px 0;
+    line-height:1.8;
+    font-size:13px;
+    font-family:Consolas,monospace;
+    white-space:pre;
+}
+
+.note{
+    background:#f0ebff;
+    border-left:4px solid var(--purple);
+    padding:14px 17px;
+    margin:20px 0;
+    border-radius:8px;
+    color:#55447f;
+    line-height:1.7;
+}
+
+.diagram{
+    background:#faf9ff;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:20px;
+    margin:20px 0;
+    overflow-x:auto;
+}
+
+.diagram-title{
+    font-size:13px;
+    color:#817994;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:16px;
+}
+
+.flow{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:15px 0;
+}
+
+.node{
+    padding:13px 17px;
+    background:#eee8ff;
+    border:2px solid #c8b9f3;
+    border-radius:11px;
+    text-align:center;
+    font-size:13px;
+    font-weight:bold;
+    min-width:105px;
+}
+
+.node.green{
+    background:#e5f8ef;
+    border-color:#91d3b1;
+}
+
+.node.orange{
+    background:#fff4df;
+    border-color:#e8c78e;
+}
+
+.node.red{
+    background:#fff0f2;
+    border-color:#e9a6b1;
+}
+
+.arrow{
+    color:var(--purple);
+    font-size:23px;
+    font-weight:bold;
+}
+
+.tree{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    padding:12px 0;
+}
+
+.tree-row{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:15px;
+    width:100%;
+}
+
+.tree-box{
+    background:#eee8ff;
+    border:2px solid #c8b9f3;
+    border-radius:11px;
+    padding:13px 20px;
+    text-align:center;
+    min-width:130px;
+    font-weight:bold;
+    font-size:13px;
+}
+
+.tree-box.child{
+    background:#e7f8f0;
+    border-color:#91d3b1;
+}
+
+.tree-arrow{
+    color:var(--purple);
+    font-size:25px;
+    line-height:1;
+}
+
+.pillars{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:18px 0;
+}
+
+.pillar{
+    border:1px solid #dcd2f5;
+    border-radius:12px;
+    padding:15px 8px;
+    text-align:center;
+    background:#faf8ff;
+}
+
+.pillar b{
+    display:block;
+    color:var(--purple);
+    font-size:13px;
+}
+
+.pillar small{
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+    font-size:11px;
+}
+
+.action{
+    background:var(--purple);
+    color:white;
+    border:0;
+    padding:11px 19px;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:8px 5px 8px 0;
+}
+
+.action:hover{
+    background:#5d3eb5;
+}
+
+input,select{
+    padding:11px;
+    border:1px solid #d9d0ed;
+    border-radius:8px;
+    font-size:14px;
+    margin:8px 5px 8px 0;
+    max-width:100%;
+}
+
+.output{
+    background:#211d35;
+    color:#b9f4d4;
+    padding:17px;
+    border-radius:10px;
+    min-height:60px;
+    white-space:pre-wrap;
+    margin-top:12px;
+    font-family:Consolas,monospace;
+    line-height:1.7;
+}
+
+.quiz{
+    border:1px solid var(--border);
+    padding:17px;
+    border-radius:12px;
+    margin:15px 0;
+}
+
+.quiz label{
+    display:block;
+    margin:10px 0;
+    cursor:pointer;
+    color:#625b77;
+}
+
+.result{
+    margin-top:15px;
+    font-weight:bold;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#89829e;
+    font-size:13px;
+}
+
+@media(max-width:800px){
+    .container{grid-template-columns:1fr}
+    .sidebar{position:static;max-height:none}
+    .grid,.grid.three{grid-template-columns:1fr}
+    .pillars{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:450px){
+    .flow{flex-direction:column}
+    .arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <small>PYTHONLAB · INTERACTIVE EXPLAINER 09</small>
+    <h1>Object-Oriented Programming</h1>
+    <p>
+        Explore Python OOP with interactive lessons, visual diagrams,
+        flowcharts, code examples and practical experiments.
+    </p>
+
+    <div class="top-info">
+        <span>11 Learning Sections</span>
+        <span>Visual Diagrams</span>
+        <span>Interactive Playground</span>
+        <span>Knowledge Quiz</span>
+    </div>
+</header>
+
+<div class="container">
+
+<aside class="sidebar">
+
+    <div class="side-title">LEARNING PATH</div>
+
+    <button class="active" data-page="intro">01 · OOP Introduction</button>
+    <button data-page="class">02 · Classes & Objects</button>
+    <button data-page="constructor">03 · Constructor</button>
+    <button data-page="self">04 · Self Keyword</button>
+    <button data-page="inheritance">05 · Inheritance</button>
+    <button data-page="encapsulation">06 · Encapsulation</button>
+    <button data-page="polymorphism">07 · Polymorphism</button>
+    <button data-page="abstraction">08 · Abstraction</button>
+    <button data-page="methods">09 · Methods in Python</button>
+    <button data-page="flow">10 · OOP Flowcharts</button>
+    <button data-page="playground">11 · Interactive Lab</button>
+    <button data-page="quiz">12 · Quick Quiz</button>
+
+</aside>
+
+<main class="content" id="content"></main>
+
+</div>
+
+<footer>PYTHONLAB · Learn Python Step by Step</footer>
+
+<script>
+
+const pages = {
+
+/* INTRODUCTION */
+
+intro:`
+
+<div class="tag">01 · GETTING STARTED</div>
+<h2>What is Object-Oriented Programming?</h2>
+
+<p class="lead">
+Object-Oriented Programming (OOP) is a programming approach
+based on classes and objects. It organizes data and functions
+together in reusable structures.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">🏗️</div>
+<h3>Class</h3>
+<p>A blueprint or design used to create objects.</p>
+</div>
+
+<div class="card">
+<div class="icon">📦</div>
+<h3>Object</h3>
+<p>An instance created from a class.</p>
+</div>
+
+</div>
+
+<div class="diagram">
+<div class="diagram-title">OOP BASIC STRUCTURE</div>
+
+<div class="flow">
+<div class="node">Class / Blueprint</div>
+<div class="arrow">→</div>
+<div class="node green">Object 1</div>
+<div class="node green">Object 2</div>
+<div class="node green">Object 3</div>
+</div>
+
+<p style="text-align:center">
+One class can create many objects.
+</p>
+</div>
+
+<h3>Real-Life Example: Cars</h3>
+
+<p>
+A car design is like a class. Different cars created
+using that design are objects. Each car can have
+its own color, model and speed.
+</p>
+
+<div class="grid three">
+
+<div class="card">
+<h3>🚗 Car 1</h3>
+<p>Color: Red</p>
+<p>Model: 2024</p>
+</div>
+
+<div class="card">
+<h3>🚙 Car 2</h3>
+<p>Color: Blue</p>
+<p>Model: 2025</p>
+</div>
+
+<div class="card">
+<h3>🚕 Car 3</h3>
+<p>Color: Black</p>
+<p>Model: 2026</p>
+</div>
+
+</div>
+
+<h3>Four Main Pillars of OOP</h3>
+
+<div class="pillars">
+<div class="pillar"><b>Inheritance</b><small>Code Reuse</small></div>
+<div class="pillar"><b>Encapsulation</b><small>Data Control</small></div>
+<div class="pillar"><b>Polymorphism</b><small>Many Forms</small></div>
+<div class="pillar"><b>Abstraction</b><small>Hide Details</small></div>
+</div>
+
+<pre>
+class Car:
+    color = "Red"
+    model = 2024
+
+car1 = Car()
+
+print(car1.color)
+print(car1.model)
+</pre>
+
+<div class="note">
+OOP makes programs organized, reusable and easier to maintain.
+</div>
+`,
+
+/* CLASSES AND OBJECTS */
+
+class:`
+
+<div class="tag">02 · BUILDING BLOCKS</div>
+<h2>Classes and Objects</h2>
+
+<p class="lead">
+A class defines the structure of an object.
+An object is a real instance of that class.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">CLASS TO OBJECT DIAGRAM</div>
+
+<div class="tree">
+<div class="tree-row">
+<div class="tree-box">Class: Student</div>
+</div>
+<div class="tree-arrow">↓ Creates</div>
+<div class="tree-row">
+<div class="tree-box child">student1</div>
+<div class="tree-box child">student2</div>
+<div class="tree-box child">student3</div>
+</div>
+</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>Class contains</h3>
+<p>Attributes (data) and methods (functions).</p>
+</div>
+<div class="card">
+<h3>Object contains</h3>
+<p>Its own attribute values and access to methods.</p>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class Student:
+
+    name = "Ali"
+    age = 19
+
+student1 = Student()
+
+print(student1.name)
+print(student1.age)
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Ali
+19
+</pre>
+
+<div class="note">
+Student is the class. student1 is an object created from Student.
+</div>
+
+<h3>Multiple Objects</h3>
+
+<pre>
+class Student:
+    pass
+
+student1 = Student()
+student2 = Student()
+
+print(type(student1))
+print(type(student2))
+</pre>
+`,
+
+/* CONSTRUCTOR */
+
+constructor:`
+
+<div class="tag">03 · INITIALIZING OBJECTS</div>
+<h2>Constructor: __init__()</h2>
+
+<p class="lead">
+The __init__() method is automatically called when
+a new object is created. It initializes object attributes.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">CONSTRUCTOR WORKING DIAGRAM</div>
+
+<div class="flow">
+<div class="node">Create Object</div>
+<div class="arrow">→</div>
+<div class="node orange">__init__()</div>
+<div class="arrow">→</div>
+<div class="node green">Set Attributes</div>
+</div>
+<div class="flow">
+<div class="node">Object Ready</div>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class Student:
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+student1 = Student("Ali", 19)
+
+print(student1.name)
+print(student1.age)
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Ali
+19
+</pre>
+
+<div class="grid">
+<div class="card">
+<h3>__init__()</h3>
+<p>Initializes the object's attributes.</p>
+</div>
+<div class="card">
+<h3>Parameters</h3>
+<p>Receive values supplied when creating the object.</p>
+</div>
+</div>
+
+<div class="note">
+Python calls __init__() automatically after creating the new instance.
+</div>
+`,
+
+/* SELF */
+
+self:`
+
+<div class="tag">04 · OBJECT REFERENCE</div>
+<h2>The self Keyword</h2>
+
+<p class="lead">
+The self parameter refers to the current object.
+It allows instance methods to access that object's data.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">HOW SELF CONNECTS TO AN OBJECT</div>
+
+<div class="flow">
+<div class="node">student1</div>
+<div class="arrow">→</div>
+<div class="node orange">self</div>
+<div class="arrow">→</div>
+<div class="node green">student1.name</div>
+</div>
+
+<div class="flow">
+<div class="node">student2</div>
+<div class="arrow">→</div>
+<div class="node orange">self</div>
+<div class="arrow">→</div>
+<div class="node green">student2.name</div>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class Student:
+
+    def __init__(self, name):
+        self.name = name
+
+    def display(self):
+        print("Student:", self.name)
+
+student1 = Student("Sara")
+student2 = Student("Ahmed")
+
+student1.display()
+student2.display()
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Student: Sara
+Student: Ahmed
+</pre>
+
+<div class="note">
+self is a conventional parameter name. Python passes the current
+instance automatically when an instance method is called through an object.
+</div>
+`,
+
+/* INHERITANCE */
+
+inheritance:`
+
+<div class="tag">05 · CODE REUSE</div>
+<h2>Inheritance</h2>
+
+<p class="lead">
+Inheritance allows a child class to reuse attributes
+and methods defined by a parent class.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">INHERITANCE TREE DIAGRAM</div>
+
+<div class="tree">
+<div class="tree-row">
+<div class="tree-box">Animal<br><small>Parent Class</small></div>
+</div>
+<div class="tree-arrow">↓ Inherits</div>
+<div class="tree-row">
+<div class="tree-box child">Dog</div>
+<div class="tree-box child">Cat</div>
+<div class="tree-box child">Bird</div>
+</div>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class Animal:
+
+    def eat(self):
+        print("Animal is eating")
+
+class Dog(Animal):
+
+    def bark(self):
+        print("Dog is barking")
+
+my_dog = Dog()
+
+my_dog.eat()
+my_dog.bark()
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Animal is eating
+Dog is barking
+</pre>
+
+<h3>Types of Inheritance</h3>
+
+<div class="grid">
+<div class="card">
+<h3>Single</h3>
+<p>One child inherits from one parent.</p>
+<pre>A → B</pre>
+</div>
+
+<div class="card">
+<h3>Multilevel</h3>
+<p>A class inherits through a chain.</p>
+<pre>A → B → C</pre>
+</div>
+
+<div class="card">
+<h3>Hierarchical</h3>
+<p>Multiple children inherit from one parent.</p>
+<pre>A → B, C</pre>
+</div>
+
+<div class="card">
+<h3>Multiple</h3>
+<p>One child inherits from multiple parents.</p>
+<pre>A + B → C</pre>
+</div>
+</div>
+
+<div class="note">
+Inheritance supports code reuse and allows child classes
+to extend or customize parent class behavior.
+</div>
+`,
+
+/* ENCAPSULATION */
+
+encapsulation:`
+
+<div class="tag">06 · DATA ORGANIZATION</div>
+<h2>Encapsulation</h2>
+
+<p class="lead">
+Encapsulation combines data and methods inside a class
+and controls how that data is accessed.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">ENCAPSULATION DIAGRAM</div>
+
+<div class="flow">
+<div class="node">User</div>
+<div class="arrow">→</div>
+<div class="node orange">Public Method</div>
+<div class="arrow">→</div>
+<div class="node green">Class Data</div>
+</div>
+<p style="text-align:center">
+The class provides methods to interact with its data.
+</p>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class BankAccount:
+
+    def __init__(self, balance):
+        self.__balance = balance
+
+    def show_balance(self):
+        print("Balance:", self.__balance)
+
+account = BankAccount(5000)
+
+account.show_balance()
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Balance: 5000
+</pre>
+
+<div class="grid">
+<div class="card">
+<h3>Public Attribute</h3>
+<p>Can be accessed normally through an object.</p>
+</div>
+<div class="card">
+<h3>Double Underscore</h3>
+<p>Triggers name mangling to discourage direct access.</p>
+</div>
+</div>
+
+<div class="note">
+Python does not provide strict private access in the same way as
+some other languages. Double underscore is not a security barrier.
+</div>
+`,
+
+/* POLYMORPHISM */
+
+polymorphism:`
+
+<div class="tag">07 · MANY FORMS</div>
+<h2>Polymorphism</h2>
+
+<p class="lead">
+Polymorphism means different objects can respond
+to the same method name in different ways.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">POLYMORPHISM DIAGRAM</div>
+
+<div class="tree">
+<div class="tree-row">
+<div class="tree-box">sound()</div>
+</div>
+<div class="tree-arrow">↓</div>
+<div class="tree-row">
+<div class="tree-box child">Cat → Meow</div>
+<div class="tree-box child">Dog → Bark</div>
+<div class="tree-box child">Cow → Moo</div>
+</div>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+class Cat:
+
+    def sound(self):
+        print("Meow")
+
+class Dog:
+
+    def sound(self):
+        print("Bark")
+
+animals = [Cat(), Dog()]
+
+for animal in animals:
+    animal.sound()
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Meow
+Bark
+</pre>
+
+<div class="note">
+The same method call animal.sound() produces different
+results depending on the object's class.
+</div>
+`,
+
+/* ABSTRACTION */
+
+abstraction:`
+
+<div class="tag">08 · ESSENTIAL FEATURES</div>
+<h2>Abstraction</h2>
+
+<p class="lead">
+Abstraction hides implementation details and exposes
+the essential operations that a user needs.
+</p>
+
+<div class="diagram">
+<div class="diagram-title">ABSTRACTION DIAGRAM</div>
+
+<div class="flow">
+<div class="node">User</div>
+<div class="arrow">→</div>
+<div class="node green">Simple Interface</div>
+<div class="arrow">→</div>
+<div class="node orange">Hidden Implementation</div>
+</div>
+</div>
+
+<h3>Python Code</h3>
+
+<pre>
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+
+    @abstractmethod
+    def area(self):
+        pass
+
+class Square(Shape):
+
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side * self.side
+
+square = Square(4)
+
+print(square.area())
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+16
+</pre>
+
+<div class="note">
+An abstract base class can define methods that concrete
+child classes are expected to implement.
+</div>
+`,
+
+/* METHODS */
+
+methods:`
+
+<div class="tag">09 · CLASS BEHAVIOR</div>
+<h2>Methods in Python Classes</h2>
+
+<p class="lead">
+Methods are functions defined inside a class.
+They describe the behavior of objects or classes.
+</p>
+
+<div class="grid three">
+<div class="card">
+<h3>Instance Method</h3>
+<p>Works with an object and commonly uses self.</p>
+</div>
+<div class="card">
+<h3>Class Method</h3>
+<p>Works with class-level data and uses cls.</p>
+</div>
+<div class="card">
+<h3>Static Method</h3>
+<p>A utility function placed inside a class namespace.</p>
+</div>
+</div>
+
+<h3>Example</h3>
+
+<pre>
+class Student:
+
+    school = "Python Academy"
+
+    def show_name(self):
+        print("Student:", self.name)
+
+    @classmethod
+    def show_school(cls):
+        print("School:", cls.school)
+
+    @staticmethod
+    def welcome():
+        print("Welcome to Python")
+
+student = Student()
+student.name = "Ali"
+
+student.show_name()
+Student.show_school()
+Student.welcome()
+</pre>
+
+<h3>Output</h3>
+
+<pre>
+Student: Ali
+School: Python Academy
+Welcome to Python
+</pre>
+
+<div class="note">
+Instance methods receive self, class methods receive cls,
+and static methods do not automatically receive either.
+</div>
+`,
+
+/* FLOWCHARTS */
+
+flow:`
+
+<div class="tag">10 · VISUAL LEARNING</div>
+<h2>OOP Flowcharts and Diagrams</h2>
+
+<p class="lead">
+Explore how Python creates objects and how the main OOP
+concepts connect with each other.
+</p>
+
+<h3>1. Object Creation Flowchart</h3>
+
+<div class="diagram">
+<div class="diagram-title">HOW PYTHON CREATES AN OBJECT</div>
+
+<div class="flow">
+<div class="node">Start</div>
+<div class="arrow">→</div>
+<div class="node">Define Class</div>
+<div class="arrow">→</div>
+<div class="node">Call Class</div>
+</div>
+
+<div class="flow">
+<div class="node orange">Create Instance</div>
+<div class="arrow">→</div>
+<div class="node">Run __init__()</div>
+<div class="arrow">→</div>
+<div class="node green">Object Ready</div>
+</div>
+
+<div class="flow">
+<div class="node">Call Methods</div>
+<div class="arrow">→</div>
+<div class="node">End</div>
+</div>
+</div>
+
+<h3>2. Four Pillars Diagram</h3>
+
+<div class="diagram">
+<div class="tree">
+<div class="tree-row">
+<div class="tree-box">Object-Oriented Programming</div>
+</div>
+<div class="tree-arrow">↓</div>
+<div class="tree-row">
+<div class="tree-box child">Inheritance</div>
+<div class="tree-box child">Encapsulation</div>
+</div>
+<div class="tree-row">
+<div class="tree-box child">Polymorphism</div>
+<div class="tree-box child">Abstraction</div>
+</div>
+</div>
+</div>
+
+<h3>3. Inheritance Flowchart</h3>
+
+<div class="diagram">
+<div class="flow">
+<div class="node">Parent Class</div>
+<div class="arrow">→</div>
+<div class="node green">Child Class</div>
+<div class="arrow">→</div>
+<div class="node">Child Object</div>
+</div>
+<p style="text-align:center">
+Child class can use inherited methods and its own methods.
+</p>
+</div>
+
+<h3>4. Polymorphism Diagram</h3>
+
+<div class="diagram">
+<div class="flow">
+<div class="node">Common Method: sound()</div>
+</div>
+<div class="flow">
+<div class="node green">Cat → Meow</div>
+<div class="node orange">Dog → Bark</div>
+<div class="node">Cow → Moo</div>
+</div>
+</div>
+
+<div class="note">
+These diagrams show the relationships between OOP concepts.
+They are visual learning aids; actual Python execution follows
+the code and class definitions.
+</div>
+`,
+
+/* PLAYGROUND */
+
+playground:`
+
+<div class="tag">11 · INTERACTIVE LAB</div>
+<h2>Create Your Own Student Object</h2>
+
+<p class="lead">
+Enter information below and see how a class creates
+an object with its own attributes.
+</p>
+
+<div class="diagram">
+
+<div class="diagram-title">OBJECT CREATION SIMULATOR</div>
+
+<label>Student Name</label><br>
+<input id="studentName" type="text" placeholder="Enter student name">
+
+<br>
+
+<label>Student Age</label><br>
+<input id="studentAge" type="number" placeholder="Enter age">
+
+<br>
+
+<button class="action" onclick="createStudent()">
+Create Student Object
+</button>
+
+<div class="output" id="studentOutput">
+Your object information will appear here.
+</div>
+
+</div>
+
+<h3>Python Code Behind This Example</h3>
+
+<pre>
+class Student:
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+student1 = Student("Ali", 19)
+
+print(student1.name)
+print(student1.age)
+</pre>
+
+<h3>What happened?</h3>
+
+<div class="grid">
+<div class="card">
+<h3>Step 1</h3>
+<p>The Student class acts as a blueprint.</p>
+</div>
+<div class="card">
+<h3>Step 2</h3>
+<p>The object receives the entered values.</p>
+</div>
+<div class="card">
+<h3>Step 3</h3>
+<p>The constructor initializes its attributes.</p>
+</div>
+<div class="card">
+<h3>Step 4</h3>
+<p>The object displays its information.</p>
+</div>
+</div>
+
+<div class="note">
+This is a JavaScript-based browser simulation of the Python
+example. It does not execute Python code.
+</div>
+`,
+
+/* QUIZ */
+
+quiz:`
+
+<div class="tag">12 · TEST YOUR KNOWLEDGE</div>
+<h2>OOP Quick Quiz</h2>
+
+<p>Choose the correct answer for each question.</p>
+
+<div class="quiz">
+<b>1. What is a class?</b>
+<label><input type="radio" name="q1" value="a"> A blueprint for objects</label>
+<label><input type="radio" name="q1" value="b"> A loop</label>
+<label><input type="radio" name="q1" value="c"> A Python error</label>
+</div>
+
+<div class="quiz">
+<b>2. Which method initializes an object?</b>
+<label><input type="radio" name="q2" value="a"> start()</label>
+<label><input type="radio" name="q2" value="b"> __init__()</label>
+<label><input type="radio" name="q2" value="c"> print()</label>
+</div>
+
+<div class="quiz">
+<b>3. What does inheritance support?</b>
+<label><input type="radio" name="q3" value="a"> Code reuse</label>
+<label><input type="radio" name="q3" value="b"> Removing Python</label>
+<label><input type="radio" name="q3" value="c"> Ending a loop</label>
+</div>
+
+<div class="quiz">
+<b>4. What does self refer to?</b>
+<label><input type="radio" name="q4" value="a"> Current object</label>
+<label><input type="radio" name="q4" value="b"> A file</label>
+<label><input type="radio" name="q4" value="c"> A module</label>
+</div>
+
+<div class="quiz">
+<b>5. Which concept means different behavior through a common interface?</b>
+<label><input type="radio" name="q5" value="a"> Encapsulation</label>
+<label><input type="radio" name="q5" value="b"> Polymorphism</label>
+<label><input type="radio" name="q5" value="c"> Constructor</label>
+</div>
+
+<div class="quiz">
+<b>6. Which keyword is used to define a class method?</b>
+<label><input type="radio" name="q6" value="a"> @staticmethod</label>
+<label><input type="radio" name="q6" value="b"> @classmethod</label>
+<label><input type="radio" name="q6" value="c"> @property</label>
+</div>
+
+<button class="action" onclick="checkQuiz()">Check My Answers</button>
+
+<div class="result" id="quizResult"></div>
+`
+
+};
+
+
+/* PAGE NAVIGATION */
+
+function showPage(page, button){
+
+    document.getElementById("content").innerHTML = pages[page];
+
+    document.querySelectorAll(".sidebar button").forEach(btn=>{
+        btn.classList.remove("active");
+    });
+
+    if(button){
+        button.classList.add("active");
+    }
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".sidebar button").forEach(button=>{
+
+    button.addEventListener("click",function(){
+
+        showPage(this.dataset.page,this);
+
+    });
+
+});
+
+
+/* OBJECT PLAYGROUND */
+
+function createStudent(){
+
+    const name = document.getElementById("studentName").value.trim();
+    const age = document.getElementById("studentAge").value;
+
+    const output = document.getElementById("studentOutput");
+
+    if(!name || age === "" || Number(age)<0){
+
+        output.textContent =
+        "Please enter a valid student name and age.";
+
+        return;
+    }
+
+    output.textContent =
+    "OBJECT CREATED SUCCESSFULLY!\n\n"+
+    "Class: Student\n"+
+    "Object: student1\n"+
+    "Name: "+name+"\n"+
+    "Age: "+age+"\n\n"+
+    "Constructor: __init__()\n"+
+    "Attributes initialized successfully.";
+
+}
+
+
+/* QUIZ */
+
+function checkQuiz(){
+
+    const answers = {
+        q1:"a",
+        q2:"b",
+        q3:"a",
+        q4:"a",
+        q5:"b",
+        q6:"b"
+    };
+
+    let score=0;
+
+    for(let question in answers){
+
+        const selected=document.querySelector(
+            'input[name="'+question+'"]:checked'
+        );
+
+        if(selected && selected.value===answers[question]){
+            score++;
+        }
+
+    }
+
+    const result=document.getElementById("quizResult");
+
+    result.textContent=
+    "Your Score: "+score+" / 6"+
+    (score===6
+    ?" — Excellent! All answers are correct."
+    :" — Review the topics and try again.");
+
+}
+
+
+/* LOAD FIRST PAGE */
+
+showPage("intro",document.querySelector(".sidebar button"));
+
+</script>
+
+</body>
+</html>
