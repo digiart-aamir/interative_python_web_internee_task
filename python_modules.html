@@ -1,0 +1,1192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Modules & Packages</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+--bg:#080d19;
+--text:#e8efff;
+--muted:#8291aa;
+--cyan:#43d9e8;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+background:var(--bg);
+color:var(--text);
+font-family:Inter,Arial,sans-serif;
+overflow-x:hidden;
+}
+
+.hero{
+height:100vh;
+min-height:540px;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+position:relative;
+background:radial-gradient(ellipse at 50% 45%,#152545,#0b1426 48%,#080d19 85%);
+}
+
+.hero:before{
+content:"";
+position:absolute;
+inset:0;
+opacity:.16;
+pointer-events:none;
+background-image:
+linear-gradient(#526b91 1px,transparent 1px),
+linear-gradient(90deg,#526b91 1px,transparent 1px);
+background-size:42px 42px;
+}
+
+.top{
+text-align:center;
+padding:22px 15px 5px;
+z-index:2;
+}
+
+.eyebrow{
+font-size:10px;
+letter-spacing:4px;
+color:var(--cyan);
+font-weight:700;
+margin-bottom:8px;
+}
+
+h1{
+font-size:clamp(25px,3vw,38px);
+letter-spacing:-1px;
+}
+
+.subtitle{
+color:var(--muted);
+font-size:13px;
+margin-top:7px;
+}
+
+.visual-area{
+flex:1;
+min-height:0;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:5px 15px;
+position:relative;
+z-index:1;
+}
+
+.visual{
+width:min(100%,1050px);
+height:100%;
+max-height:610px;
+position:relative;
+}
+
+svg{
+width:100%;
+height:100%;
+overflow:visible;
+}
+
+.connection{
+fill:none;
+stroke:#34527b;
+stroke-width:2;
+opacity:.65;
+}
+
+.flow{
+fill:none;
+stroke:var(--cyan);
+stroke-width:2.5;
+stroke-dasharray:5 14;
+animation:flow 2s linear infinite;
+}
+
+@keyframes flow{
+to{stroke-dashoffset:-38}
+}
+
+.node{
+cursor:pointer;
+outline:none;
+}
+
+.node rect{
+fill:#14233b;
+stroke:#3b5d89;
+stroke-width:1.5;
+rx:13;
+transition:.25s;
+}
+
+.node:hover rect,
+.node.selected rect,
+.node:focus rect{
+fill:#1b3555;
+stroke:var(--cyan);
+stroke-width:2.5;
+filter:drop-shadow(0 0 12px #43d9e866);
+}
+
+.node-title{
+fill:#eef5ff;
+font-size:15px;
+font-weight:700;
+text-anchor:middle;
+pointer-events:none;
+}
+
+.node-sub{
+fill:#93a8c7;
+font-size:10px;
+text-anchor:middle;
+pointer-events:none;
+}
+
+.node-icon{
+font-size:22px;
+text-anchor:middle;
+pointer-events:none;
+}
+
+.center-ring,
+.center-ring-two{
+fill:none;
+stroke:#38618d;
+stroke-width:1;
+stroke-dasharray:4 8;
+transform-origin:500px 265px;
+animation:rotate 35s linear infinite;
+}
+
+.center-ring-two{
+stroke:#43d9e8;
+opacity:.25;
+stroke-dasharray:2 9;
+animation-duration:24s;
+animation-direction:reverse;
+}
+
+@keyframes rotate{
+to{transform:rotate(360deg)}
+}
+
+.core{
+fill:#152b49;
+stroke:#5c9bdb;
+stroke-width:2;
+filter:drop-shadow(0 0 20px #448ee955);
+}
+
+.core-label{
+fill:white;
+font-size:18px;
+font-weight:800;
+text-anchor:middle;
+}
+
+.core-sub{
+fill:#9cb8dc;
+font-size:11px;
+text-anchor:middle;
+}
+
+.particle{
+fill:#65e6ad;
+filter:drop-shadow(0 0 5px #65e6ad);
+}
+
+.hover-tip{
+position:absolute;
+z-index:10;
+width:230px;
+padding:15px;
+background:rgba(13,27,47,.97);
+border:1px solid var(--cyan);
+border-radius:12px;
+box-shadow:0 8px 30px #0008;
+pointer-events:none;
+opacity:0;
+transform:translateY(7px);
+transition:.18s;
+visibility:hidden;
+}
+
+.hover-tip.show{
+opacity:1;
+visibility:visible;
+transform:translateY(0);
+}
+
+.tip-label{
+color:var(--cyan);
+font-size:9px;
+letter-spacing:2px;
+text-transform:uppercase;
+margin-bottom:7px;
+}
+
+.tip-title{
+font-size:15px;
+font-weight:700;
+margin-bottom:6px;
+}
+
+.tip-text{
+font-size:11px;
+line-height:1.6;
+color:#b4c4dc;
+}
+
+.tip-hint{
+font-size:9px;
+color:#6e8cac;
+margin-top:9px;
+}
+
+.hint{
+position:absolute;
+bottom:15px;
+right:22px;
+font-size:10px;
+color:#7186a4;
+z-index:2;
+}
+
+/* Selected topic explanation */
+
+.selected-explanation{
+background:#101c30;
+border-top:1px solid #29415f;
+border-bottom:1px solid #29415f;
+padding:55px 22px;
+}
+
+.explanation-content{
+max-width:850px;
+margin:auto;
+}
+
+.explanation-label{
+font-size:10px;
+letter-spacing:3px;
+color:var(--cyan);
+margin-bottom:12px;
+}
+
+.explanation-content h2{
+font-size:28px;
+margin-bottom:17px;
+}
+
+.explanation-content p{
+color:#b4c4dc;
+font-size:14px;
+line-height:1.9;
+margin-bottom:18px;
+}
+
+.explanation-code{
+background:#080f1d;
+border:1px solid #263b58;
+border-radius:12px;
+padding:20px;
+overflow-x:auto;
+}
+
+.explanation-code .code-heading{
+font-size:10px;
+color:var(--cyan);
+letter-spacing:1.5px;
+margin-bottom:12px;
+}
+
+.explanation-code pre{
+color:#c9dcf8;
+font:13px/1.8 Consolas,monospace;
+white-space:pre-wrap;
+}
+
+/* Expanded theory */
+
+.theory-section{
+background:#0b1220;
+padding:65px 22px 85px;
+}
+
+.content{
+max-width:900px;
+margin:auto;
+}
+
+.section-intro{
+margin-bottom:40px;
+}
+
+.kicker{
+color:var(--cyan);
+font-size:10px;
+letter-spacing:3px;
+margin-bottom:12px;
+}
+
+.section-intro h2{
+font-size:30px;
+margin-bottom:14px;
+}
+
+.section-intro p,
+.theory-card p{
+color:#a6b4c9;
+line-height:1.9;
+font-size:14px;
+}
+
+.theory-card{
+padding:27px 0;
+border-bottom:1px solid #25354d;
+}
+
+.theory-card h3{
+font-size:21px;
+margin-bottom:13px;
+color:#edf4ff;
+}
+
+.theory-card h4{
+font-size:15px;
+margin:20px 0 9px;
+color:#d7e8ff;
+}
+
+.theory-card p{
+margin-bottom:12px;
+}
+
+.theory-card ul{
+padding-left:22px;
+color:#a6b4c9;
+line-height:2;
+font-size:14px;
+margin:12px 0;
+}
+
+.theory-card li{
+padding-left:4px;
+}
+
+.code-box{
+margin:17px 0 10px;
+padding:20px;
+background:#101b2d;
+border:1px solid #263b58;
+border-radius:12px;
+overflow-x:auto;
+}
+
+.code-heading{
+font-size:10px;
+color:var(--cyan);
+margin-bottom:12px;
+letter-spacing:1.5px;
+}
+
+pre{
+color:#c9dcf8;
+font:13px/1.8 Consolas,monospace;
+white-space:pre-wrap;
+}
+
+.note{
+background:#10253a;
+border-left:3px solid var(--cyan);
+padding:15px 18px;
+margin:16px 0;
+border-radius:0 8px 8px 0;
+color:#b9cce4;
+font-size:13px;
+line-height:1.8;
+}
+
+.comparison{
+width:100%;
+border-collapse:collapse;
+margin:18px 0;
+font-size:13px;
+}
+
+.comparison th,
+.comparison td{
+border:1px solid #2a3c55;
+padding:13px;
+text-align:left;
+line-height:1.6;
+}
+
+.comparison th{
+background:#14243a;
+color:var(--cyan);
+}
+
+.comparison td{
+color:#b3c3d9;
+}
+
+.footer-note{
+margin-top:35px;
+color:#7186a4;
+font-size:12px;
+line-height:1.8;
+}
+
+@media(max-width:650px){
+
+.hero{min-height:510px}
+
+.top{padding-top:17px}
+
+.subtitle{font-size:11px}
+
+.visual-area{padding:0 2px}
+
+.hint{display:none}
+
+.hover-tip{
+width:185px;
+padding:11px;
+}
+
+.section-intro h2{font-size:25px}
+
+.theory-card h3{font-size:19px}
+
+.comparison{font-size:11px}
+
+.comparison th,
+.comparison td{padding:8px}
+
+.explanation-content h2{font-size:24px}
+}
+
+@media(max-height:650px){
+
+.top{padding-top:10px}
+
+.eyebrow{margin-bottom:5px}
+
+.subtitle{margin-top:4px}
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+
+<header class="top">
+<div class="eyebrow">PYTHON PROGRAMMING</div>
+<h1>Modules & Packages</h1>
+<p class="subtitle">Explore how Python organizes and reuses code</p>
+</header>
+
+<div class="visual-area">
+
+<div class="visual">
+
+<div class="hover-tip" id="hoverTip">
+<div class="tip-label">Explore element</div>
+<div class="tip-title" id="tipTitle"></div>
+<div class="tip-text" id="tipText"></div>
+<div class="tip-hint">Click to see full explanation ↓</div>
+</div>
+
+<svg viewBox="0 0 1000 530">
+
+<defs>
+<radialGradient id="glow">
+<stop offset="0%" stop-color="#43d9e8" stop-opacity=".25"/>
+<stop offset="100%" stop-color="#43d9e8" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<circle cx="500" cy="265" r="205" fill="url(#glow)"/>
+
+<circle class="center-ring" cx="500" cy="265" r="180"/>
+<circle class="center-ring-two" cx="500" cy="265" r="145"/>
+
+<g>
+<path class="connection" d="M500 210 Q500 130 500 95"/>
+<path class="connection" d="M570 265 Q700 265 775 265"/>
+<path class="connection" d="M430 265 Q300 265 225 265"/>
+<path class="connection" d="M465 320 Q385 400 300 425"/>
+<path class="connection" d="M535 320 Q620 400 700 425"/>
+<path class="connection" d="M500 210 Q620 130 700 105"/>
+
+<path class="flow" d="M500 210 Q500 130 500 95"/>
+<path class="flow" d="M570 265 Q700 265 775 265"/>
+<path class="flow" d="M430 265 Q300 265 225 265"/>
+<path class="flow" d="M465 320 Q385 400 300 425"/>
+<path class="flow" d="M535 320 Q620 400 700 425"/>
+<path class="flow" d="M500 210 Q620 130 700 105"/>
+</g>
+
+<circle class="particle" r="4">
+<animateMotion dur="3s" repeatCount="indefinite" path="M500 210 Q500 130 500 95"/>
+</circle>
+
+<circle class="particle" r="4">
+<animateMotion dur="3.5s" repeatCount="indefinite" path="M570 265 Q700 265 775 265"/>
+</circle>
+
+<circle class="particle" r="4">
+<animateMotion dur="4s" repeatCount="indefinite" path="M430 265 Q300 265 225 265"/>
+</circle>
+
+<circle class="particle" r="4">
+<animateMotion dur="4.2s" repeatCount="indefinite" path="M465 320 Q385 400 300 425"/>
+</circle>
+
+<circle class="particle" r="4">
+<animateMotion dur="3.8s" repeatCount="indefinite" path="M535 320 Q620 400 700 425"/>
+</circle>
+
+<circle class="core" cx="500" cy="265" r="70"/>
+
+<text x="500" y="250" class="node-icon">🐍</text>
+<text x="500" y="280" class="core-label">PYTHON</text>
+<text x="500" y="299" class="core-sub">IMPORT ENGINE</text>
+
+<g class="node selected" data-index="0" tabindex="0" role="button">
+<rect x="405" y="25" width="190" height="70"/>
+<text x="500" y="49" class="node-icon">📄</text>
+<text x="500" y="69" class="node-title">Module</text>
+<text x="500" y="84" class="node-sub">Reusable Python file</text>
+</g>
+
+<g class="node" data-index="1" tabindex="0" role="button">
+<rect x="775" y="230" width="190" height="70"/>
+<text x="870" y="254" class="node-icon">📥</text>
+<text x="870" y="274" class="node-title">Import</text>
+<text x="870" y="289" class="node-sub">Bring code into a file</text>
+</g>
+
+<g class="node" data-index="2" tabindex="0" role="button">
+<rect x="35" y="230" width="190" height="70"/>
+<text x="130" y="254" class="node-icon">⚙️</text>
+<text x="130" y="274" class="node-title">Functions</text>
+<text x="130" y="289" class="node-sub">Reusable operations</text>
+</g>
+
+<g class="node" data-index="3" tabindex="0" role="button">
+<rect x="205" y="425" width="190" height="70"/>
+<text x="300" y="449" class="node-icon">📁</text>
+<text x="300" y="469" class="node-title">Package</text>
+<text x="300" y="484" class="node-sub">Organized modules</text>
+</g>
+
+<g class="node" data-index="4" tabindex="0" role="button">
+<rect x="605" y="425" width="190" height="70"/>
+<text x="700" y="449" class="node-icon">🧰</text>
+<text x="700" y="469" class="node-title">Built-in Modules</text>
+<text x="700" y="484" class="node-sub">Python standard library</text>
+</g>
+
+<g class="node" data-index="5" tabindex="0" role="button">
+<rect x="605" y="70" width="190" height="70"/>
+<text x="700" y="94" class="node-icon">🧩</text>
+<text x="700" y="114" class="node-title">Custom Modules</text>
+<text x="700" y="129" class="node-sub">Your own Python files</text>
+</g>
+
+</svg>
+</div>
+</div>
+
+<div class="hint">HOVER OVER ANY ELEMENT TO EXPLORE</div>
+
+</section>
+
+<!-- CLICKED TOPIC EXPLANATION -->
+
+<section class="selected-explanation" id="selectedExplanation">
+<div class="explanation-content">
+
+<div class="explanation-label">INTERACTIVE EXPLANATION</div>
+
+<h2 id="detailTitle">Python Modules</h2>
+
+<p id="detailText">
+A module is a Python file containing reusable code.
+</p>
+
+<div class="explanation-code">
+<div class="code-heading">PYTHON EXAMPLE</div>
+<pre id="code"></pre>
+</div>
+
+</div>
+</section>
+
+<!-- DETAILED THEORY -->
+
+<section class="theory-section">
+<div class="content">
+
+<div class="section-intro">
+<div class="kicker">PYTHON LEARNING GUIDE</div>
+<h2>Understanding Modules & Packages</h2>
+<p>
+Python modules and packages are important concepts used to organize
+programs into smaller, manageable and reusable parts. They help
+developers write clean code, avoid repetition and manage large
+applications more efficiently. Let's understand these concepts step by step.
+</p>
+</div>
+
+<div class="theory-card">
+<h3>1. What are Python Modules?</h3>
+<p>
+A module is simply a Python file that contains Python code. It can
+contain functions, variables, classes and executable statements.
+Every Python file with the <strong>.py</strong> extension can be used
+as a module.
+</p>
+<p>
+Modules allow programmers to divide a large program into smaller
+files. Instead of writing an entire application in one file, we can
+create separate modules for different tasks and use them together.
+</p>
+
+<h4>Example: Creating a module</h4>
+<div class="code-box">
+<div class="code-heading">FILE: calculator.py</div>
+<pre>def add(a, b):
+    return a + b
+
+def subtract(a, b):
+    return a - b
+
+def multiply(a, b):
+    return a * b</pre>
+</div>
+
+<p>
+In this example, calculator.py is a module. It contains three
+functions that perform mathematical operations. These functions
+can be reused in another Python file.
+</p>
+
+<div class="note">
+Remember: A module is a single Python file that stores reusable code.
+</div>
+</div>
+
+<div class="theory-card">
+<h3>2. Why do we use Modules?</h3>
+<p>
+As programs become larger, managing all code in one file becomes
+difficult. Modules solve this problem by dividing code into separate
+files according to their responsibilities.
+</p>
+
+<ul>
+<li><strong>Code reusability:</strong> Write a function once and use it in different files.</li>
+<li><strong>Organization:</strong> Keep related code together in separate files.</li>
+<li><strong>Easy maintenance:</strong> Update one module without changing the entire program.</li>
+<li><strong>Readability:</strong> Smaller files are easier to understand.</li>
+<li><strong>Teamwork:</strong> Different developers can work on different modules.</li>
+</ul>
+
+<h4>Example</h4>
+<p>
+Imagine creating a student management system. Instead of placing
+everything in one file, you can separate student records, attendance
+and result calculations into individual modules.
+</p>
+
+<div class="code-box">
+<div class="code-heading">PROJECT STRUCTURE</div>
+<pre>student_system/
+    main.py
+    students.py
+    attendance.py
+    results.py</pre>
+</div>
+
+<p>
+Each file handles a specific responsibility, making the project
+easier to understand and expand.
+</p>
+</div>
+
+<div class="theory-card">
+<h3>3. How does Import work?</h3>
+<p>
+The import statement is used to bring a module into another Python
+file. After importing a module, we can access its functions,
+variables and classes.
+</p>
+
+<h4>Method 1: import module</h4>
+<div class="code-box">
+<div class="code-heading">PYTHON CODE</div>
+<pre>import math
+
+result = math.sqrt(25)
+print(result)
+
+# Output: 5.0</pre>
+</div>
+
+<p>
+Here, Python imports the complete math module. We use the dot
+operator to access its sqrt() function.
+</p>
+
+<h4>Method 2: from module import function</h4>
+<div class="code-box">
+<div class="code-heading">PYTHON CODE</div>
+<pre>from math import sqrt
+
+result = sqrt(36)
+print(result)
+
+# Output: 6.0</pre>
+</div>
+
+<p>
+This method imports only the specified function. We can use sqrt()
+directly without writing math.sqrt().
+</p>
+
+<h4>Method 3: Import with an alias</h4>
+<div class="code-box">
+<div class="code-heading">PYTHON CODE</div>
+<pre>import math as m
+
+print(m.sqrt(49))
+
+# Output: 7.0</pre>
+</div>
+
+<p>
+The as keyword gives a module a shorter or alternative name.
+In this example, math is imported using the alias m.
+</p>
+
+<div class="note">
+Python searches for an imported module using its module search path.
+If the module cannot be found, Python raises ModuleNotFoundError.
+</div>
+</div>
+
+<div class="theory-card">
+<h3>4. Types of Python Modules</h3>
+<p>
+Python modules are commonly divided into two main categories:
+built-in modules and user-defined modules. Both help us reuse
+functionality instead of writing everything from scratch.
+</p>
+
+<h4>A. Built-in Modules</h4>
+<p>
+Python's standard library provides ready-made modules for mathematical
+operations, dates, random values, file handling and many other tasks.
+</p>
+
+<div class="code-box">
+<div class="code-heading">EXAMPLES OF STANDARD LIBRARY MODULES</div>
+<pre>import math
+print(math.factorial(5))
+
+import random
+print(random.randint(1, 10))
+
+import datetime
+print(datetime.date.today())</pre>
+</div>
+
+<p>
+The math module provides mathematical functions, random generates
+random values, and datetime helps work with dates and times.
+</p>
+
+<h4>B. User-defined Modules</h4>
+<p>
+A user-defined module is a Python file created by a programmer.
+We can write our own functions and classes inside it and import
+them into other files whenever required.
+</p>
+
+<div class="code-box">
+<div class="code-heading">FILE: greetings.py</div>
+<pre>def welcome(name):
+    return "Welcome " + name</pre>
+</div>
+
+<div class="code-box">
+<div class="code-heading">FILE: main.py</div>
+<pre>import greetings
+
+message = greetings.welcome("Tanzeela")
+print(message)
+
+# Output: Welcome Tanzeela</pre>
+</div>
+</div>
+
+<div class="theory-card">
+<h3>5. What are Python Packages?</h3>
+<p>
+A package is a way of organizing related Python modules inside
+a directory. It helps structure large applications by grouping
+modules that perform related tasks.
+</p>
+
+<p>
+For example, a school management application might have separate
+packages for students, teachers and administration. Each package
+can contain multiple modules.
+</p>
+
+<h4>Example: Package structure</h4>
+
+<div class="code-box">
+<div class="code-heading">PROJECT STRUCTURE</div>
+<pre>school/
+    __init__.py
+    students.py
+    teachers.py
+    subjects.py
+
+main.py</pre>
+</div>
+
+<p>
+In this structure, school is the package, while students.py,
+teachers.py and subjects.py are individual modules.
+The __init__.py file is commonly used to mark a regular package
+and can also contain package initialization code. Modern Python
+also supports namespace packages without this file.
+</p>
+
+<h4>Importing from a package</h4>
+
+<div class="code-box">
+<div class="code-heading">PYTHON CODE</div>
+<pre>from school import students
+
+students.display_students()</pre>
+</div>
+
+<p>
+This statement imports the students module from the school package.
+We can then access its functions using the module name.
+</p>
+</div>
+
+<div class="theory-card">
+<h3>6. Difference Between Modules and Packages</h3>
+<p>
+Modules and packages both help organize Python code, but they
+represent different levels of organization.
+</p>
+
+<table class="comparison">
+<thead>
+<tr>
+<th>Module</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A single Python file.</td>
+<td>A directory that organizes related modules.</td>
+</tr>
+<tr>
+<td>Usually has a .py extension.</td>
+<td>Usually contains multiple module files.</td>
+</tr>
+<tr>
+<td>Stores functions, variables and classes.</td>
+<td>Groups related modules together.</td>
+</tr>
+<tr>
+<td>Example: calculator.py</td>
+<td>Example: school/</td>
+</tr>
+<tr>
+<td>Used to separate individual tasks.</td>
+<td>Used to organize larger sections of a project.</td>
+</tr>
+</tbody>
+</table>
+
+<div class="note">
+Easy way to remember: A module is like one book, while a package
+is like a folder containing several related books.
+</div>
+</div>
+
+<div class="theory-card">
+<h3>7. Advantages of Modules and Packages</h3>
+<p>
+Modules and packages make Python applications easier to develop,
+understand and maintain. Their main advantages include:
+</p>
+
+<ul>
+<li><strong>Reusability:</strong> Existing code can be imported and reused.</li>
+<li><strong>Modularity:</strong> A large application can be divided into smaller parts.</li>
+<li><strong>Better organization:</strong> Related functionality stays grouped together.</li>
+<li><strong>Less duplication:</strong> The same logic does not need to be written repeatedly.</li>
+<li><strong>Scalability:</strong> New modules can be added as a project grows.</li>
+<li><strong>Collaboration:</strong> Teams can work on separate parts of an application.</li>
+</ul>
+</div>
+
+<div class="theory-card">
+<h3>8. Real-World Example</h3>
+<p>
+Consider an online shopping application. It may contain different
+features such as user accounts, products, payments and orders.
+Each feature can be developed in a separate module, while related
+modules can be grouped into packages.
+</p>
+
+<div class="code-box">
+<div class="code-heading">ONLINE SHOPPING PROJECT</div>
+<pre>shopping_app/
+    users/
+        __init__.py
+        accounts.py
+        profiles.py
+
+    products/
+        __init__.py
+        catalog.py
+        inventory.py
+
+    payments/
+        __init__.py
+        checkout.py
+
+    main.py</pre>
+</div>
+
+<p>
+This structure makes the application easier to manage. If we need
+to update payment functionality, we can work mainly inside the
+payments package without changing unrelated parts of the project.
+</p>
+</div>
+
+<div class="theory-card">
+<h3>9. Key Points to Remember</h3>
+
+<ul>
+<li>A module is a Python file containing reusable code.</li>
+<li>The import statement allows us to use modules in other files.</li>
+<li>Python provides many ready-made standard-library modules.</li>
+<li>Programmers can create their own custom modules.</li>
+<li>A package organizes related modules in a directory.</li>
+<li>Modules and packages help build clean, reusable and maintainable applications.</li>
+</ul>
+</div>
+
+<p class="footer-note">
+Python Modules & Packages — Interactive Learning Topic
+</p>
+
+</div>
+</section>
+
+<script>
+
+const topics=[
+{
+title:"Python Modules",
+short:"A module is a Python file containing reusable code, such as functions, variables and classes.",
+text:"A module is a Python file containing code such as functions, variables and classes. Modules help divide a large program into smaller, reusable parts.",
+code:`# math_operations.py
+
+def add(a, b):
+    return a + b
+
+# main.py
+import math_operations
+
+result = math_operations.add(5, 3)
+print(result)  # 8`
+},
+
+{
+title:"Import Statement",
+short:"Import allows one Python file to access code from another module.",
+text:"The import statement allows one Python file to access code from another module. Once imported, you can use the module's available functions and variables.",
+code:`import math
+
+result = math.sqrt(25)
+print(result)
+
+# Output: 5.0`
+},
+
+{
+title:"Functions in Modules",
+short:"Functions inside modules can be reused in different Python files.",
+text:"Functions can be created inside a module and reused in other files. This avoids repeating the same logic in multiple places.",
+code:`# greetings.py
+
+def welcome(name):
+    return "Hello " + name
+
+# main.py
+from greetings import welcome
+
+print(welcome("Ali"))`
+},
+
+{
+title:"Python Packages",
+short:"A package groups related Python modules inside a directory.",
+text:"A package is a way to organize multiple related modules in a directory. It helps structure larger Python projects into logical groups.",
+code:`school/
+    __init__.py
+    students.py
+    teachers.py
+
+from school import students`
+},
+
+{
+title:"Built-in Modules",
+short:"Python provides ready-made modules such as math, random and datetime.",
+text:"Python includes many ready-made modules in its standard library. You can import them without creating the modules yourself.",
+code:`import random
+import datetime
+
+number = random.randint(1, 10)
+today = datetime.date.today()
+
+print(number)
+print(today)`
+},
+
+{
+title:"Custom Modules",
+short:"Custom modules are Python files created by programmers for their own projects.",
+text:"A custom module is a Python file created by the programmer. You can put your own functions and classes inside it and reuse them in other files.",
+code:`# calculator.py
+
+def multiply(a, b):
+    return a * b
+
+# main.py
+import calculator
+
+print(calculator.multiply(4, 5))`
+}
+];
+
+let current=0;
+
+const nodes=[...document.querySelectorAll(".node")];
+const tip=document.getElementById("hoverTip");
+const visual=document.querySelector(".visual");
+
+function showTopic(index){
+
+current=(index+topics.length)%topics.length;
+
+const topic=topics[current];
+
+document.getElementById("detailTitle").textContent=topic.title;
+document.getElementById("detailText").textContent=topic.text;
+document.getElementById("code").textContent=topic.code;
+
+nodes.forEach((node,i)=>{
+node.classList.toggle("selected",i===current);
+});
+
+}
+
+function showTooltip(node){
+
+const data=topics[Number(node.dataset.index)];
+
+document.getElementById("tipTitle").textContent=data.title;
+document.getElementById("tipText").textContent=data.short;
+
+const nodeRect=node.getBoundingClientRect();
+const visualRect=visual.getBoundingClientRect();
+
+let left=nodeRect.left-visualRect.left+nodeRect.width/2-115;
+let top=nodeRect.top-visualRect.top-105;
+
+left=Math.max(5,Math.min(left,visualRect.width-235));
+
+if(top<5){
+top=nodeRect.bottom-visualRect.top+10;
+}
+
+if(top+110>visualRect.height){
+top=Math.max(5,visualRect.height-115);
+}
+
+tip.style.left=left+"px";
+tip.style.top=top+"px";
+
+tip.classList.add("show");
+
+}
+
+nodes.forEach(node=>{
+
+node.addEventListener("mouseenter",()=>{
+showTooltip(node);
+});
+
+node.addEventListener("mouseleave",()=>{
+tip.classList.remove("show");
+});
+
+node.addEventListener("focus",()=>{
+showTooltip(node);
+});
+
+node.addEventListener("blur",()=>{
+tip.classList.remove("show");
+});
+
+node.addEventListener("click",()=>{
+showTopic(Number(node.dataset.index));
+});
+
+node.addEventListener("keydown",event=>{
+
+if(event.key==="Enter"||event.key===" "){
+event.preventDefault();
+showTopic(Number(node.dataset.index));
+}
+
+});
+
+});
+
+showTopic(0);
+
+</script>
+
+</body>
+</html>
