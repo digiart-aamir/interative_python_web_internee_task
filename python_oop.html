@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python OOP Visual Explainer</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+
+:root {
+    --bg: #080c18;
+    --panel: #10182a;
+    --panel2: #151f34;
+    --border: #26344d;
+    --text: #edf2ff;
+    --muted: #8795b1;
+    --cyan: #55ddeb;
+    --purple: #a78bfa;
+    --green: #69e6a8;
+    --pink: #f28cb8;
+    --yellow: #f4d276;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, sans-serif;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.page {
+    width: min(1200px, 94%);
+    margin: auto;
+}
+
+header {
+    height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: linear-gradient(135deg, #6d5ce7, #22b9ce);
+}
+
+.logo h2 {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.logo p {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    margin-top: 4px;
+}
+
+.header-label {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border: 1px solid #55ddeb40;
+    padding: 9px 13px;
+    border-radius: 30px;
+}
+
+/* INTRO */
+
+.intro {
+    text-align: center;
+    padding: 28px 10px 22px;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.intro h1 {
+    font-size: clamp(27px, 4vw, 39px);
+    letter-spacing: -1.3px;
+}
+
+.intro h1 span {
+    color: var(--purple);
+}
+
+.intro p {
+    max-width: 650px;
+    margin: 10px auto 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* MAIN VISUAL AREA */
+
+.explorer {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 70px #00000035;
+}
+
+.explorer-top {
+    padding: 17px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.explorer-top h2 {
+    font-size: 13px;
+}
+
+.live {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.topic-bar {
+    display: flex;
+    gap: 7px;
+    padding: 13px 17px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.topic-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: #111a2b;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.topic-btn:hover,
+.topic-btn.active {
+    color: var(--cyan);
+    border-color: #55ddeb88;
+    background: #55ddeb12;
+}
+
+/* VISUAL CANVAS */
+
+.canvas {
+    position: relative;
+    min-height: 390px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at center, #192746 0%, #101a2e 42%, #0b1322 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+}
+
+.canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .18;
+    background-image:
+        linear-gradient(#52617d30 1px, transparent 1px),
+        linear-gradient(90deg, #52617d30 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+.graph {
+    position: relative;
+    z-index: 1;
+    width: min(850px, 100%);
+    min-height: 315px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+}
+
+.node {
+    position: relative;
+    width: 190px;
+    min-height: 145px;
+    padding: 18px 13px;
+    background: #17243c;
+    border: 1px solid #3b4b69;
+    border-radius: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 12px 30px #00000025;
+}
+
+.node:hover,
+.node.selected {
+    transform: translateY(-5px);
+    border-color: var(--cyan);
+    box-shadow: 0 0 25px #55ddeb25;
+}
+
+.node.class-node {
+    border-color: #a78bfa88;
+    background: linear-gradient(145deg, #302653, #19253e);
+}
+
+.node.object-node {
+    border-color: #55ddeb88;
+    background: linear-gradient(145deg, #153b4a, #192b40);
+}
+
+.node.child-node {
+    border-color: #69e6a888;
+    background: linear-gradient(145deg, #153d35, #192b40);
+}
+
+.node-icon {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.node h3 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.node p {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    line-height: 1.8;
+    color: #aebbd5;
+}
+
+.node small {
+    margin-top: 9px;
+    color: var(--cyan);
+    font-size: 9px;
+}
+
+.arrow {
+    position: relative;
+    width: 65px;
+    height: 2px;
+    background: #52637f;
+    flex-shrink: 0;
+}
+
+.arrow::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -5px;
+    border-left: 9px solid var(--cyan);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+}
+
+.arrow::before {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cyan);
+    top: -4px;
+    left: 0;
+    box-shadow: 0 0 12px var(--cyan);
+    animation: travel 1.8s linear infinite;
+}
+
+@keyframes travel {
+    from { left: 0; opacity: 0; }
+    20% { opacity: 1; }
+    to { left: calc(100% - 9px); opacity: 0; }
+}
+
+.vertical-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.vertical-flow .arrow {
+    transform: rotate(90deg);
+    margin: 15px 0;
+}
+
+.graph-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.graph-label {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #71809d;
+    font-size: 9px;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+/* CONTROLS */
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 17px;
+    background: #111a2b;
+    border-top: 1px solid var(--border);
+}
+
+.control-left,
+.control-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-btn {
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #d9e4fa;
+    background: #19253a;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.control-btn.primary {
+    color: #07111c;
+    background: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.control-btn:hover {
+    filter: brightness(1.15);
+}
+
+.step-info {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* EXPLANATION */
+
+.explain-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 17px;
+    border-top: 1px solid var(--border);
+    background: #10192b;
+}
+
+.explain-box {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 15px;
+    background: #0b1424;
+}
+
+.explain-box h3 {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-bottom: 8px;
+}
+
+.explain-box p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.9;
+}
+
+.code-line {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: #a7e8b9;
+    background: #070d19;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 9px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* BELOW VISUAL */
+
+.section {
+    margin: 43px 0;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    margin-bottom: 9px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.concept {
+    padding: 21px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.concept .icon {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.concept h3 {
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.concept p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+pre {
+    margin-top: 14px;
+    padding: 15px;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #273550;
+    background: #080e1b;
+    color: #b8d9f6;
+    font: 10px/1.9 'Fira Code', monospace;
+}
+
+/* THEORY */
+
+.theory-card {
+    padding: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+}
+
+.theory-card h3 {
+    font-size: 14px;
+    color: var(--cyan);
+    margin-bottom: 11px;
+}
+
+.theory-card p,
+.theory-card li {
+    font-size: 11px;
+    line-height: 2;
+    color: var(--muted);
+}
+
+.theory-card ul {
+    padding-left: 20px;
+    margin-top: 8px;
+}
+
+.tip {
+    margin-top: 12px;
+    padding: 13px;
+    border-left: 3px solid var(--yellow);
+    background: #f4d2760d;
+    color: #d7c99f;
+    font-size: 10px;
+    line-height: 1.9;
+    border-radius: 0 8px 8px 0;
+}
+
+footer {
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding: 25px 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+@media(max-width: 750px) {
+    .page {
+        width: 95%;
+    }
+
+    .graph {
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 20px;
+    }
+
+    .node {
+        width: min(230px, 90%);
+        min-height: 115px;
+    }
+
+    .arrow {
+        transform: rotate(90deg);
+        width: 40px;
+        margin: 10px 0;
+    }
+
+    .graph-stack {
+        align-items: center;
+    }
+
+    .canvas {
+        min-height: 570px;
+    }
+
+    .explain-panel,
+    .concept-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .controls {
+        align-items: flex-start;
+    }
+
+    .control-left,
+    .control-right {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">🐍</div>
+        <div>
+            <h2>Python Visual Lab</h2>
+            <p>INTERACTIVE PROGRAMMING EXPLAINER</p>
+        </div>
+    </div>
+    <div class="header-label">PYTHON OOP</div>
+</header>
+
+<section class="intro">
+    <div class="eyebrow">VISUAL LEARNING EXPERIENCE</div>
+    <h1>Python <span>Object-Oriented Programming</span></h1>
+    <p>
+        Explore how classes create objects, how objects interact,
+        and how Python uses inheritance, encapsulation and polymorphism.
+    </p>
+</section>
+
+<!-- EXPLAINER -->
+
+<section class="explorer">
+
+    <div class="explorer-top">
+        <h2>OOP Visual Explanation</h2>
+        <span class="live">● LIVE VISUALIZATION</span>
+    </div>
+
+    <div class="topic-bar">
+        <button class="topic-btn active" data-topic="class">Class & Object</button>
+        <button class="topic-btn" data-topic="constructor">Constructor</button>
+        <button class="topic-btn" data-topic="inheritance">Inheritance</button>
+        <button class="topic-btn" data-topic="encapsulation">Encapsulation</button>
+        <button class="topic-btn" data-topic="polymorphism">Polymorphism</button>
+    </div>
+
+    <div class="canvas">
+        <div class="graph" id="graph"></div>
+        <div class="graph-label" id="graphLabel">
+            SELECT A NODE TO EXPLORE ITS ROLE
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="control-left">
+            <button class="control-btn primary" id="runBtn">▶ Run</button>
+            <button class="control-btn" id="pauseBtn">Ⅱ Pause</button>
+            <button class="control-btn" id="resetBtn">↻ Reset</button>
+        </div>
+
+        <div class="control-right">
+            <span class="step-info" id="stepInfo">Concept 1 of 5</span>
+            <button class="control-btn" id="prevBtn">← Previous</button>
+            <button class="control-btn" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <div class="explain-panel">
+        <div class="explain-box">
+            <h3 id="selectedTitle">Class: Car</h3>
+            <p id="selectedText">
+                A class is a blueprint that defines the structure
+                and behavior of its objects.
+            </p>
+        </div>
+
+        <div class="explain-box">
+            <h3>Python Code</h3>
+            <div class="code-line" id="selectedCode">class Car:
+    pass
+
+car1 = Car()</div>
+        </div>
+    </div>
+
+</section>
+
+<!-- THEORY -->
+
+<section class="section">
+    <div class="section-heading">
+        <h2>Understand the Concepts</h2>
+        <p>
+            Explore the building blocks of Object-Oriented Programming
+            and learn how they work in real Python programs.
+        </p>
+    </div>
+
+    <div class="concept-grid">
+
+        <div class="concept">
+            <div class="icon">🏗️</div>
+            <h3>Class</h3>
+            <p>
+                A class is a blueprint or template used to create objects.
+                It defines attributes (data) and methods (functions)
+                that its objects can use.
+            </p>
+            <pre>class Car:
+    brand = "Toyota"
+
+    def start(self):
+        print("Car started")</pre>
+        </div>
+
+        <div class="concept">
+            <div class="icon">🚗</div>
+            <h3>Object</h3>
+            <p>
+                An object is an instance of a class. Multiple objects
+                can be created from the same class, and each object
+                can store its own attribute values.
+            </p>
+            <pre>car1 = Car()
+car2 = Car()
+
+car1.start()
+car2.start()</pre>
+        </div>
+
+        <div class="concept">
+            <div class="icon">⚙️</div>
+            <h3>Constructor</h3>
+            <p>
+                The __init__() method initializes an object when
+                it is created. It is commonly used to assign
+                initial values to object attributes.
+            </p>
+            <pre>class Student:
+    def __init__(self, name):
+        self.name = name
+
+student = Student("Ali")</pre>
+        </div>
+
+        <div class="concept">
+            <div class="icon">🌳</div>
+            <h3>Inheritance</h3>
+            <p>
+                Inheritance allows a child class to reuse the
+                attributes and methods of a parent class.
+                It supports code reuse and class hierarchies.
+            </p>
+            <pre>class Animal:
+    def speak(self):
+        print("Animal sound")
+
+class Dog(Animal):
+    pass
+
+dog = Dog()
+dog.speak()</pre>
+        </div>
+
+        <div class="concept">
+            <div class="icon">🔒</div>
+            <h3>Encapsulation</h3>
+            <p>
+                Encapsulation combines data and methods inside
+                a class. Python naming conventions can help
+                indicate that an attribute is intended for
+                internal use.
+            </p>
+            <pre>class Bank:
+    def __init__(self):
+        self.__balance = 1000
+
+    def get_balance(self):
+        return self.__balance</pre>
+        </div>
+
+        <div class="concept">
+            <div class="icon">🎭</div>
+            <h3>Polymorphism</h3>
+            <p>
+                Polymorphism allows different classes to use
+                the same method name with different behavior.
+                It makes code more flexible.
+            </p>
+            <pre>class Cat:
+    def sound(self):
+        print("Meow")
+
+class Dog:
+    def sound(self):
+        print("Bark")</pre>
+        </div>
+
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <h2>More About Python OOP</h2>
+        <p>Read the detailed explanations to strengthen your understanding.</p>
+    </div>
+
+    <div class="theory-card">
+        <h3>What is Object-Oriented Programming?</h3>
+        <p>
+            Object-Oriented Programming (OOP) is a programming
+            approach in which software is designed using objects.
+            Each object combines data and behavior. Python supports
+            OOP and allows developers to create reusable and
+            organized programs using classes and objects.
+        </p>
+        <div class="tip">
+            Real-life example: In a school management system,
+            Student can be a class. Individual students are objects
+            with different names, roll numbers and marks.
+        </div>
+    </div>
+
+    <div class="theory-card">
+        <h3>Attributes and Methods</h3>
+        <p>
+            Attributes are variables associated with a class or
+            object. They represent information such as name, age,
+            color or price. Methods are functions defined inside
+            a class and represent the actions its objects can perform.
+        </p>
+        <ul>
+            <li>Attributes describe the properties of objects.</li>
+            <li>Methods define the behavior of objects.</li>
+            <li>Instance methods commonly use self to access object data.</li>
+        </ul>
+    </div>
+
+    <div class="theory-card">
+        <h3>Understanding self</h3>
+        <p>
+            The self parameter refers to the current object.
+            It allows an instance method to access the attributes
+            and methods belonging to that particular object.
+            Python automatically supplies the instance when
+            an instance method is called through an object.
+        </p>
+        <pre>class Student:
+    def show(self):
+        print("This is a student")
+
+student1 = Student()
+student1.show()</pre>
+    </div>
+
+    <div class="theory-card">
+        <h3>Types of Inheritance</h3>
+        <p>Python supports several inheritance structures:</p>
+        <ul>
+            <li><b>Single:</b> One child class inherits from one parent.</li>
+            <li><b>Multiple:</b> A child class inherits from multiple parents.</li>
+            <li><b>Multilevel:</b> A class inherits from another derived class.</li>
+            <li><b>Hierarchical:</b> Multiple child classes inherit from one parent.</li>
+            <li><b>Hybrid:</b> A combination of inheritance structures.</li>
+        </ul>
+    </div>
+
+    <div class="theory-card">
+        <h3>Benefits of OOP</h3>
+        <ul>
+            <li>Code reusability through classes and inheritance.</li>
+            <li>Better organization of large programs.</li>
+            <li>Easier maintenance and modification.</li>
+            <li>Flexible behavior through polymorphism.</li>
+            <li>Improved control over data access through encapsulation.</li>
+        </ul>
+    </div>
+</section>
+
+<footer>
+    Python OOP Visual Explainer · Learn Through Visualization
+</footer>
+
+</div>
+
+<script>
+const concepts = {
+    class: {
+        title: "Class and Object",
+        label: "A CLASS WORKS AS A BLUEPRINT FOR OBJECTS",
+        nodes: [
+            {
+                icon: "🏗️",
+                title: "Class: Car",
+                detail: "Blueprint containing attributes and methods",
+                code: "class Car:",
+                type: "class-node",
+                description: "A class defines the structure and behavior of objects. It acts as a blueprint.",
+                example: "class Car:\n    pass"
+            },
+            {
+                icon: "🚗",
+                title: "Object 1",
+                detail: "First instance of Car",
+                code: "car1 = Car()",
+                type: "object-node",
+                description: "An object is an instance created from a class. This is the first Car object.",
+                example: "car1 = Car()"
+            },
+            {
+                icon: "🚙",
+                title: "Object 2",
+                detail: "Second instance of Car",
+                code: "car2 = Car()",
+                type: "child-node",
+                description: "A single class can create multiple independent objects.",
+                example: "car2 = Car()"
+            }
+        ]
+    },
+
+    constructor: {
+        title: "Constructor",
+        label: "OBJECT INITIALIZATION THROUGH __init__()",
+        nodes: [
+            {
+                icon: "📝",
+                title: "Input Values",
+                detail: "Name = Ali, Age = 20",
+                code: "Student('Ali', 20)",
+                type: "class-node",
+                description: "Values are supplied when a new Student object is created.",
+                example: "student = Student('Ali', 20)"
+            },
+            {
+                icon: "⚙️",
+                title: "__init__()",
+                detail: "Initializes object attributes",
+                code: "self.name = name",
+                type: "object-node",
+                description: "The __init__ method runs during object initialization and stores the supplied values.",
+                example: "def __init__(self, name):\n    self.name = name"
+            },
+            {
+                icon: "🎓",
+                title: "Student Object",
+                detail: "Object with stored information",
+                code: "student.name",
+                type: "child-node",
+                description: "The created object now contains its initialized attributes.",
+                example: "print(student.name)"
+            }
+        ]
+    },
+
+    inheritance: {
+        title: "Inheritance",
+        label: "CHILD CLASS REUSES PARENT CLASS FEATURES",
+        nodes: [
+            {
+                icon: "🐾",
+                title: "Animal",
+                detail: "Parent class",
+                code: "class Animal:",
+                type: "class-node",
+                description: "The parent class defines shared behavior that other classes can inherit.",
+                example: "class Animal:\n    def speak(self):\n        print('Sound')"
+            },
+            {
+                icon: "🔗",
+                title: "Inheritance",
+                detail: "Child receives parent features",
+                code: "Dog(Animal)",
+                type: "object-node",
+                description: "The Dog class inherits the methods and attributes defined by Animal.",
+                example: "class Dog(Animal):\n    pass"
+            },
+            {
+                icon: "🐕",
+                title: "Dog",
+                detail: "Child class",
+                code: "dog.speak()",
+                type: "child-node",
+                description: "A Dog object can use the inherited speak() method.",
+                example: "dog = Dog()\ndog.speak()"
+            }
+        ]
+    },
+
+    encapsulation: {
+        title: "Encapsulation",
+        label: "DATA AND METHODS ARE GROUPED INSIDE A CLASS",
+        nodes: [
+            {
+                icon: "🔐",
+                title: "Internal Data",
+                detail: "Balance attribute",
+                code: "__balance",
+                type: "class-node",
+                description: "The double underscore triggers name mangling, discouraging direct access to the attribute.",
+                example: "self.__balance = 1000"
+            },
+            {
+                icon: "⚙️",
+                title: "Class Method",
+                detail: "Controlled access",
+                code: "get_balance()",
+                type: "object-node",
+                description: "A method inside the class can access internal data and return its value.",
+                example: "def get_balance(self):\n    return self.__balance"
+            },
+            {
+                icon: "💰",
+                title: "Returned Value",
+                detail: "Balance information",
+                code: "return balance",
+                type: "child-node",
+                description: "The method provides the requested value to the calling code.",
+                example: "print(account.get_balance())"
+            }
+        ]
+    },
+
+    polymorphism: {
+        title: "Polymorphism",
+        label: "SAME METHOD NAME, DIFFERENT BEHAVIOR",
+        nodes: [
+            {
+                icon: "🐱",
+                title: "Cat",
+                detail: "Implements sound()",
+                code: "print('Meow')",
+                type: "class-node",
+                description: "The Cat class defines its own implementation of the sound method.",
+                example: "class Cat:\n    def sound(self):\n        print('Meow')"
+            },
+            {
+                icon: "🐶",
+                title: "Dog",
+                detail: "Implements sound()",
+                code: "print('Bark')",
+                type: "object-node",
+                description: "The Dog class uses the same method name but defines different behavior.",
+                example: "class Dog:\n    def sound(self):\n        print('Bark')"
+            },
+            {
+                icon: "🔊",
+                title: "Method Call",
+                detail: "Different output",
+                code: "animal.sound()",
+                type: "child-node",
+                description: "The same method call can produce different outputs depending on the object.",
+                example: "for animal in [Cat(), Dog()]:\n    animal.sound()"
+            }
+        ]
+    }
+};
+
+const graph = document.getElementById("graph");
+const topicButtons = document.querySelectorAll(".topic-btn");
+
+const selectedTitle = document.getElementById("selectedTitle");
+const selectedText = document.getElementById("selectedText");
+const selectedCode = document.getElementById("selectedCode");
+const graphLabel = document.getElementById("graphLabel");
+const stepInfo = document.getElementById("stepInfo");
+
+const keys = Object.keys(concepts);
+let currentTopic = "class";
+let selectedNode = 0;
+let playing = false;
+let timer = null;
+
+function renderGraph() {
+    const concept = concepts[currentTopic];
+
+    graph.innerHTML = concept.nodes.map((node, index) => {
+        return `
+            ${index > 0 ? '<div class="arrow"></div>' : ''}
+            <div class="node ${node.type} ${index === selectedNode ? 'selected' : ''}"
+                 data-index="${index}">
+                <div class="node-icon">${node.icon}</div>
+                <h3>${node.title}</h3>
+                <p>${node.detail}</p>
+                <small>${node.code}</small>
+            </div>
+        `;
+    }).join("");
+
+    graph.querySelectorAll(".node").forEach(node => {
+        node.addEventListener("click", () => {
+            selectedNode = Number(node.dataset.index);
+            updateExplanation();
+            renderGraph();
+        });
+    });
+
+    graphLabel.textContent = concept.label;
+    stepInfo.textContent =
+        "Concept " + (keys.indexOf(currentTopic) + 1) + " of " + keys.length;
+
+    updateExplanation();
+}
+
+function updateExplanation() {
+    const node = concepts[currentTopic].nodes[selectedNode];
+
+    selectedTitle.textContent = node.title;
+    selectedText.textContent = node.description;
+    selectedCode.textContent = node.example;
+}
+
+function changeTopic(key) {
+    stopAnimation();
+    currentTopic = key;
+    selectedNode = 0;
+
+    topicButtons.forEach(button => {
+        button.classList.toggle("active", button.dataset.topic === key);
+    });
+
+    renderGraph();
+}
+
+function stopAnimation() {
+    playing = false;
+    clearInterval(timer);
+    timer = null;
+}
+
+function startAnimation() {
+    if (playing) return;
+
+    playing = true;
+
+    timer = setInterval(() => {
+        const total = concepts[currentTopic].nodes.length;
+
+        selectedNode = (selectedNode + 1) % total;
+        renderGraph();
+    }, 1800);
+}
+
+topicButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        changeTopic(button.dataset.topic);
+    });
+});
+
+document.getElementById("runBtn").addEventListener("click", startAnimation);
+
+document.getElementById("pauseBtn").addEventListener("click", stopAnimation);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+    stopAnimation();
+    selectedNode = 0;
+    renderGraph();
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+    const index = keys.indexOf(currentTopic);
+    const next = keys[(index + 1) % keys.length];
+    changeTopic(next);
+});
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+    const index = keys.indexOf(currentTopic);
+    const previous = keys[(index - 1 + keys.length) % keys.length];
+    changeTopic(previous);
+});
+
+renderGraph();
+</script>
+
+</body>
+</html>
