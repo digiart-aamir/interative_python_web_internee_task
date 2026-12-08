@@ -12,8 +12,8 @@
 :root {
     --purple: #7657d5;
     --dark: #292442;
-    --muted: #858199;
-    --background: #f8f7fc;
+    --muted: #77738b;
+    --bg: #f7f6fc;
 }
 
 * {
@@ -24,11 +24,11 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background: var(--background);
+    background: var(--bg);
     color: var(--dark);
 }
 
-.app {
+.layout {
     display: flex;
     min-height: 100vh;
 }
@@ -36,355 +36,194 @@ body {
 /* SIDEBAR */
 
 .sidebar {
-    width: 255px;
-    background: #fff;
-    border-right: 1px solid #eeebf5;
-    padding: 30px 20px;
+    width: 260px;
+    background: #ffffff;
+    padding: 30px 22px;
+    border-right: 1px solid #eceaf3;
     flex-shrink: 0;
 }
 
 .logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 55px;
-    padding-left: 5px;
-}
-
-.logo-icon {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #7959d7, #a58bea);
-    color: white;
     font-size: 23px;
-    box-shadow: 0 7px 16px #7959d733;
-}
-
-.logo h2 {
-    font-size: 19px;
     font-weight: 800;
-    letter-spacing: -0.5px;
+    color: var(--purple);
+    margin-bottom: 45px;
 }
 
-.logo p {
+.logo span {
+    color: var(--dark);
+}
+
+.sidebar h4 {
+    font-size: 11px;
     color: #aaa5ba;
-    font-size: 10px;
-    margin-top: 5px;
-}
-
-.nav-heading {
-    color: #aaa5b9;
-    font-size: 10px;
-    font-weight: 800;
     letter-spacing: 1.5px;
-    margin: 0 0 15px 12px;
+    margin-bottom: 15px;
 }
 
-.nav-btn {
+.filter-btn {
     display: flex;
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 14px 15px;
-    margin-bottom: 8px;
     border: none;
-    border-radius: 12px;
     background: transparent;
-    color: #77738b;
+    padding: 13px 14px;
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    text-align: left;
+    color: #77738b;
     cursor: pointer;
-    transition: .25s;
-}
-
-.nav-btn span {
-    font-size: 18px;
-}
-
-.nav-btn:hover {
-    background: #f5f1ff;
-    color: var(--purple);
-    transform: translateX(3px);
-}
-
-.nav-btn.active {
-    background: linear-gradient(110deg, #eee9ff, #f5f1ff);
-    color: #694bc4;
-    box-shadow: inset 3px 0 #7959d7;
-}
-
-.sidebar-note {
-    margin-top: 55px;
-    padding: 18px 15px;
-    border-radius: 15px;
-    background: #f7f4ff;
-}
-
-.sidebar-note .note-icon {
-    font-size: 23px;
-    margin-bottom: 10px;
-}
-
-.sidebar-note h4 {
-    font-size: 12px;
+    text-align: left;
     margin-bottom: 7px;
+    transition: 0.2s;
 }
 
-.sidebar-note p {
-    font-size: 10px;
-    color: #918ba5;
-    line-height: 1.7;
+.filter-btn:hover {
+    background: #f4f0ff;
+    color: var(--purple);
 }
 
-/* MAIN */
+.filter-btn.active {
+    background: #eee9ff;
+    color: var(--purple);
+}
+
+/* MAIN CONTENT */
 
 .main {
     flex: 1;
+    padding: 42px 48px;
     min-width: 0;
-    padding: 30px 42px;
 }
 
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 27px;
-}
-
-.breadcrumb {
+.top-label {
+    color: var(--purple);
     font-size: 12px;
-    color: #9994a9;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
 }
 
-.top-tag {
+.main h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--dark);
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+}
+
+/* SEARCH */
+
+.search-box {
+    max-width: 500px;
+    position: relative;
+    margin-bottom: 38px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px 18px 15px 45px;
+    border: 1px solid #e7e3f0;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.search-box input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px #7657d51a;
+}
+
+.search-icon {
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9993aa;
+}
+
+/* SECTION */
+
+.section-heading {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: white;
-    border: 1px solid #eeebf5;
-    border-radius: 30px;
-    padding: 9px 15px;
-    color: #7457cb;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .6px;
-}
-
-.status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #57c99a;
-}
-
-/* HERO */
-
-.hero {
-    position: relative;
-    overflow: hidden;
-    padding: 42px 42px;
-    border-radius: 23px;
-    color: white;
-    background: linear-gradient(115deg, #6549bd 0%, #8769dd 55%, #a58ce9 100%);
-    margin-bottom: 35px;
-    box-shadow: 0 13px 30px #7959d72b;
-}
-
-.hero::before {
-    content: "";
-    position: absolute;
-    width: 260px;
-    height: 260px;
-    border: 1px solid #ffffff30;
-    border-radius: 50%;
-    right: -45px;
-    top: -115px;
-}
-
-.hero::after {
-    content: "";
-    position: absolute;
-    width: 190px;
-    height: 190px;
-    border: 1px solid #ffffff30;
-    border-radius: 50%;
-    right: 70px;
-    bottom: -130px;
-}
-
-.hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 650px;
-}
-
-.hero-label {
-    display: inline-block;
-    padding: 7px 12px;
-    border: 1px solid #ffffff40;
-    background: #ffffff17;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    margin-bottom: 18px;
-}
-
-.hero h1 {
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -1.2px;
-    line-height: 1.3;
-    margin-bottom: 13px;
-}
-
-.hero p {
-    max-width: 520px;
-    font-size: 13px;
-    line-height: 1.9;
-    color: #f0eaff;
-}
-
-.hero-bottom {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-}
-
-.hero-pill {
-    background: #ffffff20;
-    border: 1px solid #ffffff30;
-    border-radius: 9px;
-    padding: 9px 13px;
-    font-size: 10px;
-    font-weight: 600;
-}
-
-/* TOPIC SECTION */
-
-.section-top {
-    display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 18px;
     margin-bottom: 22px;
 }
 
-.section-title h2 {
-    font-size: 21px;
+.section-heading h2 {
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: -.5px;
 }
 
-.section-title p {
-    color: #9994a9;
-    font-size: 11px;
-    margin-top: 6px;
-}
-
-.search-box {
-    width: 245px;
-    padding: 12px 15px;
-    background: white;
-    border: 1px solid #eae6f2;
-    border-radius: 11px;
-    outline: none;
-    font-family: inherit;
-    font-size: 11px;
-    transition: .2s;
-}
-
-.search-box:focus {
-    border-color: #9c83e7;
-    box-shadow: 0 0 0 3px #eee8ff;
+.topic-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple);
+    background: #eee9ff;
+    padding: 7px 12px;
+    border-radius: 20px;
 }
 
 /* CARDS */
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px;
 }
 
 .card {
-    position: relative;
-    overflow: hidden;
+    min-height: 225px;
+    background: #fff;
+    border: 1px solid #eeebf5;
+    border-radius: 17px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 205px;
-    padding: 21px;
-    border-radius: 17px;
-    background: white;
-    border: 1px solid #eeebf4;
     text-decoration: none;
-    color: inherit;
-    transition: .25s ease;
+    color: var(--dark);
+    transition: transform 0.25s, box-shadow 0.25s;
 }
 
 .card:hover {
-    transform: translateY(-6px);
-    border-color: #d7cafa;
-    box-shadow: 0 14px 28px #46327a12;
-}
-
-.card::after {
-    content: "";
-    position: absolute;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    right: -45px;
-    top: -45px;
-    opacity: .45;
-    transition: .3s;
-}
-
-.card:hover::after {
-    transform: scale(1.5);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px #29244212;
 }
 
 .art {
-    display: grid;
-    place-items: center;
     width: 48px;
     height: 48px;
-    border-radius: 14px;
-    font-size: 23px;
-    margin-bottom: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 25px;
+    margin-bottom: 20px;
 }
 
-.c-purple .art { background: #eee8ff; }
-.c-blue .art { background: #e6f1ff; }
-.c-pink .art { background: #ffebf2; }
-.c-green .art { background: #e6f7ee; }
-.c-orange .art { background: #fff0e3; }
-.c-yellow .art { background: #fff7dc; }
-
-.c-purple::after { background: #eee8ff; }
-.c-blue::after { background: #e6f1ff; }
-.c-pink::after { background: #ffebf2; }
-.c-green::after { background: #e6f7ee; }
-.c-orange::after { background: #fff0e3; }
-.c-yellow::after { background: #fff7dc; }
-
 .card h3 {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 800;
     margin-bottom: 9px;
-    color: #34304b;
 }
 
 .card p {
-    color: #918ba2;
-    font-size: 10px;
-    line-height: 1.8;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
 }
 
 .card-footer {
@@ -392,123 +231,135 @@ body {
     justify-content: space-between;
     align-items: center;
     border-top: 1px solid #f0edf5;
-    padding-top: 13px;
-    margin-top: 18px;
-}
-
-.card-footer span:first-child {
-    color: #9992ac;
+    padding-top: 15px;
+    margin-top: 20px;
+    color: #9993aa;
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .7px;
+    letter-spacing: 1px;
 }
 
 .card-footer span:last-child {
-    color: #795bd0;
-    font-size: 16px;
-    transition: .2s;
+    font-size: 17px;
+    color: var(--purple);
 }
 
-.card:hover .card-footer span:last-child {
-    transform: translate(3px, -3px);
+/* CARD COLORS */
+
+.c-purple .art {
+    background: #eee9ff;
+    color: #7657d5;
 }
 
-.empty {
+.c-blue .art {
+    background: #e7f2ff;
+    color: #4389d8;
+}
+
+.c-green .art {
+    background: #e4f8ef;
+    color: #31a878;
+}
+
+.c-orange .art {
+    background: #fff0e3;
+    color: #e99545;
+}
+
+.c-pink .art {
+    background: #ffeaf2;
+    color: #dc75a0;
+}
+
+.c-yellow .art {
+    background: #fff8dc;
+    color: #d7a52c;
+}
+
+.c-teal .art {
+    background: #e1f7f5;
+    color: #39aaa0;
+}
+
+.c-red .art {
+    background: #ffe9e9;
+    color: #df6868;
+}
+
+/* HIDE FILTERED CARDS */
+
+.card.hidden {
     display: none;
-    grid-column: 1 / -1;
-    padding: 50px 15px;
+}
+
+.no-results {
+    display: none;
     text-align: center;
-    color: #9992aa;
+    padding: 50px 20px;
+    color: var(--muted);
+    font-size: 14px;
     background: white;
     border-radius: 15px;
-    font-size: 13px;
+    border: 1px solid #eeebf5;
 }
 
-.footer {
-    margin-top: 40px;
-    padding: 18px 0;
-    border-top: 1px solid #eeebf4;
-    text-align: center;
-    color: #aaa5b6;
-    font-size: 10px;
+.no-results.show {
+    display: block;
 }
 
 /* RESPONSIVE */
 
-@media (max-width: 1100px) {
-    .cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 900px) {
+    .sidebar {
+        width: 220px;
     }
 
     .main {
-        padding: 28px;
+        padding: 32px 25px;
+    }
+
+    .main h1 {
+        font-size: 29px;
     }
 }
 
-@media (max-width: 700px) {
-    .app {
+@media (max-width: 650px) {
+    .layout {
         flex-direction: column;
     }
 
     .sidebar {
         width: 100%;
-        padding: 18px;
         border-right: none;
-        border-bottom: 1px solid #eeebf5;
+        border-bottom: 1px solid #eceaf3;
+        padding: 18px;
     }
 
     .logo {
-        margin-bottom: 20px;
+        margin-bottom: 18px;
     }
 
-    .nav-heading {
-        display: none;
+    .sidebar h4 {
+        margin-bottom: 10px;
     }
 
-    .nav-btn {
+    .filter-btn {
         display: inline-flex;
         width: auto;
-        margin-bottom: 0;
-        margin-right: 4px;
-        padding: 11px;
-        font-size: 11px;
-    }
-
-    .sidebar-note {
-        display: none;
+        margin-right: 5px;
+        padding: 10px 12px;
     }
 
     .main {
-        padding: 20px 16px;
+        padding: 28px 18px;
     }
 
-    .hero {
-        padding: 29px 23px;
-    }
-
-    .hero h1 {
-        font-size: 25px;
-    }
-
-    .hero p {
-        font-size: 11px;
-    }
-
-    .section-top {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .search-box {
-        width: 100%;
+    .main h1 {
+        font-size: 27px;
     }
 
     .cards {
         grid-template-columns: 1fr;
-    }
-
-    .top-tag {
-        font-size: 9px;
     }
 }
 </style>
@@ -516,39 +367,27 @@ body {
 
 <body>
 
-<div class="app">
+<div class="layout">
 
     <!-- SIDEBAR -->
 
     <aside class="sidebar">
 
-        <div class="logo">
-            <div class="logo-icon">📘</div>
-            <div>
-                <h2>Python Hub</h2>
-                <p>INTERACTIVE LEARNING</p>
-            </div>
-        </div>
+        <div class="logo">Python<span>Hub.</span></div>
 
-        <div class="nav-heading">LEARNING MENU</div>
+        <h4>EXPLORE TOPICS</h4>
 
-        <button class="nav-btn active" data-filter="all">
-            <span>▦</span> All Topics
+        <button class="filter-btn active" data-filter="all">
+            <span>◈</span> All Topics
         </button>
 
-        <button class="nav-btn" data-filter="basics">
-            <span>💻</span> Python Basics
+        <button class="filter-btn" data-filter="basics">
+            <span>⌘</span> Python Basics
         </button>
 
-        <button class="nav-btn" data-filter="libraries">
-            <span>📚</span> Libraries
+        <button class="filter-btn" data-filter="libraries">
+            <span>▦</span> Libraries
         </button>
-
-        <div class="sidebar-note">
-            <div class="note-icon">💡</div>
-            <h4>Keep Learning!</h4>
-            <p>Explore concepts visually and build your Python knowledge step by step.</p>
-        </div>
 
     </aside>
 
@@ -556,365 +395,394 @@ body {
 
     <main class="main">
 
-        <div class="topbar">
-            <p class="breadcrumb">Home / Learning Dashboard</p>
+        <div class="top-label">PYTHON LEARNING HUB</div>
 
-            <div class="top-tag">
-                <span class="status-dot"></span>
-                PYTHON LEARNING
-            </div>
+        <h1>Explore Python Topics</h1>
+
+        <p class="subtitle">
+            Learn Python programming through interactive visual explanations.
+            Explore concepts, understand how they work, and build your programming skills.
+        </p>
+
+        <!-- SEARCH -->
+
+        <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search Python topics..."
+            >
         </div>
 
-        <!-- HERO SECTION -->
+        <!-- TOPIC HEADING -->
 
-        <section class="hero">
-            <div class="hero-content">
+        <div class="section-heading">
+            <h2>Learning Topics</h2>
+            <span class="topic-count" id="topicCount">17 Topics</span>
+        </div>
 
-                <div class="hero-label">
-                    WELCOME TO YOUR LEARNING SPACE
+        <!-- CARDS -->
+
+        <div class="cards" id="cardsContainer">
+
+            <!-- PYTHON INTRODUCTION -->
+
+            <a href="Python_introduction.html"
+               class="card c-purple"
+               data-category="basics"
+               data-name="python introduction">
+                <div>
+                    <div class="art">🐍</div>
+                    <h3>Python Introduction</h3>
+                    <p>Understand Python, its features, applications and how Python code works.</p>
                 </div>
-
-                <h1>Explore Python,<br>One Concept at a Time.</h1>
-
-                <p>
-                    Discover Python programming through interactive
-                    visual explanations. Understand concepts, explore
-                    examples and make learning easier.
-                </p>
-
-                <div class="hero-bottom">
-                    <div class="hero-pill">✦ Visual Learning</div>
-                    <div class="hero-pill">✦ Easy Concepts</div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
                 </div>
+            </a>
 
-            </div>
-        </section>
+            <!-- VARIABLES -->
 
-        <!-- TOPICS -->
-
-        <section>
-
-            <div class="section-top">
-
-                <div class="section-title">
-                    <h2>Explore Topics</h2>
-                    <p>Choose a topic to start learning.</p>
+            <a href="python_variables.html"
+               class="card c-blue"
+               data-category="basics"
+               data-name="python variables">
+                <div>
+                    <div class="art">📦</div>
+                    <h3>Python Variables</h3>
+                    <p>Learn how variables store and manage information in Python.</p>
                 </div>
-
-                <input
-                    type="text"
-                    class="search-box"
-                    id="searchInput"
-                    placeholder="⌕  Search topics..."
-                >
-
-            </div>
-
-            <div class="cards" id="topicCards">
-
-                <!-- PYTHON BASICS -->
-
-                <a href="Python_introduction.html"
-                   class="card c-purple"
-                   data-category="basics"
-                   data-name="python introduction">
-                    <div>
-                        <div class="art">📖</div>
-                        <h3>Python Introduction</h3>
-                        <p>Learn what Python is and understand its basic concepts.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON VARIABLES -->
-
-                <a href="python_variables.html"
-                   class="card c-yellow"
-                   data-category="basics"
-                   data-name="python variables">
-                    <div>
-                        <div class="art">📦</div>
-                        <h3>Python Variables</h3>
-                        <p>Learn how variables store and represent data in Python.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON STRINGS -->
-
-                <a href="python_strings.html"
-                   class="card c-pink"
-                   data-category="basics"
-                   data-name="python strings">
-                    <div>
-                        <div class="art">🔤</div>
-                        <h3>Python Strings</h3>
-                        <p>Explore string characters, indexing, slicing and string operations.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON CONDITIONS -->
-
-                <a href="python_conditions.html"
-                   class="card c-blue"
-                   data-category="basics"
-                   data-name="python conditions">
-                    <div>
-                        <div class="art">🔀</div>
-                        <h3>Python Conditions</h3>
-                        <p>Understand if, elif and else statements.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON LOOPS -->
-
-                <a href="python_loops.html"
-                   class="card c-green"
-                   data-category="basics"
-                   data-name="python loops">
-                    <div>
-                        <div class="art">🔁</div>
-                        <h3>Python Loops</h3>
-                        <p>Explore for loops and while loops with examples.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON FUNCTIONS -->
-
-                <a href="python_functions.html"
-                   class="card c-pink"
-                   data-category="basics"
-                   data-name="python functions">
-                    <div>
-                        <div class="art">⚙️</div>
-                        <h3>Python Functions</h3>
-                        <p>Learn how functions work and organize reusable code.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON DATA TYPES -->
-
-                <a href="python_data_types.html"
-                   class="card c-orange"
-                   data-category="basics"
-                   data-name="python data types">
-                    <div>
-                        <div class="art">🔤</div>
-                        <h3>Python Data Types</h3>
-                        <p>Understand different Python data types through interactive visual explanations.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON OPERATORS -->
-
-                <a href="python_operators.html"
-                   class="card c-purple"
-                   data-category="basics"
-                   data-name="python operators">
-                    <div>
-                        <div class="art">➗</div>
-                        <h3>Python Operators</h3>
-                        <p>Explore arithmetic, comparison, logical, assignment and other Python operators with interactive examples.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON FILE HANDLING -->
-
-                <a href="python_file_handling.html"
-                   class="card c-green"
-                   data-category="basics"
-                   data-name="python file handling">
-                    <div>
-                        <div class="art">📁</div>
-                        <h3>Python File Handling</h3>
-                        <p>Learn how to open, read, write, append and close files in Python.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- DATA STRUCTURE -->
-
-                <a href="data_structure.html"
-                   class="card c-yellow"
-                   data-category="basics"
-                   data-name="data structure">
-                    <div>
-                        <div class="art">🗂️</div>
-                        <h3>Data Structure</h3>
-                        <p>Explore how data is organized and stored using different data structures.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>PYTHON BASICS</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <!-- PYTHON LIBRARIES -->
-
-                <a href="numpy.html"
-                   class="card c-blue"
-                   data-category="libraries"
-                   data-name="numpy">
-                    <div>
-                        <div class="art">🔢</div>
-                        <h3>NumPy</h3>
-                        <p>Explore arrays, matrices and numerical computing.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>LIBRARY</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <a href="pandas.html"
-                   class="card c-green"
-                   data-category="libraries"
-                   data-name="pandas">
-                    <div>
-                        <div class="art">📊</div>
-                        <h3>Pandas</h3>
-                        <p>Learn data manipulation and data analysis.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>LIBRARY</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <a href="matplotlib.html"
-                   class="card c-orange"
-                   data-category="libraries"
-                   data-name="matplotlib">
-                    <div>
-                        <div class="art">📈</div>
-                        <h3>Matplotlib</h3>
-                        <p>Create graphs and visualize data in Python.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>LIBRARY</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <a href="seaborn.html"
-                   class="card c-yellow"
-                   data-category="libraries"
-                   data-name="seaborn">
-                    <div>
-                        <div class="art">🎨</div>
-                        <h3>Seaborn</h3>
-                        <p>Create attractive statistical data visualizations.</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>LIBRARY</span>
-                        <span>↗</span>
-                    </div>
-                </a>
-
-                <div class="empty" id="emptyMessage">
-                    No matching topics found. Try another search.
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
                 </div>
+            </a>
 
-            </div>
+            <!-- STRINGS -->
 
-        </section>
+            <a href="python_strings.html"
+               class="card c-green"
+               data-category="basics"
+               data-name="python strings">
+                <div>
+                    <div class="art">🔤</div>
+                    <h3>Python Strings</h3>
+                    <p>Explore string creation, indexing, slicing and common string operations.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
 
-        <div class="footer">
-            Python Learning Hub &nbsp;·&nbsp; Learn. Explore. Understand.
+            <!-- CONDITIONS -->
+
+            <a href="python_conditions.html"
+               class="card c-orange"
+               data-category="basics"
+               data-name="python conditions">
+                <div>
+                    <div class="art">🔀</div>
+                    <h3>Python Conditions</h3>
+                    <p>Understand if, elif and else statements to make decisions in Python.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- LOOPS -->
+
+            <a href="python_loops.html"
+               class="card c-pink"
+               data-category="basics"
+               data-name="python loops">
+                <div>
+                    <div class="art">🔁</div>
+                    <h3>Python Loops</h3>
+                    <p>Learn for loops, while loops, break and continue through visual examples.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- FUNCTIONS -->
+
+            <a href="python_functions.html"
+               class="card c-yellow"
+               data-category="basics"
+               data-name="python functions">
+                <div>
+                    <div class="art">⚙️</div>
+                    <h3>Python Functions</h3>
+                    <p>Understand how to create, call and use reusable Python functions.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- DATA TYPES -->
+
+            <a href="python_data_types.html"
+               class="card c-teal"
+               data-category="basics"
+               data-name="python data types">
+                <div>
+                    <div class="art">🧩</div>
+                    <h3>Python Data Types</h3>
+                    <p>Explore integers, floats, strings, booleans and other Python data types.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- OPERATORS -->
+
+            <a href="python_operators.html"
+               class="card c-purple"
+               data-category="basics"
+               data-name="python operators">
+                <div>
+                    <div class="art">➕</div>
+                    <h3>Python Operators</h3>
+                    <p>Learn arithmetic, comparison, logical and assignment operators.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- FILE HANDLING -->
+
+            <a href="file_handling.html"
+               class="card c-blue"
+               data-category="basics"
+               data-name="python file handling">
+                <div>
+                    <div class="art">📁</div>
+                    <h3>File Handling</h3>
+                    <p>Learn how to create, read, write and manage files using Python.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- PYTHON MODULES -->
+
+            <a href="python_modules.html"
+               class="card c-green"
+               data-category="basics"
+               data-name="python modules packages">
+                <div>
+                    <div class="art">🧰</div>
+                    <h3>Python Modules & Packages</h3>
+                    <p>Understand modules, packages, imports and code organization in Python.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- PYTHON OOP -->
+
+            <a href="python_oop.html"
+               class="card c-orange"
+               data-category="basics"
+               data-name="python oop object oriented programming">
+                <div>
+                    <div class="art">🏗️</div>
+                    <h3>Python OOP</h3>
+                    <p>Learn classes, objects, inheritance, encapsulation and polymorphism.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- PYTHON EXCEPTION HANDLING -->
+
+            <a href="exception_handling.html"
+               class="card c-orange"
+               data-category="basics"
+               data-name="python exception handling">
+                <div>
+                    <div class="art">⚠️</div>
+                    <h3>Exception Handling</h3>
+                    <p>Learn how to handle errors using try, except, else and finally statements.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- DATA STRUCTURE -->
+
+            <a href="data_structure.html"
+               class="card c-pink"
+               data-category="basics"
+               data-name="python data structure">
+                <div>
+                    <div class="art">🗂️</div>
+                    <h3>Python Data Structures</h3>
+                    <p>Understand lists, tuples, sets and dictionaries in Python.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON BASICS</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- NUMPY -->
+
+            <a href="numpy.html"
+               class="card c-purple"
+               data-category="libraries"
+               data-name="numpy">
+                <div>
+                    <div class="art">🔢</div>
+                    <h3>NumPy</h3>
+                    <p>Explore numerical computing, arrays and mathematical operations with NumPy.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON LIBRARY</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- PANDAS -->
+
+            <a href="pandas.html"
+               class="card c-blue"
+               data-category="libraries"
+               data-name="pandas">
+                <div>
+                    <div class="art">🐼</div>
+                    <h3>Pandas</h3>
+                    <p>Learn data manipulation, DataFrames and data analysis using Pandas.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON LIBRARY</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- MATPLOTLIB -->
+
+            <a href="matplotlib.html"
+               class="card c-green"
+               data-category="libraries"
+               data-name="matplotlib">
+                <div>
+                    <div class="art">📊</div>
+                    <h3>Matplotlib</h3>
+                    <p>Create charts, graphs and data visualizations using Matplotlib.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON LIBRARY</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+            <!-- SEABORN -->
+
+            <a href="seaborn.html"
+               class="card c-orange"
+               data-category="libraries"
+               data-name="seaborn">
+                <div>
+                    <div class="art">📈</div>
+                    <h3>Seaborn</h3>
+                    <p>Create attractive statistical visualizations and informative graphs.</p>
+                </div>
+                <div class="card-footer">
+                    <span>PYTHON LIBRARY</span>
+                    <span>↗</span>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="no-results" id="noResults">
+            No matching topics found. Try another search.
         </div>
 
     </main>
+
 </div>
 
 <script>
+const filterButtons = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.card');
+const searchInput = document.getElementById('searchInput');
+const topicCount = document.getElementById('topicCount');
+const noResults = document.getElementById('noResults');
 
-const filterButtons = document.querySelectorAll(".nav-btn");
-const cards = document.querySelectorAll(".card");
-const searchInput = document.getElementById("searchInput");
-const emptyMessage = document.getElementById("emptyMessage");
+let activeFilter = 'all';
 
-let currentFilter = "all";
-
-function filterTopics() {
-
-    const searchText = searchInput.value.toLowerCase().trim();
+function filterCards() {
+    const searchValue = searchInput.value.toLowerCase().trim();
     let visibleCount = 0;
 
     cards.forEach(card => {
-
         const category = card.dataset.category;
-        const name = card.dataset.name;
+        const name = card.dataset.name.toLowerCase();
+        const title = card.querySelector('h3').textContent.toLowerCase();
+        const description = card.querySelector('p').textContent.toLowerCase();
 
         const matchesCategory =
-            currentFilter === "all" || category === currentFilter;
+            activeFilter === 'all' || category === activeFilter;
 
-        const matchesSearch = name.includes(searchText);
+        const matchesSearch =
+            name.includes(searchValue) ||
+            title.includes(searchValue) ||
+            description.includes(searchValue);
 
         if (matchesCategory && matchesSearch) {
-            card.style.display = "flex";
+            card.classList.remove('hidden');
             visibleCount++;
         } else {
-            card.style.display = "none";
+            card.classList.add('hidden');
         }
-
     });
 
-    emptyMessage.style.display =
-        visibleCount === 0 ? "block" : "none";
+    topicCount.textContent = visibleCount + ' Topics';
+
+    if (visibleCount === 0) {
+        noResults.classList.add('show');
+    } else {
+        noResults.classList.remove('show');
+    }
 }
 
 filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        filterButtons.forEach(btn => btn.classList.remove('active'));
 
-    button.addEventListener("click", () => {
+        button.classList.add('active');
+        activeFilter = button.dataset.filter;
 
-        filterButtons.forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-        currentFilter = button.dataset.filter;
-
-        filterTopics();
-
+        filterCards();
     });
-
 });
 
-searchInput.addEventListener("input", filterTopics);
+searchInput.addEventListener('input', filterCards);
 
+filterCards();
 </script>
 
 </body>
