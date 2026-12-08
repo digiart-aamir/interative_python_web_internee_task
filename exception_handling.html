@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PythonLab | Exception Handling</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--purple:#7656d6;--dark:#28213f;--light:#f5f2ff;--border:#e6e0f2}
+body{font-family:Segoe UI,Arial,sans-serif;background:var(--light);color:var(--dark)}
+header{background:linear-gradient(120deg,#302054,#7958d8);color:white;padding:38px 7%}
+header small{letter-spacing:3px;color:#ded3ff;font-weight:bold}
+header h1{font-size:clamp(30px,5vw,44px);margin:12px 0}
+header p{max-width:780px;color:#eee8ff;line-height:1.8}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.pills span{border:1px solid #ffffff55;background:#ffffff20;padding:7px 12px;border-radius:25px;font-size:12px}
+.layout{max-width:1250px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px}
+.sidebar,.content{background:white;border:1px solid var(--border);border-radius:16px}
+.sidebar{padding:17px;height:fit-content;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.sidehead{font-size:12px;color:#918aa4;letter-spacing:1.5px;font-weight:bold;margin:5px 8px 13px}
+.sidebar button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:9px;margin:4px 0;cursor:pointer;color:#51496c;font-size:13px}
+.sidebar button:hover,.sidebar button.active{background:#eee8ff;color:var(--purple);font-weight:bold}
+.content{padding:clamp(18px,3vw,32px);min-height:700px;overflow:hidden}
+.tag{color:var(--purple);font-size:12px;letter-spacing:2px;font-weight:bold}
+h2{font-size:29px;margin:8px 0 12px}
+h3{margin:20px 0 10px;font-size:18px}
+p{color:#69647d;line-height:1.8;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:#faf9ff;border:1px solid var(--border);padding:17px;border-radius:13px}
+.card h3{margin:0 0 8px}.card p{font-size:14px}
+pre{background:#211d35;color:#e7e1ff;padding:18px;border-radius:12px;overflow-x:auto;margin:14px 0;line-height:1.8;font-size:13px;font-family:Consolas,monospace}
+.note{background:#f0ebff;border-left:4px solid var(--purple);padding:14px 16px;margin:19px 0;border-radius:8px;color:#55447f;line-height:1.7}
+.diagram{background:#faf9ff;border:1px solid var(--border);border-radius:14px;padding:19px;margin:18px 0;overflow-x:auto}
+.diagram-title{font-size:12px;color:#817994;font-weight:bold;letter-spacing:1px;margin-bottom:14px}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.node{padding:12px 15px;background:#eee8ff;border:2px solid #c8b9f3;border-radius:10px;text-align:center;font-size:13px;font-weight:bold;min-width:100px}
+.node.green{background:#e5f8ef;border-color:#91d3b1}
+.node.orange{background:#fff4df;border-color:#e8c78e}
+.node.red{background:#fff0f2;border-color:#e9a6b1}
+.arrow{color:var(--purple);font-size:22px;font-weight:bold}
+.tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.tree-row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;width:100%}
+.tree-box{background:#eee8ff;border:2px solid #c8b9f3;border-radius:10px;padding:13px 18px;text-align:center;min-width:125px;font-weight:bold;font-size:13px}
+.tree-box.child{background:#e7f8f0;border-color:#91d3b1}
+.action{background:var(--purple);color:white;border:0;padding:11px 18px;border-radius:9px;cursor:pointer;font-weight:bold;margin:8px 5px 8px 0}
+.action:hover{background:#5d3eb5}
+input,select{padding:11px;border:1px solid #d9d0ed;border-radius:8px;font-size:14px;margin:8px 5px 8px 0;max-width:100%}
+.output{background:#211d35;color:#b9f4d4;padding:17px;border-radius:10px;min-height:60px;white-space:pre-wrap;margin-top:12px;font-family:Consolas,monospace;line-height:1.7}
+.quiz{border:1px solid var(--border);padding:16px;border-radius:12px;margin:14px 0}
+.quiz label{display:block;margin:10px 0;cursor:pointer;color:#625b77}
+.result{margin-top:15px;font-weight:bold}
+footer{text-align:center;padding:24px;color:#89829e;font-size:13px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.grid,.grid.three{grid-template-columns:1fr}}
+@media(max-width:450px){.flow{flex-direction:column}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+
+<body>
+
+<header>
+<small>PYTHONLAB · INTERACTIVE EXPLAINER</small>
+<h1>Exception Handling in Python</h1>
+<p>Learn how Python manages runtime errors using try, except, else, finally and raise — with diagrams, flowcharts, examples and interactive practice.</p>
+<div class="pills">
+<span>11 Learning Sections</span>
+<span>Visual Flowcharts</span>
+<span>Interactive Lab</span>
+<span>Knowledge Quiz</span>
+</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+<div class="sidehead">LEARNING PATH</div>
+<button class="active" data-page="intro">01 · Introduction</button>
+<button data-page="errors">02 · Types of Errors</button>
+<button data-page="tryexcept">03 · try and except</button>
+<button data-page="multiple">04 · Multiple Exceptions</button>
+<button data-page="else">05 · else Block</button>
+<button data-page="finally">06 · finally Block</button>
+<button data-page="raise">07 · raise Keyword</button>
+<button data-page="custom">08 · Custom Exceptions</button>
+<button data-page="flow">09 · Flowcharts & Diagrams</button>
+<button data-page="lab">10 · Interactive Lab</button>
+<button data-page="quiz">11 · Quick Quiz</button>
+</aside>
+
+<main class="content" id="content"></main>
+</div>
+
+<footer>PYTHONLAB · Learn Python Step by Step</footer>
+
+<script>
+
+const pages = {
+
+intro:`
+<div class="tag">01 · GETTING STARTED</div>
+<h2>What is Exception Handling?</h2>
+
+<p>Exception handling is a way to manage runtime errors so a program can respond gracefully instead of stopping unexpectedly.</p>
+
+<div class="grid">
+<div class="card"><h3>⚠️ Exception</h3><p>An event that interrupts the normal flow of a program while it is running.</p></div>
+<div class="card"><h3>🛠️ Exception Handling</h3><p>Code that detects and handles an exception using Python control structures.</p></div>
+</div>
+
+<div class="diagram">
+<div class="diagram-title">BASIC IDEA</div>
+<div class="flow">
+<div class="node">Run Program</div>
+<div class="arrow">→</div>
+<div class="node orange">Error occurs?</div>
+<div class="arrow">→</div>
+<div class="node green">Handle the error</div>
+</div>
+</div>
+
+<h3>Why is it useful?</h3>
+<div class="grid three">
+<div class="card"><h3>Reliability</h3><p>Respond to expected runtime problems.</p></div>
+<div class="card"><h3>Clear Messages</h3><p>Show understandable information to users.</p></div>
+<div class="card"><h3>Control</h3><p>Choose what happens after an exception.</p></div>
+</div>
+
+<h3>Simple Example</h3>
+<pre>
+try:
+    number = int("hello")
+except ValueError:
+    print("Please enter a valid number")
+</pre>
+<pre>
+Output:
+Please enter a valid number
+</pre>
+<div class="note">Exception handling manages runtime exceptions. It does not automatically fix every bug.</div>
+`,
+
+errors:`
+<div class="tag">02 · UNDERSTANDING ERRORS</div>
+<h2>Types of Errors</h2>
+<p>Syntax errors are found when Python checks the code. Exceptions occur while the program is executing.</p>
+
+<div class="grid">
+<div class="card"><h3>SyntaxError</h3><p>Code does not follow Python grammar.</p>
+<pre>if x > 5
+    print(x)</pre></div>
+
+<div class="card"><h3>ZeroDivisionError</h3><p>Division by zero is attempted.</p>
+<pre>answer = 10 / 0</pre></div>
+
+<div class="card"><h3>ValueError</h3><p>A value is unsuitable for an operation.</p>
+<pre>int("hello")</pre></div>
+
+<div class="card"><h3>TypeError</h3><p>An operation uses an inappropriate type.</p>
+<pre>"Age: " + 18</pre></div>
+
+<div class="card"><h3>IndexError</h3><p>A sequence index is outside its valid range.</p>
+<pre>items = [1, 2]
+print(items[5])</pre></div>
+
+<div class="card"><h3>KeyError</h3><p>A dictionary key does not exist.</p>
+<pre>person = {"name":"Ali"}
+print(person["age"])</pre></div>
+</div>
+
+<div class="note">A try/except block cannot catch a syntax error in the same code before that code is parsed.</div>
+`,
+
+tryexcept:`
+<div class="tag">03 · BASIC STRUCTURE</div>
+<h2>try and except</h2>
+<p>Put code that may raise an exception inside try. Use except to define what happens if a matching exception occurs.</p>
+
+<div class="diagram">
+<div class="diagram-title">TRY / EXCEPT FLOWCHART</div>
+<div class="flow">
+<div class="node">Start</div><div class="arrow">→</div>
+<div class="node">try block</div><div class="arrow">→</div>
+<div class="node orange">Exception?</div>
+</div>
+<div class="flow">
+<div class="node green">No: Continue</div>
+<div class="node red">Yes: except block</div>
+</div>
+</div>
+
+<pre>
+try:
+    number = int(input("Enter a number: "))
+    result = 10 / number
+    print(result)
+
+except ValueError:
+    print("Please enter a valid integer")
+
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+</pre>
+
+<h3>Example Output</h3>
+<pre>
+Enter a number: 0
+Cannot divide by zero
+</pre>
+
+<div class="note">Only a matching except block handles the exception.</div>
+`,
+
+multiple:`
+<div class="tag">04 · DIFFERENT ERROR CASES</div>
+<h2>Multiple except Blocks</h2>
+<p>One try block can have multiple except blocks to handle different exception types separately.</p>
+
+<div class="diagram">
+<div class="diagram-title">MULTIPLE EXCEPTIONS</div>
+<div class="flow">
+<div class="node">try block</div><div class="arrow">→</div>
+<div class="node orange">Exception type</div>
+</div>
+<div class="flow">
+<div class="node red">ValueError</div>
+<div class="node red">ZeroDivisionError</div>
+<div class="node red">TypeError</div>
+</div>
+<div class="flow">
+<div class="node green">Handler 1</div>
+<div class="node green">Handler 2</div>
+<div class="node green">Handler 3</div>
+</div>
+</div>
+
+<pre>
+try:
+    value = int(input("Enter a number: "))
+    answer = 100 / value
+    print(answer)
+
+except ValueError:
+    print("Invalid number")
+
+except ZeroDivisionError:
+    print("Division by zero is not allowed")
+
+except TypeError:
+    print("Wrong data type")
+</pre>
+
+<h3>One Handler for Several Exceptions</h3>
+<pre>
+try:
+    value = int("abc")
+except (ValueError, TypeError):
+    print("Input conversion problem")
+</pre>
+<div class="note">Place specific exception handlers before broad handlers such as except Exception.</div>
+`,
+
+else:`
+<div class="tag">05 · SUCCESSFUL EXECUTION</div>
+<h2>The else Block</h2>
+<p>The else block runs only when the try block completes without raising an exception.</p>
+
+<div class="diagram">
+<div class="diagram-title">ELSE BLOCK FLOWCHART</div>
+<div class="flow">
+<div class="node">try block</div><div class="arrow">→</div>
+<div class="node orange">Exception raised?</div>
+</div>
+<div class="flow">
+<div class="node green">No → else block</div>
+<div class="node red">Yes → except block</div>
+</div>
+</div>
+
+<pre>
+try:
+    number = int("25")
+except ValueError:
+    print("Invalid input")
+else:
+    print("Conversion successful")
+    print(number)
+</pre>
+
+<pre>
+Output:
+Conversion successful
+25
+</pre>
+<div class="note">Use else for code that should run only when the try block succeeds.</div>
+`,
+
+finally:`
+<div class="tag">06 · CLEANUP CODE</div>
+<h2>The finally Block</h2>
+<p>The finally block runs as control leaves the try statement, whether an exception occurred or not. It is commonly used for cleanup actions.</p>
+
+<div class="diagram">
+<div class="diagram-title">FINALLY FLOWCHART</div>
+<div class="flow">
+<div class="node">try block</div><div class="arrow">→</div>
+<div class="node orange">except if needed</div><div class="arrow">→</div>
+<div class="node green">finally block</div>
+</div>
+</div>
+
+<pre>
+try:
+    file = open("sample.txt", "r")
+    content = file.read()
+    print(content)
+
+except FileNotFoundError:
+    print("File was not found")
+
+finally:
+    print("Execution finished")
+</pre>
+
+<pre>
+Output if file is missing:
+File was not found
+Execution finished
+</pre>
+
+<div class="note">For file handling, a with open(...) statement is usually preferred because it closes the file automatically.</div>
+`,
+
+raise:`
+<div class="tag">07 · RAISING EXCEPTIONS</div>
+<h2>The raise Keyword</h2>
+<p>The raise keyword lets a programmer deliberately raise an exception when a condition is not acceptable.</p>
+
+<div class="diagram">
+<div class="diagram-title">RAISE KEYWORD FLOW</div>
+<div class="flow">
+<div class="node">Check condition</div><div class="arrow">→</div>
+<div class="node orange">Invalid?</div><div class="arrow">→</div>
+<div class="node red">raise exception</div>
+</div>
+</div>
+
+<pre>
+age = -2
+
+try:
+    if age < 0:
+        raise ValueError("Age cannot be negative")
+    print("Age:", age)
+
+except ValueError as error:
+    print("Error:", error)
+</pre>
+
+<pre>
+Output:
+Error: Age cannot be negative
+</pre>
+<div class="note">Raise a suitable exception type and provide a clear message describing the problem.</div>
+`,
+
+custom:`
+<div class="tag">08 · CUSTOM EXCEPTIONS</div>
+<h2>Creating Custom Exceptions</h2>
+<p>Define your own exception class by inheriting from Exception. This is useful when your program needs to describe a specific application problem.</p>
+
+<div class="diagram">
+<div class="diagram-title">CUSTOM EXCEPTION STRUCTURE</div>
+<div class="tree">
+<div class="tree-row"><div class="tree-box">Exception</div></div>
+<div style="font-size:24px;color:#7656d6">↓</div>
+<div class="tree-row"><div class="tree-box child">InvalidAgeError</div></div>
+<div style="font-size:24px;color:#7656d6">↓</div>
+<div class="tree-row"><div class="tree-box">raise InvalidAgeError</div></div>
+</div>
+</div>
+
+<pre>
+class InvalidAgeError(Exception):
+    pass
+
+age = 15
+
+try:
+    if age < 18:
+        raise InvalidAgeError("Age must be 18 or above")
+
+except InvalidAgeError as error:
+    print("Error:", error)
+</pre>
+
+<pre>
+Output:
+Error: Age must be 18 or above
+</pre>
+<div class="note">Custom exception class names commonly end in Error and inherit from Exception or a suitable subclass.</div>
+`,
+
+flow:`
+<div class="tag">09 · VISUAL LEARNING</div>
+<h2>Exception Handling Flowcharts</h2>
+<p>Explore the order in which Python runs exception-handling blocks.</p>
+
+<h3>1. Complete try / except / else / finally Flow</h3>
+<div class="diagram">
+<div class="diagram-title">FULL CONTROL FLOW</div>
+<div class="flow">
+<div class="node">Start</div><div class="arrow">→</div>
+<div class="node">try block</div><div class="arrow">→</div>
+<div class="node orange">Exception?</div>
+</div>
+<div class="flow">
+<div class="node green">No exception</div><div class="arrow">→</div>
+<div class="node green">else block</div>
+</div>
+<div class="flow">
+<div class="node red">Exception</div><div class="arrow">→</div>
+<div class="node red">Matching except</div>
+</div>
+<div class="flow">
+<div class="node">Both paths continue</div><div class="arrow">→</div>
+<div class="node orange">finally block</div><div class="arrow">→</div>
+<div class="node">Continue</div>
+</div>
+</div>
+
+<h3>2. Exception Handling Structure</h3>
+<div class="diagram">
+<div class="tree">
+<div class="tree-row"><div class="tree-box">try</div></div>
+<div style="font-size:24px;color:#7656d6">↓</div>
+<div class="tree-row">
+<div class="tree-box child">except</div>
+<div class="tree-box child">else</div>
+<div class="tree-box child">finally</div>
+</div>
+</div>
+</div>
+
+<h3>3. Common Exception Types</h3>
+<div class="grid three">
+<div class="card"><h3>ValueError</h3><p>Unsuitable value</p></div>
+<div class="card"><h3>TypeError</h3><p>Incompatible type</p></div>
+<div class="card"><h3>ZeroDivisionError</h3><p>Division by zero</p></div>
+<div class="card"><h3>IndexError</h3><p>Invalid sequence index</p></div>
+<div class="card"><h3>KeyError</h3><p>Missing dictionary key</p></div>
+<div class="card"><h3>FileNotFoundError</h3><p>File does not exist</p></div>
+</div>
+
+<div class="note">The finally block normally runs as control exits the try statement. Abrupt process termination can prevent it from running.</div>
+`,
+
+lab:`
+<div class="tag">10 · INTERACTIVE LAB</div>
+<h2>Exception Handling Simulator</h2>
+<p>Enter a value and choose a scenario. This browser simulation demonstrates how common Python exceptions are handled.</p>
+
+<div class="diagram">
+<div class="diagram-title">TRY YOUR INPUT</div>
+
+<label>Enter a number or text</label><br>
+<input id="demoValue" type="text" placeholder="Example: 10"><br>
+
+<label>Choose operation</label><br>
+<select id="demoMode">
+<option value="divide">100 divided by your number</option>
+<option value="convert">Convert input to integer</option>
+</select><br>
+
+<button class="action" onclick="runDemo()">Run Simulation</button>
+<div class="output" id="demoOutput">Waiting for your input...</div>
+</div>
+
+<h3>Python Code Pattern</h3>
+<pre>
+try:
+    number = int(input("Enter a number: "))
+    result = 100 / number
+    print(result)
+
+except ValueError:
+    print("Enter a valid integer")
+
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+
+else:
+    print("Operation successful")
+
+finally:
+    print("Program finished")
+</pre>
+
+<div class="note">This is a JavaScript-based browser simulation. It does not execute Python code in the browser.</div>
+`,
+
+quiz:`
+<div class="tag">11 · TEST YOUR KNOWLEDGE</div>
+<h2>Exception Handling Quiz</h2>
+<p>Choose one answer for each question, then check your score.</p>
+
+<div class="quiz"><b>1. Which keyword starts an exception-handling block?</b>
+<label><input type="radio" name="q1" value="a"> try</label>
+<label><input type="radio" name="q1" value="b"> check</label>
+<label><input type="radio" name="q1" value="c"> error</label></div>
+
+<div class="quiz"><b>2. Which block handles a matching exception?</b>
+<label><input type="radio" name="q2" value="a"> else</label>
+<label><input type="radio" name="q2" value="b"> except</label>
+<label><input type="radio" name="q2" value="c"> finally</label></div>
+
+<div class="quiz"><b>3. When does else run?</b>
+<label><input type="radio" name="q3" value="a"> When try completes without an exception</label>
+<label><input type="radio" name="q3" value="b"> Before try</label>
+<label><input type="radio" name="q3" value="c"> Only when an exception occurs</label></div>
+
+<div class="quiz"><b>4. Which block is commonly used for cleanup?</b>
+<label><input type="radio" name="q4" value="a"> try</label>
+<label><input type="radio" name="q4" value="b"> raise</label>
+<label><input type="radio" name="q4" value="c"> finally</label></div>
+
+<div class="quiz"><b>5. Which keyword deliberately raises an exception?</b>
+<label><input type="radio" name="q5" value="a"> raise</label>
+<label><input type="radio" name="q5" value="b"> except</label>
+<label><input type="radio" name="q5" value="c"> else</label></div>
+
+<div class="quiz"><b>6. Which exception can occur when dividing by zero?</b>
+<label><input type="radio" name="q6" value="a"> IndexError</label>
+<label><input type="radio" name="q6" value="b"> ZeroDivisionError</label>
+<label><input type="radio" name="q6" value="c"> KeyError</label></div>
+
+<button class="action" onclick="checkQuiz()">Check My Answers</button>
+<div class="result" id="quizResult"></div>
+`
+};
+
+
+/* NAVIGATION */
+
+function showPage(page,button){
+    document.getElementById("content").innerHTML=pages[page];
+
+    document.querySelectorAll(".sidebar button").forEach(btn=>{
+        btn.classList.remove("active");
+    });
+
+    if(button) button.classList.add("active");
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".sidebar button").forEach(button=>{
+    button.addEventListener("click",function(){
+        showPage(this.dataset.page,this);
+    });
+});
+
+
+/* INTERACTIVE SIMULATOR */
+
+function runDemo(){
+
+    const value=document.getElementById("demoValue").value.trim();
+    const mode=document.getElementById("demoMode").value;
+    const output=document.getElementById("demoOutput");
+
+    const integerPattern=/^[+-]?\d+$/;
+    let message="";
+
+    if(value===""){
+        message="ValueError: Please enter a value.";
+    }
+    else if(mode==="convert"){
+        if(!integerPattern.test(value)){
+            message="ValueError: Input is not a valid integer.";
+        }else{
+            message="Conversion successful!\nInteger value: "+parseInt(value,10);
+        }
+    }
+    else if(!integerPattern.test(value)){
+        message="ValueError: Please enter a valid integer.";
+    }
+    else if(Number(value)===0){
+        message="ZeroDivisionError: Cannot divide by zero.";
+    }
+    else{
+        message="Operation successful!\n100 / "+Number(value)+" = "+(100/Number(value));
+    }
+
+    output.textContent=message+"\n\nfinally: Program finished.";
+}
+
+
+/* QUIZ */
+
+function checkQuiz(){
+
+    const answers={
+        q1:"a",
+        q2:"b",
+        q3:"a",
+        q4:"c",
+        q5:"a",
+        q6:"b"
+    };
+
+    let score=0;
+
+    for(const question in answers){
+
+        const selected=document.querySelector(
+            'input[name="'+question+'"]:checked'
+        );
+
+        if(selected && selected.value===answers[question]){
+            score++;
+        }
+    }
+
+    document.getElementById("quizResult").textContent=
+        "Your Score: "+score+" / 6"+
+        (score===6
+        ?" — Excellent! All answers are correct."
+        :" — Review the lessons and try again.");
+}
+
+
+/* FIRST PAGE */
+
+showPage("intro",document.querySelector(".sidebar button"));
+
+</script>
+</body>
+</html>
