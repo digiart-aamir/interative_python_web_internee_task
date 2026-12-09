@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Recursion - Interactive Explainer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#080d18;--panel:#101a2b;--panel2:#14243b;--border:#293c57;
+--text:#e8efff;--muted:#91a3bd;--blue:#65adff;--purple:#b58cff;
+--green:#55dfad;--orange:#ffbd70;--pink:#ff83b7;
+}
+body{background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.6}
+button,select{font:inherit}
+.hero{
+min-height:100vh;display:flex;flex-direction:column;overflow:hidden;
+background:radial-gradient(ellipse at 50% 45%,#142747 0%,#0b1424 48%,#080d18 100%);
+}
+.topbar{
+height:62px;flex-shrink:0;display:flex;align-items:center;
+justify-content:space-between;padding:0 5%;border-bottom:1px solid #24334b;
+}
+.brand{font-size:14px;font-weight:750;letter-spacing:.5px}
+.brand span{color:var(--blue)}
+.top-label{font-size:10px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+.heading{text-align:center;padding:12px 10px 7px}
+.heading h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.8px}
+.heading h1 span{color:var(--purple)}
+.heading p{font-size:12px;color:var(--muted);margin-top:2px}
+.mode-bar{display:flex;justify-content:center;gap:8px;padding:5px 10px 10px;flex-wrap:wrap}
+.mode-btn{
+background:#14243b;color:#c7d7ed;border:1px solid #3b5271;
+border-radius:8px;padding:6px 17px;font-size:10px;cursor:pointer;
+}
+.mode-btn.active{background:#30254b;border-color:#b58cff;color:#e6d8ff}
+.workspace{
+width:100%;max-width:1450px;margin:auto;padding:0 2.5% 12px;
+display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;flex:1;min-height:0;
+}
+.graph-panel{
+min-width:0;display:flex;flex-direction:column;
+border:1px solid var(--border);border-radius:15px;
+background:rgba(10,20,36,.87);overflow:hidden;
+}
+.graph-head{
+display:flex;align-items:center;justify-content:space-between;
+padding:9px 13px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;
+}
+.graph-head strong{font-size:10px;letter-spacing:.8px}
+.graph-head small{font-size:9px;color:var(--muted)}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.legend span{font-size:9px;color:#aabbd0;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%}
+.graph-wrap{flex:1;min-height:350px;position:relative}
+#graph{width:100%;height:100%;min-height:350px;display:block}
+.edge{
+fill:none;stroke:#476184;stroke-width:1.8;stroke-dasharray:6 6;
+opacity:.75;animation:flow 1.4s linear infinite;
+}
+.edge.active{stroke:var(--green);stroke-width:2.7;opacity:1}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.node{cursor:pointer}
+.node rect{fill:#14243b;stroke:#49658a;stroke-width:1.4;rx:10;transition:.2s}
+.node:hover rect{stroke:white;stroke-width:2}
+.node.active rect{fill:#153d3a;stroke:var(--green);stroke-width:2.5}
+.node.done rect{fill:#142d3c;stroke:#4d8990}
+.node.returned rect{fill:#30254b;stroke:var(--purple);stroke-width:2}
+.node text{fill:#eef4ff;text-anchor:middle;pointer-events:none}
+.node .nt{font-size:11px;font-weight:700}
+.node .ns{font-size:8px;fill:#9eb1cb}
+.node .nn{font-size:8px;fill:#a9bad3}
+.graph-foot{
+border-top:1px solid var(--border);padding:8px 10px;
+display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.controls{display:flex;gap:5px;flex-wrap:wrap}
+.btn{
+background:#172943;color:#e8efff;border:1px solid #3b5271;
+border-radius:6px;padding:5px 9px;font-size:9px;cursor:pointer;
+}
+.btn:hover{background:#28456c}
+.btn.primary{background:#275c80;border-color:#4d9cce}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.progress{display:flex;align-items:center;gap:7px;flex:1;min-width:75px}
+.track{height:5px;background:#293b55;border-radius:10px;overflow:hidden;flex:1}
+.fill{height:100%;width:0;background:var(--green);transition:.2s}
+.progress span{font-size:9px;color:#9eafc8;white-space:nowrap}
+.speed{background:#122039;border:1px solid #354d6d;color:white;border-radius:6px;padding:4px;font-size:9px}
+.side{display:flex;flex-direction:column;gap:9px;min-height:0}
+.card{border:1px solid var(--border);background:rgba(16,26,43,.96);border-radius:11px;padding:10px}
+.card-title{font-size:9px;color:#a9bad3;text-transform:uppercase;letter-spacing:1.1px;margin-bottom:7px}
+.status{display:inline-block;background:#173d37;color:#8df1c2;border-radius:20px;padding:2px 7px;font-size:8px;margin-bottom:6px}
+.step-title{font-size:14px;font-weight:700;margin-bottom:3px}
+.description{font-size:9px;color:#a8b8ce;line-height:1.6}
+.code{
+background:#080f1c;border:1px solid #273a55;border-radius:7px;
+padding:9px;font:9px/1.75 Consolas,monospace;color:#c7d8f3;
+white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.stack-list{display:flex;flex-direction:column-reverse;gap:4px;min-height:25px}
+.stack-item{
+padding:4px 7px;border-radius:5px;background:#19334d;
+border:1px solid #47749a;font:9px Consolas,monospace;color:#bde0ff;
+display:flex;justify-content:space-between;gap:6px;
+}
+.stack-item.current{border-color:var(--green);color:#8df1c2;background:#17463b}
+.stack-item small{font-size:8px;color:#91a3bd}
+.output{
+background:#08151a;border:1px solid #25463e;border-radius:7px;
+padding:8px;color:#8cf0bc;font:9px/1.6 Consolas,monospace;min-height:38px;
+white-space:pre-wrap;
+}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.metric{background:#0c192b;border:1px solid #263a56;border-radius:7px;padding:7px}
+.metric small{display:block;font-size:8px;color:#8fa5c1}
+.metric strong{font-size:14px;color:#8fc8ff}
+.theory{background:#f7f9fc;color:#26364c;padding:58px max(7%,calc((100% - 1050px)/2))}
+.theory h2{font-size:27px;color:#15243b;margin-bottom:13px}
+.theory h3{font-size:19px;color:#1b3557;margin:27px 0 8px}
+.theory p{font-size:14px;color:#4a596e;margin:9px 0;line-height:1.9}
+.theory ul{padding-left:22px;color:#4a596e;font-size:14px;line-height:2}
+.theory code{background:#e8edf5;color:#6845a3;padding:2px 5px;border-radius:4px;font-family:Consolas,monospace}
+.theory pre{
+background:#101b2d;color:#dce8fa;padding:15px;border-radius:9px;
+overflow-x:auto;font-size:12px;line-height:1.8;margin:12px 0;
+}
+.note{background:#eaf2ff;border-left:4px solid #679fe9;padding:13px 16px;margin:16px 0;border-radius:5px;color:#344d70;font-size:13px}
+.compare{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:white}
+.compare th,.compare td{border:1px solid #dce4ef;padding:10px;text-align:left}
+.compare th{background:#eaf1fa;color:#25466c}
+@media(max-width:900px){
+.workspace{grid-template-columns:1fr}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{min-height:auto}
+.graph-wrap{min-height:420px}
+}
+@media(max-width:560px){
+.top-label{display:none}.workspace{padding:0 7px 10px}
+.side{grid-template-columns:1fr}.graph-wrap{min-height:380px}
+.theory{padding:40px 6%}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+<header class="topbar">
+<div class="brand">PYTHON <span>INTERACTIVE EXPLAINER</span></div>
+<div class="top-label">Functions · Recursion · Call Stack</div>
+</header>
+
+<div class="heading">
+<h1>Understanding <span>Python Recursion</span></h1>
+<p>Explore how functions call themselves through connected recursive nodes.</p>
+</div>
+
+<div class="mode-bar">
+<button class="mode-btn active" data-mode="factorial">Factorial · Linear Recursion</button>
+<button class="mode-btn" data-mode="fibonacci">Fibonacci · Tree Recursion</button>
+</div>
+
+<div class="workspace">
+<main class="graph-panel">
+<div class="graph-head">
+<div>
+<strong id="graphTitle">FACTORIAL RECURSION TREE</strong><br>
+<small id="graphSubtitle">factorial(5) → factorial(4) → ... → factorial(1)</small>
+</div>
+<div class="legend">
+<span><i class="dot" style="background:#65adff"></i> Function Call</span>
+<span><i class="dot" style="background:#b58cff"></i> Return</span>
+<span><i class="dot" style="background:#55dfad"></i> Active</span>
+</div>
+</div>
+
+<div class="graph-wrap">
+<svg id="graph" viewBox="0 0 1100 590" preserveAspectRatio="xMidYMid meet">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+<path d="M0,0 L0,6 L7,3 z" fill="#6484ac"/>
+</marker>
+<marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+<path d="M0,0 L0,6 L7,3 z" fill="#55dfad"/>
+</marker>
+</defs>
+<g id="edges"></g>
+<g id="nodes"></g>
+</svg>
+</div>
+
+<div class="graph-foot">
+<div class="controls">
+<button class="btn" id="backBtn">← Back</button>
+<button class="btn primary" id="playBtn">▶ Play</button>
+<button class="btn" id="pauseBtn">Ⅱ Pause</button>
+<button class="btn" id="nextBtn">Next →</button>
+<button class="btn" id="resetBtn">↺ Reset</button>
+</div>
+<div class="progress">
+<div class="track"><div class="fill" id="progressFill"></div></div>
+<span id="progressText">0 / 0</span>
+</div>
+<select class="speed" id="speed">
+<option value="1800">Slow</option>
+<option value="1100" selected>Normal</option>
+<option value="500">Fast</option>
+</select>
+</div>
+</main>
+
+<aside class="side">
+<div class="card">
+<div class="card-title">Current execution step</div>
+<span class="status" id="status">READY</span>
+<div class="step-title" id="stepTitle">Start Recursion</div>
+<div class="description" id="description">Press Play or Next to follow recursive function calls and their return values.</div>
+</div>
+
+<div class="card">
+<div class="card-title">Python code</div>
+<div class="code" id="codeBox">def factorial(n):
+    if n == 1:
+        return 1
+    return n * factorial(n-1)
+
+factorial(5)</div>
+</div>
+
+<div class="card">
+<div class="card-title">Live call stack</div>
+<div class="stack-list" id="callStack">
+<div class="empty">No active calls</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Execution metrics</div>
+<div class="metrics">
+<div class="metric"><small>Function Calls</small><strong id="calls">0</strong></div>
+<div class="metric"><small>Returns</small><strong id="returns">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">Program output</div>
+<div class="output" id="output">Waiting for execution...</div>
+</div>
+</aside>
+</div>
+</section>
+
+<section class="theory">
+<h2>What is Recursion in Python?</h2>
+<p>
+Recursion is a programming technique in which a function calls itself to solve
+a problem. Instead of solving the complete problem in one step, the function
+breaks it into smaller versions of the same problem until it reaches a stopping
+condition.
+</p>
+<p>
+Each recursive call works on a smaller input. When the base case is reached,
+the function stops making new calls and starts returning results to the
+previous calls.
+</p>
+
+<div class="note">
+<strong>Core idea:</strong> A recursive function must have a base case and a
+recursive case. The base case stops recursion, while the recursive case calls
+the function again with a smaller or simpler input.
+</div>
+
+<h3>1. How does recursion work?</h3>
+<p>
+When a function calls itself, Python creates a new function call. These calls
+are stored in the call stack. Each call waits for the next call to finish.
+After the base case is reached, the calls return one by one.
+</p>
+
+<h3>2. Base Case and Recursive Case</h3>
+<ul>
+<li><strong>Base Case:</strong> The condition that stops further recursive calls.</li>
+<li><strong>Recursive Case:</strong> The part where the function calls itself.</li>
+<li><strong>Call Stack:</strong> Stores active function calls and their local information.</li>
+<li><strong>Return:</strong> Sends the result back to the previous function call.</li>
+</ul>
+
+<h3>3. Factorial using Recursion</h3>
+<p>
+The factorial of a positive integer is the product of all positive integers
+from 1 up to that number. For example, 5! = 5 × 4 × 3 × 2 × 1 = 120.
+</p>
+<pre>def factorial(n):
+    if n == 1:
+        return 1
+
+    return n * factorial(n - 1)
+
+print(factorial(5))</pre>
+<p>Output:</p>
+<pre>120</pre>
+<p>
+The recursive calls move from factorial(5) down to factorial(1). Once
+factorial(1) returns 1, the waiting calls calculate their results while
+returning back up the call stack.
+</p>
+
+<h3>4. Factorial Execution Flow</h3>
+<pre>factorial(5)
+    5 * factorial(4)
+        4 * factorial(3)
+            3 * factorial(2)
+                2 * factorial(1)
+                    return 1
+
+                return 2 * 1 = 2
+            return 3 * 2 = 6
+        return 4 * 6 = 24
+    return 5 * 24 = 120</pre>
+
+<h3>5. Fibonacci using Recursion</h3>
+<p>
+The Fibonacci sequence is a series in which each number is the sum of the
+two previous numbers. The sequence starts with 0 and 1.
+</p>
+<pre>def fibonacci(n):
+    if n <= 1:
+        return n
+
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+print(fibonacci(5))</pre>
+<p>Output:</p>
+<pre>5</pre>
+<p>
+Unlike factorial recursion, Fibonacci recursion creates two recursive calls
+for most values of n. This creates a branching tree of function calls.
+</p>
+
+<h3>6. Types of Recursion</h3>
+<ul>
+<li><strong>Direct Recursion:</strong> A function directly calls itself.</li>
+<li><strong>Indirect Recursion:</strong> One function calls another function, which eventually calls the first function again.</li>
+<li><strong>Tail Recursion:</strong> The recursive call is the final operation in a function.</li>
+<li><strong>Tree Recursion:</strong> A function makes more than one recursive call, such as Fibonacci.</li>
+</ul>
+
+<h3>7. Recursion vs Iteration</h3>
+<table class="compare">
+<tr><th>Feature</th><th>Recursion</th><th>Iteration</th></tr>
+<tr><td>Approach</td><td>Function calls itself</td><td>Uses loops</td></tr>
+<tr><td>Termination</td><td>Base case</td><td>Loop condition</td></tr>
+<tr><td>Memory</td><td>Uses call stack</td><td>Usually less extra memory</td></tr>
+<tr><td>Code style</td><td>Can be shorter for recursive problems</td><td>Often straightforward for repeated tasks</td></tr>
+<tr><td>Examples</td><td>Tree traversal, factorial</td><td>Counting, list processing</td></tr>
+</table>
+
+<h3>8. Time and Space Complexity</h3>
+<ul>
+<li><strong>Factorial recursion:</strong> O(n) time and O(n) call-stack space.</li>
+<li><strong>Naive Fibonacci recursion:</strong> O(2ⁿ) time and O(n) maximum call-stack depth.</li>
+<li><strong>Memoized Fibonacci:</strong> O(n) time and O(n) space.</li>
+</ul>
+
+<h3>9. Advantages of Recursion</h3>
+<ul>
+<li>Can make complex problems easier to express.</li>
+<li>Useful for tree and graph traversal.</li>
+<li>Can simplify divide-and-conquer algorithms.</li>
+<li>Useful in backtracking and mathematical problems.</li>
+</ul>
+
+<h3>10. Limitations of Recursion</h3>
+<ul>
+<li>Each recursive call uses call-stack memory.</li>
+<li>Too many calls can cause a RecursionError in Python.</li>
+<li>Some recursive solutions repeat calculations unnecessarily.</li>
+<li>For simple repetitive tasks, loops may be more efficient.</li>
+</ul>
+
+<div class="note">
+<strong>Remember:</strong> Always define a correct base case. Without a stopping
+condition, a recursive function may continue calling itself until Python
+reaches its recursion limit.
+</div>
+</section>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const edgeLayer=document.getElementById("edges");
+const nodeLayer=document.getElementById("nodes");
+
+let mode="factorial";
+let events=[];
+let step=0;
+let timer=null;
+let selected=null;
+let history=[];
+
+function make(tag,attrs={}){
+ const e=document.createElementNS(NS,tag);
+ Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ return e;
+}
+
+function buildFactorial(n){
+ const nodes=[],edges=[],ev=[];
+ let id=0;
+ function add(value,depth,parent){
+  const current=id++;
+  nodes.push({id:current,value,depth,parent,kind:"call",result:null});
+  if(parent!==null)edges.push([parent,current]);
+  ev.push({type:"call",id:current,text:`factorial(${value})`,desc:`Calling factorial(${value}). The function checks whether n is equal to 1.`});
+  if(value===1){
+   nodes[current].result=1;
+   ev.push({type:"base",id:current,text:"Base case reached",desc:"n is 1, so the function returns 1. No more recursive calls are made."});
+   ev.push({type:"return",id:current,value:1,text:"Return 1",desc:"The base case returns 1 to the previous function call."});
+   return current;
+  }
+  add(value-1,depth+1,current);
+  nodes[current].result=value*nodes[current+1].result;
+  ev.push({type:"return",id:current,value:nodes[current].result,text:`Return ${value} × ${nodes[current+1].result} = ${nodes[current].result}`,desc:`The recursive call returned ${nodes[current+1].result}. Now calculate ${value} × ${nodes[current+1].result} = ${nodes[current].result}.`});
+  return current;
+ }
+ add(n,0,null);
+ const maxDepth=n;
+ nodes.forEach(n=>{
+  n.x=550;
+  n.y=65+n.depth*(475/Math.max(1,maxDepth));
+ });
+ return {nodes,edges,events:ev,result:nodes[0].result};
+}
+
+function buildFibonacci(n){
+ const nodes=[],edges=[],ev=[];
+ let id=0;
+ function add(value,depth,parent){
+  const current=id++;
+  nodes.push({id:current,value,depth,parent,kind:"call",result:null});
+  if(parent!==null)edges.push([parent,current]);
+  ev.push({type:"call",id:current,text:`fib(${value})`,desc:`Calling fib(${value}). The function checks whether n is 0 or 1.`});
+  if(value<=1){
+   nodes[current].result=value;
+   ev.push({type:"base",id:current,text:`Base case: return ${value}`,desc:`Because ${value} is less than or equal to 1, the function returns ${value} directly.`});
+   ev.push({type:"return",id:current,value,text:`Return ${value}`,desc:`This call returns ${value} to its parent call.`});
+   return current;
+  }
+  const left=add(value-1,depth+1,current);
+  const right=add(value-2,depth+1,current);
+  nodes[current].result=nodes[left].result+nodes[right].result;
+  ev.push({type:"return",id:current,value:nodes[current].result,text:`Return ${nodes[left].result} + ${nodes[right].result} = ${nodes[current].result}`,desc:`Both recursive calls have returned. Add ${nodes[left].result} and ${nodes[right].result} to get ${nodes[current].result}.`});
+  return current;
+ }
+ add(n,0,null);
+ return {nodes,edges,events:ev,result:nodes[0].result};
+}
+
+let tree=null;
+
+function prepare(){
+ tree=mode==="factorial"?buildFactorial(5):buildFibonacci(5);
+ events=tree.events;
+ step=0;
+ history=[];
+ selected=null;
+ draw();
+ render();
+}
+
+function positionNodes(){
+ const maxDepth=Math.max(...tree.nodes.map(n=>n.depth));
+ const leaves=tree.nodes.filter(n=>!tree.edges.some(e=>e[0]===n.id));
+ const leafPositions=new Map();
+ leaves.forEach((n,i)=>{
+  leafPositions.set(n.id,90+(i+.5)*(920/leaves.length));
+ });
+ function locate(n){
+  if(leafPositions.has(n.id))return leafPositions.get(n.id);
+  const children=tree.edges.filter(e=>e[0]===n.id).map(e=>tree.nodes[e[1]]);
+  return children.reduce((s,c)=>s+locate(c),0)/children.length;
+ }
+ tree.nodes.forEach(n=>{
+  n.x=locate(n);
+  n.y=60+n.depth*(465/Math.max(1,maxDepth));
+ });
+}
+function draw(){
+ positionNodes();
+ edgeLayer.innerHTML="";
+ nodeLayer.innerHTML="";
+ tree.edges.forEach(([a,b])=>{
+  const A=tree.nodes[a],B=tree.nodes[b];
+  const path=make("path",{
+   d:`M ${A.x} ${A.y+23} C ${A.x} ${A.y+55},${B.x} ${B.y-55},${B.x} ${B.y-23}`,
+   class:"edge","data-from":a,"data-to":b,"marker-end":"url(#arrow)"
+  });
+  edgeLayer.appendChild(path);
+ });
+ tree.nodes.forEach(n=>{
+  const g=make("g",{class:"node","data-id":n.id});
+  const rect=make("rect",{x:n.x-48,y:n.y-23,width:96,height:46,rx:9});
+  const title=make("text",{x:n.x,y:n.y-2,class:"nt"});
+  title.textContent=mode==="factorial"?`factorial(${n.value})`:`fib(${n.value})`;
+  const sub=make("text",{x:n.x,y:n.y+13,class:"ns"});
+  sub.textContent=n.result===null?"Recursive call":`Result: ${n.result}`;
+  const number=make("text",{x:n.x,y:n.y-30,class:"nn"});
+  number.textContent=`CALL ${String(n.id+1).padStart(2,"0")}`;
+  g.append(rect,title,sub,number);
+  g.addEventListener("click",()=>inspect(n.id));
+  nodeLayer.appendChild(g);
+ });
+ updateGraph();
+}
+
+function processedIds(){
+ return new Set(events.slice(0,step).map(e=>e.id));
+}
+function currentEvent(){return events[step-1]||null}
+
+function updateGraph(){
+ const processed=processedIds();
+ const ev=currentEvent();
+ const activeId=ev?ev.id:null;
+ document.querySelectorAll(".node").forEach(g=>{
+  const id=Number(g.dataset.id);
+  g.classList.toggle("active",id===selected || (id===activeId&&ev.type!=="return"));
+  g.classList.toggle("done",processed.has(id)&&id!==activeId);
+  const returned=events.slice(0,step).some(e=>e.id===id&&e.type==="return");
+  g.classList.toggle("returned",returned);
+ });
+ document.querySelectorAll(".edge").forEach(e=>{
+  const a=Number(e.dataset.from),b=Number(e.dataset.to);
+  const on=processed.has(a)&&processed.has(b);
+  e.classList.toggle("active",on);
+  e.setAttribute("marker-end",on?"url(#arrowActive)":"url(#arrow)");
+ });
+ document.getElementById("progressFill").style.width=(step/events.length*100)+"%";
+ document.getElementById("progressText").textContent=step+" / "+events.length;
+ document.getElementById("backBtn").disabled=step===0;
+ document.getElementById("nextBtn").disabled=step===events.length;
+ document.getElementById("calls").textContent=events.slice(0,step).filter(e=>e.type==="call").length;
+ document.getElementById("returns").textContent=events.slice(0,step).filter(e=>e.type==="return").length;
+ renderCallStack();
+}
+function renderCallStack(){
+ const stack=document.getElementById("callStack");
+ const active=[];
+ for(let i=0;i<step;i++){
+  const e=events[i];
+  if(e.type==="call")active.push(e.id);
+  if(e.type==="return")active.pop();
+ }
+ stack.innerHTML="";
+ if(!active.length){
+  stack.innerHTML='<span class="empty">No active function calls</span>';
+  return;
+ }
+ active.forEach((id,i)=>{
+  const n=tree.nodes[id];
+  const item=document.createElement("div");
+  item.className="stack-item"+(i===active.length-1?" current":"");
+  item.innerHTML=`<span>${mode==="factorial"?"factorial":"fib"}(${n.value})</span><small>${i===active.length-1?"ACTIVE":"WAITING"}</small>`;
+  stack.appendChild(item);
+ });
+}
+function render(){
+ const e=currentEvent();
+ document.getElementById("status").textContent=step===0?"READY":step===events.length?"COMPLETED":"STEP "+step;
+ document.getElementById("stepTitle").textContent=e?e.text:"Start Recursion";
+ document.getElementById("description").textContent=e?e.desc:
+ "Press Play or Next to follow each recursive call. Watch the call stack grow and then shrink as results return.";
+ document.getElementById("output").textContent=e?
+ (e.type==="return"?"Returned value: "+e.value:e.type==="base"?"Base case reached":e.text):
+ "Waiting for execution...";
+ document.getElementById("codeBox").textContent=mode==="factorial"?
+ "def factorial(n):\n    if n == 1:\n        return 1\n    return n * factorial(n-1)\n\nfactorial(5)":
+ "def fib(n):\n    if n <= 1:\n        return n\n    return fib(n-1) + fib(n-2)\n\nfib(5)";
+ updateGraph();
+}
+function next(){
+ if(step>=events.length)return;
+ history.push(step);
+ step++;
+ selected=null;
+ render();
+ if(step>=events.length)pause();
+}
+function back(){
+ if(!history.length)return;
+ pause();
+ step=history.pop();
+ selected=null;
+ render();
+}
+function play(){
+ if(timer)return;
+ if(step>=events.length){step=0;history=[];render()}
+ next();
+ timer=setInterval(()=>{
+  if(step>=events.length){pause();return}
+  next();
+ },Number(document.getElementById("speed").value));
+}
+function pause(){clearInterval(timer);timer=null}
+function reset(){pause();step=0;history=[];selected=null;render()}
+function inspect(id){
+ selected=id;
+ const n=tree.nodes[id];
+ document.getElementById("stepTitle").textContent=
+ mode==="factorial"?`factorial(${n.value})`:`fib(${n.value})`;
+ document.getElementById("description").textContent=
+ `This is recursive call number ${id+1}. Its input is ${n.value}. Its calculated result is ${n.result}. Click Play or Next to follow its execution and return.`;
+ document.getElementById("status").textContent="NODE INSPECTOR";
+ updateGraph();
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{pause();next()});
+document.getElementById("backBtn").addEventListener("click",back);
+document.getElementById("playBtn").addEventListener("click",play);
+document.getElementById("pauseBtn").addEventListener("click",pause);
+document.getElementById("resetBtn").addEventListener("click",reset);
+document.getElementById("speed").addEventListener("change",()=>{
+ if(timer){pause();play()}
+});
+document.querySelectorAll(".mode-btn").forEach(b=>{
+ b.addEventListener("click",()=>{
+  pause();
+  mode=b.dataset.mode;
+  document.querySelectorAll(".mode-btn").forEach(x=>x.classList.toggle("active",x===b));
+  document.getElementById("graphTitle").textContent=
+   mode==="factorial"?"FACTORIAL RECURSION TREE":"FIBONACCI RECURSION TREE";
+  document.getElementById("graphSubtitle").textContent=
+   mode==="factorial"?"factorial(5) → factorial(4) → ... → factorial(1)":
+   "fib(5) branches into fib(4) and fib(3)";
+  prepare();
+ });
+});
+prepare();
+</script>
+</body>
+</html>
