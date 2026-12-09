@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stack and Queue - Python Interactive Explainer</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d18;
+  --panel:#101a2b;
+  --panel2:#14243b;
+  --border:#293c57;
+  --text:#e8efff;
+  --muted:#91a3bd;
+  --blue:#65adff;
+  --purple:#b58cff;
+  --green:#55dfad;
+  --orange:#ffbd70;
+  --pink:#ff83b7;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  line-height:1.6;
+}
+button,select,input{font:inherit}
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%,#142747 0%,#0b1424 50%,#080d18 100%);
+}
+.topbar{
+  height:65px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  border-bottom:1px solid #24334b;
+}
+.brand{font-size:14px;font-weight:750;letter-spacing:.5px}
+.brand span{color:var(--blue)}
+.top-label{
+  font-size:11px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1.5px;
+}
+.heading{text-align:center;padding:14px 12px 8px}
+.heading h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.8px}
+.heading h1 span{color:var(--purple)}
+.heading p{font-size:12px;color:var(--muted);margin-top:3px}
+.mode-bar{
+  display:flex;justify-content:center;gap:9px;padding:5px 10px 11px;
+}
+.mode-btn{
+  background:#14243b;color:#c7d7ed;border:1px solid #3b5271;
+  border-radius:8px;padding:7px 20px;font-size:11px;cursor:pointer;
+}
+.mode-btn.active{background:#253e66;border-color:#76b4ff;color:white}
+.workspace{
+  width:100%;max-width:1400px;margin:auto;
+  padding:0 3% 13px;
+  display:grid;grid-template-columns:minmax(0,1fr) 270px;
+  gap:13px;flex:1;min-height:0;
+}
+.graph-panel{
+  min-width:0;display:flex;flex-direction:column;
+  border:1px solid #293c57;border-radius:16px;
+  background:rgba(10,20,36,.87);overflow:hidden;
+}
+.graph-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:1px solid #293c57;
+  gap:8px;flex-wrap:wrap;
+}
+.graph-head strong{font-size:11px;letter-spacing:.8px}
+.graph-head small{font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend span{font-size:10px;color:#aabbd0;display:flex;align-items:center;gap:5px}
+.dot{height:7px;width:7px;border-radius:50%}
+.graph-wrap{flex:1;min-height:350px;position:relative}
+#graph{width:100%;height:100%;min-height:350px;display:block}
+.edge{
+  fill:none;stroke:#476184;stroke-width:2;
+  stroke-dasharray:6 6;opacity:.8;
+  animation:flow 1.5s linear infinite;
+}
+.edge.active{stroke:var(--green);stroke-width:3;opacity:1}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.node{cursor:pointer}
+.node rect{
+  fill:#14243b;stroke:#49658a;stroke-width:1.5;
+  rx:12;transition:.2s;
+}
+.node:hover rect{stroke:white;stroke-width:2}
+.node.active rect{fill:#153d3a;stroke:var(--green);stroke-width:2.6}
+.node.done rect{fill:#142d3c;stroke:#4d8990}
+.node text{fill:#eef4ff;text-anchor:middle;pointer-events:none}
+.node .nt{font-size:12px;font-weight:700}
+.node .ns{font-size:9px;fill:#9eb1cb}
+.node .nn{font-size:9px;fill:#a9bad3}
+.graph-foot{
+  border-top:1px solid #293c57;padding:9px 12px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.controls{display:flex;gap:6px;flex-wrap:wrap}
+.btn{
+  background:#172943;color:#e8efff;border:1px solid #3b5271;
+  border-radius:7px;padding:6px 11px;font-size:10px;cursor:pointer;
+}
+.btn:hover{background:#28456c}
+.btn.primary{background:#275c80;border-color:#4d9cce}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.progress{display:flex;align-items:center;gap:8px;flex:1;min-width:100px}
+.track{height:5px;background:#293b55;border-radius:10px;overflow:hidden;flex:1}
+.fill{height:100%;width:0;background:var(--green);transition:.2s}
+.progress span{font-size:10px;color:#9eafc8;white-space:nowrap}
+.speed{
+  background:#122039;border:1px solid #354d6d;color:white;
+  border-radius:7px;padding:5px;font-size:10px;
+}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{
+  border:1px solid #293c57;background:rgba(16,26,43,.96);
+  border-radius:12px;padding:12px;
+}
+.card-title{
+  font-size:10px;color:#a9bad3;text-transform:uppercase;
+  letter-spacing:1.2px;margin-bottom:8px;
+}
+.status{
+  display:inline-block;background:#173d37;color:#8df1c2;
+  border-radius:20px;padding:3px 8px;font-size:9px;margin-bottom:7px;
+}
+.step-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.description{font-size:10px;color:#a8b8ce;line-height:1.65}
+.code{
+  background:#080f1c;border:1px solid #273a55;border-radius:8px;
+  padding:10px;font:10px/1.8 Consolas,monospace;
+  color:#c7d8f3;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.purple{color:#c39aff}
+.green{color:#7ee5b7}
+.orange{color:#ffc17d}
+.data-row{display:flex;gap:6px;flex-wrap:wrap;min-height:25px}
+.data-chip{
+  background:#19334d;border:1px solid #47749a;
+  color:#bde0ff;padding:4px 8px;border-radius:6px;
+  font-size:10px;font-family:Consolas,monospace;
+}
+.data-chip.first{border-color:var(--green);color:#8df1c2}
+.data-chip.last{border-color:var(--orange);color:#ffcc91}
+.empty{font-size:10px;color:#70839e;font-style:italic}
+.output{
+  background:#08151a;border:1px solid #25463e;border-radius:8px;
+  padding:9px;color:#8cf0bc;font:10px/1.6 Consolas,monospace;
+  min-height:45px;white-space:pre-wrap;
+}
+.action-row{display:flex;gap:5px;flex-wrap:wrap}
+.action-btn{
+  background:#172943;color:#d9e7fa;border:1px solid #3b5271;
+  border-radius:6px;padding:6px 9px;font-size:10px;cursor:pointer;
+}
+.action-btn:hover{border-color:#7eb7ff;background:#244267}
+.action-btn.add{color:#8df1c2}
+.action-btn.remove{color:#ffc18a}
+.action-btn:disabled{opacity:.35;cursor:not-allowed}
+.input-row{display:flex;gap:6px;margin-top:8px}
+.input-row input{
+  width:75px;min-width:0;background:#0a1424;
+  border:1px solid #354d6d;border-radius:6px;
+  color:white;padding:6px 8px;font-size:10px;
+}
+.input-row button{
+  background:#24527b;border:1px solid #4c83b8;color:white;
+  border-radius:6px;padding:6px 9px;font-size:10px;cursor:pointer;
+}
+.theory{
+  background:#f7f9fc;color:#26364c;
+  padding:60px max(7%,calc((100% - 1050px)/2));
+}
+.theory h2{font-size:28px;color:#15243b;margin-bottom:14px}
+.theory h3{font-size:19px;color:#1b3557;margin:29px 0 9px}
+.theory p{font-size:14px;color:#4a596e;margin:9px 0;line-height:1.9}
+.theory ul{padding-left:22px;color:#4a596e;font-size:14px;line-height:2}
+.theory code{
+  background:#e8edf5;color:#6845a3;padding:2px 5px;border-radius:4px;
+  font-family:Consolas,monospace;
+}
+.theory pre{
+  background:#101b2d;color:#dce8fa;padding:16px;border-radius:10px;
+  overflow-x:auto;font-size:13px;line-height:1.8;margin:13px 0;
+}
+.note{
+  background:#eaf2ff;border-left:4px solid #679fe9;
+  padding:14px 17px;margin:17px 0;border-radius:5px;
+  color:#344d70;font-size:13px;
+}
+.compare{
+  width:100%;border-collapse:collapse;margin:15px 0;
+  font-size:13px;background:white;
+}
+.compare th,.compare td{
+  border:1px solid #dce4ef;padding:11px;text-align:left;
+}
+.compare th{background:#eaf1fa;color:#25466c}
+@media(max-width:850px){
+ .workspace{grid-template-columns:1fr}
+ .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{min-height:auto}
+ .graph-wrap{min-height:410px}
+}
+@media(max-width:560px){
+ .top-label{display:none}
+ .workspace{padding:0 8px 12px}
+ .side{grid-template-columns:1fr}
+ .graph-wrap{min-height:360px}
+ .theory{padding:40px 6%}
+ .mode-btn{padding:7px 12px}
+}
+</style>
+</head>
+
+<body>
+<section class="hero">
+  <header class="topbar">
+    <div class="brand">PYTHON <span>INTERACTIVE EXPLAINER</span></div>
+    <div class="top-label">Data Structures · Stack · Queue</div>
+  </header>
+
+  <div class="heading">
+    <h1>Understanding <span>Stack & Queue</span></h1>
+    <p>Explore how data enters, moves and leaves two fundamental data structures.</p>
+  </div>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" data-mode="stack">Stack · LIFO</button>
+    <button class="mode-btn" data-mode="queue">Queue · FIFO</button>
+  </div>
+
+  <div class="workspace">
+    <main class="graph-panel">
+      <div class="graph-head">
+        <div>
+          <strong id="graphTitle">STACK EXECUTION GRAPH</strong><br>
+          <small id="graphSubtitle">Last In, First Out · Push and Pop</small>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#65adff"></i> Data</span>
+          <span><i class="dot" style="background:#b58cff"></i> Operation</span>
+          <span><i class="dot" style="background:#55dfad"></i> Active</span>
+        </div>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 1000 570" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#6484ac"/>
+            </marker>
+            <marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#55dfad"/>
+            </marker>
+          </defs>
+          <g id="edges"></g>
+          <g id="nodes"></g>
+          <g id="dataVisual"></g>
+        </svg>
+      </div>
+
+      <div class="graph-foot">
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <button class="btn primary" id="playBtn">▶ Play</button>
+          <button class="btn" id="pauseBtn">Ⅱ Pause</button>
+          <button class="btn" id="nextBtn">Next →</button>
+          <button class="btn" id="resetBtn">↺ Reset</button>
+        </div>
+        <div class="progress">
+          <div class="track"><div class="fill" id="progressFill"></div></div>
+          <span id="progressText">0 / 6</span>
+        </div>
+        <select class="speed" id="speed">
+          <option value="1800">Slow</option>
+          <option value="1100" selected>Normal</option>
+          <option value="500">Fast</option>
+        </select>
+      </div>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <div class="card-title">Current operation</div>
+        <span class="status" id="status">READY</span>
+        <div class="step-title" id="stepTitle">Explore Stack</div>
+        <div class="description" id="description">
+          Use Play or Next to see how a stack works.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Python code</div>
+        <div class="code" id="codeBox"># Stack using a list
+
+stack = []
+
+stack.append(10)
+stack.append(20)
+stack.pop()</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="dataTitle">Stack contents · Bottom → Top</div>
+        <div class="data-row" id="dataRow">
+          <span class="empty">No data inserted yet</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Try it yourself</div>
+        <div class="action-row">
+          <button class="action-btn add" id="insertBtn">+ Insert</button>
+          <button class="action-btn remove" id="removeBtn">− Remove</button>
+          <button class="action-btn" id="peekBtn">Peek</button>
+          <button class="action-btn" id="clearBtn">Clear</button>
+        </div>
+        <div class="input-row">
+          <input id="valueInput" type="text" maxlength="8" placeholder="Value" value="40">
+          <button id="addValueBtn">Add value</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Program output</div>
+        <div class="output" id="output">Waiting for operation...</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="theory">
+  <h2>Stack and Queue in Python</h2>
+  <p>
+    Stack and Queue are two important linear data structures. Both store a
+    collection of elements, but they use different rules to insert and remove
+    data. They are used in programming, algorithms, memory management and
+    real-world applications.
+  </p>
+
+  <div class="note">
+    <strong>Core difference:</strong> A Stack follows LIFO (Last In, First Out),
+    while a Queue follows FIFO (First In, First Out).
+  </div>
+
+  <h3>1. What is a Stack?</h3>
+  <p>
+    A Stack is a linear data structure in which elements are added and removed
+    from the same end, called the Top. The last element inserted is the first
+    element removed. This behavior is known as LIFO.
+  </p>
+
+  <p>Think of a stack of plates: the plate placed last on top is removed first.</p>
+
+  <h3>2. Main Stack Operations</h3>
+  <ul>
+    <li><strong>Push:</strong> Adds a new element to the top of the stack.</li>
+    <li><strong>Pop:</strong> Removes the top element from the stack.</li>
+    <li><strong>Peek:</strong> Returns the top element without removing it.</li>
+    <li><strong>isEmpty:</strong> Checks whether the stack contains any elements.</li>
+    <li><strong>Size:</strong> Returns the number of elements in the stack.</li>
+  </ul>
+
+  <h3>3. Implementing Stack in Python</h3>
+  <p>
+    Python lists can be used to implement a stack. The <code>append()</code>
+    method adds an element, and <code>pop()</code> removes the last element.
+  </p>
+  <pre>stack = []
+
+# Push operations
+stack.append(10)
+stack.append(20)
+stack.append(30)
+
+print(stack)
+
+# Pop operation
+removed = stack.pop()
+print("Removed:", removed)
+
+# Peek operation
+print("Top:", stack[-1])</pre>
+
+  <p>Output:</p>
+  <pre>[10, 20, 30]
+Removed: 30
+Top: 20</pre>
+
+  <h3>4. What is a Queue?</h3>
+  <p>
+    A Queue is a linear data structure in which elements are inserted at the
+    Rear and removed from the Front. The first element inserted is the first
+    element removed. This behavior is called FIFO.
+  </p>
+  <p>
+    Think of people standing in a line: the person who arrives first is served first.
+  </p>
+
+  <h3>5. Main Queue Operations</h3>
+  <ul>
+    <li><strong>Enqueue:</strong> Adds an element at the rear of the queue.</li>
+    <li><strong>Dequeue:</strong> Removes an element from the front.</li>
+    <li><strong>Front:</strong> Returns the first element without removing it.</li>
+    <li><strong>Rear:</strong> Returns the last element.</li>
+    <li><strong>isEmpty:</strong> Checks whether the queue is empty.</li>
+  </ul>
+
+  <h3>6. Implementing Queue in Python</h3>
+  <p>
+    Python provides the <code>deque</code> class in the <code>collections</code>
+    module. It supports efficient insertion and removal from both ends.
+  </p>
+  <pre>from collections import deque
+
+queue = deque()
+
+# Enqueue operations
+queue.append(10)
+queue.append(20)
+queue.append(30)
+
+print(queue)
+
+# Dequeue operation
+removed = queue.popleft()
+print("Removed:", removed)
+
+# Front element
+print("Front:", queue[0])</pre>
+
+  <p>Output:</p>
+  <pre>deque([10, 20, 30])
+Removed: 10
+Front: 20</pre>
+
+  <h3>7. Difference Between Stack and Queue</h3>
+  <table class="compare">
+    <tr><th>Feature</th><th>Stack</th><th>Queue</th></tr>
+    <tr><td>Principle</td><td>LIFO</td><td>FIFO</td></tr>
+    <tr><td>Insertion</td><td>Top</td><td>Rear</td></tr>
+    <tr><td>Removal</td><td>Top</td><td>Front</td></tr>
+    <tr><td>Stack operation</td><td>Push</td><td>Enqueue</td></tr>
+    <tr><td>Remove operation</td><td>Pop</td><td>Dequeue</td></tr>
+    <tr><td>Python structure</td><td>List</td><td>collections.deque</td></tr>
+  </table>
+
+  <h3>8. Real-World Applications of Stack</h3>
+  <ul>
+    <li>Undo and Redo operations in text editors.</li>
+    <li>Browser history navigation.</li>
+    <li>Function calls and recursion management.</li>
+    <li>Expression evaluation and bracket matching.</li>
+    <li>Backtracking algorithms.</li>
+  </ul>
+
+  <h3>9. Real-World Applications of Queue</h3>
+  <ul>
+    <li>Printer job scheduling.</li>
+    <li>Customer service waiting lines.</li>
+    <li>Task scheduling in operating systems.</li>
+    <li>Network data handling.</li>
+    <li>Breadth-First Search (BFS) in graphs.</li>
+  </ul>
+
+  <h3>10. Time Complexity</h3>
+  <p>
+    Time complexity describes how the running time of an operation changes
+    as the number of elements increases.
+  </p>
+  <table class="compare">
+    <tr><th>Operation</th><th>Stack using list</th><th>Queue using deque</th></tr>
+    <tr><td>Insert</td><td>O(1) amortized</td><td>O(1)</td></tr>
+    <tr><td>Remove</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Peek / Front</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Search</td><td>O(n)</td><td>O(n)</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>Remember:</strong> Use a Stack when the most recently added item
+    should be processed first. Use a Queue when items should be processed in
+    the same order in which they arrive.
+  </div>
+</section>
+
+<script>
+const svgNS="http://www.w3.org/2000/svg";
+const edgesLayer=document.getElementById("edges");
+const nodesLayer=document.getElementById("nodes");
+const dataVisual=document.getElementById("dataVisual");
+
+let mode="stack";
+let step=0;
+let timer=null;
+let history=[];
+let values=[];
+let selectedNode=null;
+let outputMessage="Waiting for operation...";
+
+const layouts={
+ stack:{
+  title:"STACK EXECUTION GRAPH",
+  subtitle:"Last In, First Out · Push and Pop",
+  nodes:[
+   {id:"start",x:500,y:55,title:"Start",sub:"Initialize stack"},
+   {id:"list",x:500,y:165,title:"stack = []",sub:"Empty list"},
+   {id:"push",x:230,y:280,title:"Push",sub:"Add element"},
+   {id:"top",x:500,y:280,title:"Top",sub:"Last inserted"},
+   {id:"pop",x:770,y:280,title:"Pop",sub:"Remove top"},
+   {id:"data",x:500,y:410,title:"Stack Data",sub:"Stored elements"},
+   {id:"peek",x:230,y:510,title:"Peek",sub:"View top element"},
+   {id:"end",x:770,y:510,title:"Result",sub:"Updated stack"}
+  ],
+  edges:[
+   ["start","list"],["list","push"],["list","top"],["list","pop"],
+   ["push","top"],["top","data"],["pop","data"],["data","peek"],["data","end"]
+  ]
+ },
+ queue:{
+  title:"QUEUE EXECUTION GRAPH",
+  subtitle:"First In, First Out · Enqueue and Dequeue",
+  nodes:[
+   {id:"start",x:500,y:55,title:"Start",sub:"Initialize queue"},
+   {id:"deque",x:500,y:165,title:"deque()",sub:"Empty queue"},
+   {id:"enqueue",x:230,y:280,title:"Enqueue",sub:"Insert at rear"},
+   {id:"rear",x:500,y:280,title:"Rear",sub:"Last element"},
+   {id:"dequeue",x:770,y:280,title:"Dequeue",sub:"Remove from front"},
+   {id:"data",x:500,y:410,title:"Queue Data",sub:"Stored elements"},
+   {id:"front",x:230,y:510,title:"Front",sub:"First element"},
+   {id:"end",x:770,y:510,title:"Result",sub:"Updated queue"}
+  ],
+  edges:[
+   ["start","deque"],["deque","enqueue"],["deque","rear"],["deque","dequeue"],
+   ["enqueue","rear"],["rear","data"],["dequeue","data"],["data","front"],["data","end"]
+  ]
+ }
+};
+
+const steps={
+ stack:[
+  ["Initialize Stack","A new empty list is created. This list will store stack elements.","stack = []"],
+  ["Push 10","The push operation adds 10 to the top of the stack.","stack.append(10)"],
+  ["Push 20","The value 20 is inserted above 10. It becomes the new top.","stack.append(20)"],
+  ["Push 30","The value 30 is added last, so it is now the top element.","stack.append(30)"],
+  ["Pop","The pop operation removes the top element, which is 30.","stack.pop()"],
+  ["Peek","Peek reads the current top element without removing it.","stack[-1]"]
+ ],
+ queue:[
+  ["Initialize Queue","A new empty deque is created to store queue elements.","queue = deque()"],
+  ["Enqueue 10","The value 10 is inserted at the rear of the queue.","queue.append(10)"],
+  ["Enqueue 20","The value 20 is inserted after 10.","queue.append(20)"],
+  ["Enqueue 30","The value 30 is added at the rear. 10 is still at the front.","queue.append(30)"],
+  ["Dequeue","The first inserted element, 10, is removed from the front.","queue.popleft()"],
+  ["Front","The front operation reads the first remaining element without removing it.","queue[0]"]
+ ]
+};
+
+function el(tag,attrs={}){
+ const e=document.createElementNS(svgNS,tag);
+ Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+ return e;
+}
+function getNode(id){return layouts[mode].nodes.find(n=>n.id===id)}
+function drawGraph(){
+ const layout=layouts[mode];
+ edgesLayer.innerHTML="";
+ nodesLayer.innerHTML="";
+ layout.edges.forEach(([a,b])=>{
+  const A=getNode(a),B=getNode(b);
+  const p=el("path",{
+   d:`M ${A.x} ${A.y+27} C ${A.x} ${A.y+70},${B.x} ${B.y-70},${B.x} ${B.y-27}`,
+   class:"edge","data-from":a,"data-to":b,"marker-end":"url(#arrow)"
+  });
+  edgesLayer.appendChild(p);
+ });
+ layout.nodes.forEach((n,i)=>{
+  const g=el("g",{class:"node","data-id":n.id});
+  const rect=el("rect",{x:n.x-72,y:n.y-27,width:144,height:54,rx:12});
+  const title=el("text",{x:n.x,y:n.y-3,class:"nt"});
+  title.textContent=n.title;
+  const sub=el("text",{x:n.x,y:n.y+14,class:"ns"});
+  sub.textContent=n.sub;
+  const number=el("text",{x:n.x,y:n.y-37,class:"nn"});
+  number.textContent="NODE "+String(i+1).padStart(2,"0");
+  g.append(rect,title,sub,number);
+  g.addEventListener("click",()=>inspectNode(n.id));
+  nodesLayer.appendChild(g);
+ });
+ updateGraph();
+}
+function activeNodes(){
+ const common=["start"];
+ if(step>=1)common.push(mode==="stack"?"list":"deque");
+ if(step>=2)common.push(mode==="stack"?"push":"enqueue");
+ if(step>=3)common.push(mode==="stack"?"top":"rear");
+ if(step>=4)common.push(mode==="stack"?"pop":"dequeue");
+ if(step>=5)common.push("data");
+ if(step>=6)common.push(mode==="stack"?"peek":"front");
+ return common;
+}
+function updateGraph(){
+ const active=activeNodes();
+ document.querySelectorAll(".node").forEach(g=>{
+  const id=g.dataset.id;
+  g.classList.toggle("active",id===selectedNode || (id===active[active.length-1]&&step>0));
+  g.classList.toggle("done",active.includes(id)&&id!==active[active.length-1]);
+ });
+ document.querySelectorAll(".edge").forEach(edge=>{
+  const on=active.includes(edge.dataset.from)&&active.includes(edge.dataset.to);
+  edge.classList.toggle("active",on);
+  edge.setAttribute("marker-end",on?"url(#arrowActive)":"url(#arrow)");
+ });
+ renderData();
+ document.getElementById("progressFill").style.width=(step/6*100)+"%";
+ document.getElementById("progressText").textContent=step+" / 6";
+ document.getElementById("backBtn").disabled=step===0;
+ document.getElementById("nextBtn").disabled=step===6;
+}
+function renderData(){
+ const row=document.getElementById("dataRow");
+ row.innerHTML="";
+ if(!values.length){
+  row.innerHTML='<span class="empty">No data inserted yet</span>';
+ }else{
+  values.forEach((v,i)=>{
+   const chip=document.createElement("span");
+   chip.className="data-chip";
+   if(mode==="stack"&&i===values.length-1)chip.classList.add("first");
+   if(mode==="queue"&&i===0)chip.classList.add("first");
+   if(mode==="queue"&&i===values.length-1)chip.classList.add("last");
+   chip.textContent=v;
+   row.appendChild(chip);
+  });
+ }
+ document.getElementById("dataTitle").textContent=
+  mode==="stack"?"Stack contents · Bottom → Top":"Queue contents · Front → Rear";
+ renderDataVisual();
+}
+function renderDataVisual(){
+ dataVisual.innerHTML="";
+ const isStack=mode==="stack";
+ const baseX=isStack?500:500;
+ const baseY=isStack?485:340;
+ const width=isStack?110:115;
+ const height=isStack?36:55;
+ const gap=isStack?42:12;
+ const total=values.length;
+ values.forEach((v,i)=>{
+  let x,y;
+  if(isStack){
+   x=baseX-width/2;
+   y=baseY-(i+1)*gap;
+  }else{
+   const start=baseX-(Math.max(total,1)*(width+gap)-gap)/2;
+   x=start+i*(width+gap);
+   y=baseY;
+  }
+  const g=el("g");
+  const rect=el("rect",{
+   x,y,width,height,rx:8,
+   fill:i=== (isStack?total-1:0)?"#17463b":"#18314d",
+   stroke:i===(isStack?total-1:0)?"#55dfad":"#5c80a8",
+   "stroke-width":2
+  });
+  const text=el("text",{x:x+width/2,y:y+height/2+4,fill:"#eaf4ff","text-anchor":"middle","font-size":13,"font-weight":700});
+  text.textContent=v;
+  g.append(rect,text);
+  dataVisual.appendChild(g);
+ });
+ if(isStack){
+  const label=el("text",{x:580,y:470,fill:"#8df1c2","font-size":11});
+  label.textContent="TOP";
+  dataVisual.appendChild(label);
+ }else{
+  const f=el("text",{x:125,y:420,fill:"#8df1c2","font-size":11});
+  f.textContent="FRONT";
+  const r=el("text",{x:875,y:420,fill:"#ffbd70","font-size":11});
+  r.textContent="REAR";
+  dataVisual.append(f,r);
+ }
+}
+function renderStep(){
+ const current=steps[mode][Math.max(0,step-1)];
+ document.getElementById("stepTitle").textContent=step===0?
+  (mode==="stack"?"Explore Stack":"Explore Queue"):current[0];
+ document.getElementById("description").textContent=step===0?
+  "Press Play or Next to understand how data is inserted, stored and removed.":
+  current[1];
+ document.getElementById("status").textContent=step===0?"READY":step===6?"COMPLETED":"STEP "+step;
+ document.getElementById("codeBox").textContent=mode==="stack"?
+  "stack = []\n\nstack.append(10)\nstack.append(20)\nstack.append(30)\n\nstack.pop()\nstack[-1]":
+  "from collections import deque\n\nqueue = deque()\n\nqueue.append(10)\nqueue.append(20)\nqueue.append(30)\n\nqueue.popleft()\nqueue[0]";
+ if(step===0)outputMessage="Waiting for operation...";
+ document.getElementById("output").textContent=outputMessage;
+ updateGraph();
+}
+function snapshot(){
+ history.push({values:[...values],step,outputMessage});
+}
+function restore(){
+ const old=history.pop();
+ if(!old)return;
+ values=old.values;step=old.step;outputMessage=old.outputMessage;
+ renderStep();
+}
+function next(){
+ if(step>=6)return;
+ snapshot();
+ step++;
+ const value=mode==="stack"?[null,10,20,30,30,20][step]:[null,10,20,30,10,20][step];
+ if(step===1){values=[];outputMessage=mode==="stack"?"Stack initialized: []":"Queue initialized: []"}
+ if(step===2){values.push(10);outputMessage="Inserted: 10"}
+ if(step===3){values.push(20);outputMessage="Inserted: 20"}
+ if(step===4){values.push(30);outputMessage="Inserted: 30"}
+ if(step===5){
+  const removed=mode==="stack"?values.pop():values.shift();
+  outputMessage="Removed: "+removed;
+ }
+ if(step===6){
+  outputMessage=values.length?
+   (mode==="stack"?"Top element: ":"Front element: ")+value:
+   "The structure is empty";
+ }
+ selectedNode=null;
+ renderStep();
+}
+function back(){
+ if(history.length)restore();
+}
+function pause(){
+ clearInterval(timer);timer=null;
+}
+function play(){
+ if(timer)return;
+ if(step>=6){step=0;values=[];history=[]}
+ next();
+ timer=setInterval(()=>{
+  if(step>=6){pause();return}
+  next();
+ },Number(document.getElementById("speed").value));
+}
+function reset(){
+ pause();step=0;values=[];history=[];selectedNode=null;
+ outputMessage="Waiting for operation...";
+ renderStep();
+}
+function changeMode(nextMode){
+ pause();mode=nextMode;step=0;values=[];history=[];
+ selectedNode=null;outputMessage="Waiting for operation...";
+ document.querySelectorAll(".mode-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+ document.getElementById("graphTitle").textContent=layouts[mode].title;
+ document.getElementById("graphSubtitle").textContent=layouts[mode].subtitle;
+ drawGraph();renderStep();
+}
+function inspectNode(id){
+ selectedNode=id;
+ const n=getNode(id);
+ document.getElementById("stepTitle").textContent=n.title;
+ document.getElementById("description").textContent=
+  n.sub+". Follow the connected arrows to see how this part works in the "+mode+".";
+ document.getElementById("status").textContent="NODE INSPECTOR";
+ updateGraph();
+}
+function insertValue(v){
+ if(!v.trim())return;
+ if(values.length>=7){outputMessage="Maximum 7 values in this visualization.";document.getElementById("output").textContent=outputMessage;return}
+ snapshot();
+ values.push(v.trim());
+ step=Math.min(6,step+1);
+ outputMessage=mode==="stack"?"PUSH: "+v:"ENQUEUE: "+v;
+ renderStep();
+}
+function removeValue(){
+ if(!values.length){
+  outputMessage="Cannot remove: structure is empty.";
+  document.getElementById("output").textContent=outputMessage;return;
+ }
+ snapshot();
+ const removed=mode==="stack"?values.pop():values.shift();
+ step=Math.min(6,step+1);
+ outputMessage=(mode==="stack"?"POP: ":"DEQUEUE: ")+removed;
+ renderStep();
+}
+function peekValue(){
+ const value=mode==="stack"?values[values.length-1]:values[0];
+ outputMessage=value===undefined?"Structure is empty.":(mode==="stack"?"TOP: ":"FRONT: ")+value;
+ document.getElementById("output").textContent=outputMessage;
+}
+function clearValues(){
+ snapshot();values=[];step=0;
+ outputMessage="Structure cleared.";
+ renderStep();
+}
+document.getElementById("nextBtn").addEventListener("click",()=>{pause();next()});
+document.getElementById("backBtn").addEventListener("click",()=>{pause();back()});
+document.getElementById("playBtn").addEventListener("click",play);
+document.getElementById("pauseBtn").addEventListener("click",pause);
+document.getElementById("resetBtn").addEventListener("click",reset);
+document.getElementById("speed").addEventListener("change",()=>{
+ if(timer){pause();play()}
+});
+document.querySelectorAll(".mode-btn").forEach(b=>
+ b.addEventListener("click",()=>changeMode(b.dataset.mode))
+);
+document.getElementById("insertBtn").addEventListener("click",()=>{
+ insertValue(String(values.length?Number(values[values.length-1])+10:10));
+});
+document.getElementById("removeBtn").addEventListener("click",removeValue);
+document.getElementById("peekBtn").addEventListener("click",peekValue);
+document.getElementById("clearBtn").addEventListener("click",clearValues);
+document.getElementById("addValueBtn").addEventListener("click",()=>{
+ insertValue(document.getElementById("valueInput").value);
+});
+document.getElementById("valueInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")insertValue(e.target.value);
+});
+drawGraph();
+renderStep();
+</script>
+</body>
+</html>
