@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Decorators - Interactive Explainer</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d18;
+  --panel:#101a2b;
+  --panel2:#142137;
+  --border:#263750;
+  --text:#e8efff;
+  --muted:#91a3bd;
+  --blue:#62a9ff;
+  --purple:#b28aff;
+  --green:#54dfad;
+  --orange:#ffbd70;
+  --pink:#ff83b7;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  line-height:1.6;
+}
+button,select{font:inherit}
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,#142747 0%,#0b1424 48%,#080d18 100%);
+}
+.topbar{
+  height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  border-bottom:1px solid #24334b;
+  flex-shrink:0;
+}
+.brand{font-size:15px;font-weight:700;letter-spacing:.3px}
+.brand span{color:var(--blue)}
+.top-label{
+  color:#91a3bd;
+  font-size:12px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+.hero-heading{text-align:center;padding:17px 15px 8px}
+.hero-heading h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.8px}
+.hero-heading h1 span{color:var(--purple)}
+.hero-heading p{color:var(--muted);font-size:13px;margin-top:3px}
+.visual-area{
+  width:100%;
+  max-width:1350px;
+  margin:auto;
+  padding:8px 3% 14px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 265px;
+  gap:14px;
+  flex:1;
+  min-height:0;
+}
+.graph-panel{
+  min-width:0;
+  position:relative;
+  border:1px solid #263b59;
+  border-radius:17px;
+  background:rgba(10,20,36,.82);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.graph-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:11px 15px;
+  border-bottom:1px solid #263750;
+  flex-wrap:wrap;
+}
+.graph-toolbar strong{font-size:12px;letter-spacing:.5px}
+.graph-toolbar small{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:13px;flex-wrap:wrap}
+.legend span{font-size:10px;color:#aab9ce;display:flex;align-items:center;gap:5px}
+.dot{height:7px;width:7px;border-radius:50%;display:inline-block}
+.graph-wrap{position:relative;flex:1;min-height:350px}
+#graph{width:100%;height:100%;min-height:350px;display:block}
+.edge{
+  fill:none;
+  stroke:#476184;
+  stroke-width:2;
+  opacity:.7;
+  stroke-dasharray:6 6;
+  animation:flow 1.3s linear infinite;
+}
+.edge.active{stroke:var(--green);stroke-width:3;opacity:1}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.node{cursor:pointer}
+.node rect{
+  fill:#14243b;
+  stroke:#46658c;
+  stroke-width:1.5;
+  rx:12;
+  transition:.2s;
+}
+.node:hover rect{stroke:#fff;stroke-width:2}
+.node.active rect{stroke:var(--green);stroke-width:2.7;fill:#153d3a}
+.node.done rect{stroke:#477f86;fill:#122f38}
+.node text{fill:#eef4ff;text-anchor:middle;pointer-events:none}
+.node .node-title{font-size:12px;font-weight:700}
+.node .node-sub{font-size:9px;fill:#9eb1cb}
+.node.active .node-title{fill:#8cf5c7}
+.node-number{fill:#a9bad3;font-size:9px;text-anchor:middle}
+.graph-footer{
+  padding:9px 14px;
+  border-top:1px solid #263750;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.controls{display:flex;gap:7px;flex-wrap:wrap}
+.btn{
+  border:1px solid #354d6d;
+  background:#172943;
+  color:#e8efff;
+  border-radius:7px;
+  padding:6px 12px;
+  cursor:pointer;
+  font-size:11px;
+  transition:.2s;
+}
+.btn:hover{background:#244267;border-color:#72aaff}
+.btn.primary{background:#275c80;border-color:#4d9cce}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.speed{background:#122039;border:1px solid #354d6d;color:white;border-radius:7px;padding:5px;font-size:11px}
+.progress-area{display:flex;align-items:center;gap:8px;flex:1;min-width:100px}
+.progress-track{height:5px;background:#293b55;border-radius:10px;flex:1;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--green);transition:width .25s}
+.progress-text{font-size:10px;color:#9eafc8;white-space:nowrap}
+.side-panel{display:flex;flex-direction:column;gap:12px;min-height:0}
+.info-card{
+  border:1px solid #263750;
+  background:rgba(16,26,43,.94);
+  border-radius:13px;
+  padding:13px;
+}
+.card-title{
+  color:#a9bad3;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  margin-bottom:9px;
+}
+.step-title{font-size:16px;font-weight:700;margin-bottom:5px}
+.step-description{font-size:11px;color:#a8b8ce;line-height:1.65}
+.status{
+  display:inline-block;
+  font-size:9px;
+  color:#8df1c2;
+  background:#173d37;
+  padding:3px 7px;
+  border-radius:20px;
+  margin-bottom:8px;
+}
+.code-box{
+  background:#080f1c;
+  border:1px solid #273a55;
+  border-radius:9px;
+  padding:11px;
+  font-family:Consolas,monospace;
+  font-size:10px;
+  color:#c7d8f3;
+  white-space:pre-wrap;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.code-purple{color:#c39aff}
+.code-green{color:#7ee5b7}
+.code-orange{color:#ffc17d}
+.flow-list{display:flex;flex-direction:column;gap:7px}
+.flow-item{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;color:#aebdd1;
+}
+.flow-icon{
+  width:20px;height:20px;border-radius:6px;
+  display:grid;place-items:center;background:#1b304d;color:#8ec5ff;
+  flex-shrink:0;
+}
+.flow-item.current{color:#8df1c2}
+.flow-item.current .flow-icon{background:#17463b;color:#8df1c2}
+.output{
+  font-family:Consolas,monospace;
+  font-size:10px;
+  color:#8cf0bc;
+  background:#08151a;
+  border:1px solid #25463e;
+  border-radius:8px;
+  padding:9px;
+  min-height:49px;
+  white-space:pre-wrap;
+}
+.mode-row{display:flex;gap:6px;flex-wrap:wrap}
+.mode-btn{
+  background:#14243b;border:1px solid #354d6d;color:#c8d6e9;
+  border-radius:7px;padding:6px 9px;font-size:10px;cursor:pointer;
+}
+.mode-btn.selected{border-color:#a78bfa;color:#d5c3ff;background:#30254b}
+.theory{
+  background:#f7f9fc;
+  color:#243044;
+  padding:65px max(7%,calc((100% - 1050px)/2));
+}
+.theory h2{font-size:28px;color:#15243b;margin-bottom:15px}
+.theory h3{font-size:19px;color:#1b3557;margin:29px 0 9px}
+.theory p{font-size:14px;color:#4a596e;margin:9px 0;line-height:1.9}
+.theory ul{padding-left:22px;color:#4a596e;font-size:14px;line-height:2}
+.theory code{
+  background:#e8edf5;color:#6845a3;padding:2px 5px;border-radius:4px;
+  font-family:Consolas,monospace;
+}
+.theory pre{
+  background:#101b2d;color:#dce8fa;padding:17px;border-radius:10px;
+  overflow-x:auto;font-size:13px;line-height:1.8;margin:13px 0;
+}
+.note{
+  background:#eaf2ff;border-left:4px solid #679fe9;
+  padding:14px 17px;margin:17px 0;border-radius:5px;
+  color:#344d70;font-size:13px;
+}
+.example-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px;
+}
+.example-card{border:1px solid #dce4ef;border-radius:10px;padding:16px;background:white}
+.example-card h4{font-size:14px;color:#23466f;margin-bottom:8px}
+.example-card p{font-size:12px}
+@media(max-width:850px){
+ .visual-area{grid-template-columns:1fr}
+ .side-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{min-height:auto}
+ .graph-wrap{min-height:410px}
+}
+@media(max-width:560px){
+ .top-label{display:none}
+ .visual-area{padding:8px}
+ .side-panel{grid-template-columns:1fr}
+ .graph-wrap{min-height:360px}
+ .hero-heading{padding-top:20px}
+ .theory{padding:42px 6%}
+ .example-grid{grid-template-columns:1fr}
+ .graph-toolbar{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+  <header class="topbar">
+    <div class="brand">PYTHON <span>INTERACTIVE EXPLAINER</span></div>
+    <div class="top-label">Functions · Decorators · Execution Flow</div>
+  </header>
+
+  <div class="hero-heading">
+    <h1>Understanding <span>Python Decorators</span></h1>
+    <p>Explore how decorators wrap functions and change their behavior through connected nodes.</p>
+  </div>
+
+  <div class="visual-area">
+    <div class="graph-panel">
+      <div class="graph-toolbar">
+        <div>
+          <strong>DECORATOR EXECUTION GRAPH</strong><br>
+          <small>Click any node to inspect its role</small>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#62a9ff"></i> Function</span>
+          <span><i class="dot" style="background:#b28aff"></i> Decorator</span>
+          <span><i class="dot" style="background:#54dfad"></i> Active</span>
+        </div>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 1000 570" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#6484ac"/>
+            </marker>
+            <marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#54dfad"/>
+            </marker>
+          </defs>
+          <g id="edges"></g>
+          <g id="nodes"></g>
+        </svg>
+      </div>
+
+      <div class="graph-footer">
+        <div class="controls">
+          <button class="btn" id="backBtn">← Back</button>
+          <button class="btn primary" id="playBtn">▶ Play</button>
+          <button class="btn" id="pauseBtn">Ⅱ Pause</button>
+          <button class="btn" id="nextBtn">Next →</button>
+          <button class="btn" id="resetBtn">↺ Reset</button>
+        </div>
+        <div class="progress-area">
+          <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+          <span class="progress-text" id="progressText">0 / 8</span>
+        </div>
+        <select class="speed" id="speed">
+          <option value="1800">Slow</option>
+          <option value="1100" selected>Normal</option>
+          <option value="500">Fast</option>
+        </select>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="info-card">
+        <div class="card-title">Current execution step</div>
+        <span class="status" id="status">READY</span>
+        <div class="step-title" id="stepTitle">Start with a function</div>
+        <div class="step-description" id="stepDescription">
+          Press Play or Next to see how Python applies a decorator to a function.
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title">Code being executed</div>
+        <div class="code-box" id="codeBox">
+<span class="code-purple">@my_decorator</span>
+<span class="code-green">def</span> greet():
+    <span class="code-orange">print</span>("Hello!")
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title">Execution sequence</div>
+        <div class="flow-list" id="flowList">
+          <div class="flow-item"><span class="flow-icon">1</span> Define decorator</div>
+          <div class="flow-item"><span class="flow-icon">2</span> Define function</div>
+          <div class="flow-item"><span class="flow-icon">3</span> Apply decorator</div>
+          <div class="flow-item"><span class="flow-icon">4</span> Return wrapper</div>
+          <div class="flow-item"><span class="flow-icon">5</span> Call function</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title">Program output</div>
+        <div class="output" id="output">Waiting for execution...</div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title">Explore examples</div>
+        <div class="mode-row">
+          <button class="mode-btn selected" data-mode="basic">Basic Decorator</button>
+          <button class="mode-btn" data-mode="timer">Timer Decorator</button>
+          <button class="mode-btn" data-mode="auth">Authentication</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="theory">
+  <h2>What are Python Decorators?</h2>
+  <p>
+    A decorator in Python is a function that takes another function as an argument,
+    adds some extra functionality to it, and returns a modified function.
+    Decorators allow us to extend the behavior of existing functions without changing
+    their original code.
+  </p>
+  <p>
+    Decorators are commonly used for logging, authentication, timing, validation,
+    caching and access control. They are an important feature of Python because they
+    help developers write reusable and organized code.
+  </p>
+
+  <div class="note">
+    <strong>Important idea:</strong> A decorator wraps another function. The original
+    function is still used, but its execution passes through additional code.
+  </div>
+
+  <h3>1. How does a decorator work?</h3>
+  <p>
+    A decorator usually contains an inner function called a wrapper. The wrapper
+    executes additional instructions before or after calling the original function.
+    The decorator then returns this wrapper function.
+  </p>
+
+  <pre>def my_decorator(func):
+    def wrapper():
+        print("Before function")
+        func()
+        print("After function")
+    return wrapper
+
+@my_decorator
+def greet():
+    print("Hello, Python!")
+
+greet()</pre>
+
+  <p>Output:</p>
+  <pre>Before function
+Hello, Python!
+After function</pre>
+
+  <h3>2. What does the @ symbol mean?</h3>
+  <p>
+    The <code>@</code> symbol is decorator syntax. It provides a shorter way to apply
+    a decorator to a function.
+  </p>
+  <p>These two statements are equivalent:</p>
+  <pre>@my_decorator
+def greet():
+    print("Hello")
+
+# Equivalent to:
+def greet():
+    print("Hello")
+
+greet = my_decorator(greet)</pre>
+
+  <h3>3. Understanding the wrapper function</h3>
+  <p>
+    The wrapper is an inner function that controls how the original function runs.
+    It can execute code before the original function, after it, or both.
+    The wrapper can also receive arguments and return values.
+  </p>
+
+  <pre>def decorator(func):
+    def wrapper(*args, **kwargs):
+        print("Function is starting")
+        result = func(*args, **kwargs)
+        print("Function has finished")
+        return result
+    return wrapper</pre>
+
+  <p>
+    The <code>*args</code> parameter collects positional arguments, while
+    <code>**kwargs</code> collects keyword arguments. This makes the wrapper flexible
+    enough to work with many different functions.
+  </p>
+
+  <h3>4. Decorators with arguments</h3>
+  <p>
+    A function wrapped by a decorator may accept arguments. The wrapper should pass
+    those arguments to the original function.
+  </p>
+
+  <pre>def uppercase_decorator(func):
+    def wrapper(name):
+        result = func(name)
+        return result.upper()
+    return wrapper
+
+@uppercase_decorator
+def welcome(name):
+    return "Welcome " + name
+
+print(welcome("Ali"))</pre>
+
+  <p>Output:</p>
+  <pre>WELCOME ALI</pre>
+
+  <h3>5. Practical applications of decorators</h3>
+  <div class="example-grid">
+    <div class="example-card">
+      <h4>Logging</h4>
+      <p>Record when a function starts, finishes, or receives specific inputs.</p>
+    </div>
+    <div class="example-card">
+      <h4>Authentication</h4>
+      <p>Check whether a user is allowed to access a protected function.</p>
+    </div>
+    <div class="example-card">
+      <h4>Execution timing</h4>
+      <p>Measure how long a function takes to execute.</p>
+    </div>
+    <div class="example-card">
+      <h4>Caching</h4>
+      <p>Store previous results so repeated function calls can be faster.</p>
+    </div>
+  </div>
+
+  <h3>6. Timer decorator example</h3>
+  <p>
+    A timer decorator measures the time taken by a function. This is useful when
+    testing or optimizing program performance.
+  </p>
+  <pre>import time
+
+def timer(func):
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        end = time.time()
+
+        print("Time:", end - start)
+        return result
+    return wrapper
+
+@timer
+def calculate():
+    total = sum(range(100000))
+    return total
+
+calculate()</pre>
+
+  <h3>7. Authentication decorator example</h3>
+  <p>
+    Authentication decorators can check a condition before allowing a function
+    to execute. In real applications, access checks must use a reliable
+    authentication system.
+  </p>
+  <pre>def login_required(func):
+    def wrapper(is_logged_in):
+        if is_logged_in:
+            return func()
+        else:
+            print("Please login first")
+    return wrapper
+
+@login_required
+def dashboard():
+    print("Welcome to dashboard")
+
+dashboard(False)
+dashboard(True)</pre>
+
+  <h3>8. Decorators with functools.wraps</h3>
+  <p>
+    A wrapper can replace the original function's name and documentation information.
+    Python provides <code>functools.wraps</code> to preserve these details.
+  </p>
+  <pre>from functools import wraps
+
+def my_decorator(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print("Before")
+        return func(*args, **kwargs)
+    return wrapper</pre>
+
+  <h3>9. Advantages of decorators</h3>
+  <ul>
+    <li>Reuse the same functionality across multiple functions.</li>
+    <li>Keep the original function code clean.</li>
+    <li>Reduce repeated code.</li>
+    <li>Separate additional behavior from the main function logic.</li>
+    <li>Support logging, timing, validation and authentication.</li>
+  </ul>
+
+  <h3>10. Important things to remember</h3>
+  <ul>
+    <li>A decorator is a function that modifies or extends another function.</li>
+    <li>The <code>@decorator_name</code> syntax applies a decorator.</li>
+    <li>The wrapper function adds behavior around the original function.</li>
+    <li><code>return wrapper</code> gives Python the modified function.</li>
+    <li><code>*args</code> and <code>**kwargs</code> allow flexible arguments.</li>
+    <li><code>functools.wraps</code> preserves original function metadata.</li>
+  </ul>
+</section>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+const graph = document.getElementById("graph");
+const edgesLayer = document.getElementById("edges");
+const nodesLayer = document.getElementById("nodes");
+
+const examples = {
+  basic: {
+    title:"Basic Decorator",
+    output:"Before function\nHello, Python!\nAfter function",
+    code:[
+      '<span class="code-purple">@my_decorator</span>',
+      '<span class="code-green">def</span> greet():',
+      '    <span class="code-orange">print</span>("Hello, Python!")'
+    ],
+    nodes:[
+      {id:"start",x:500,y:45,title:"Start",sub:"Program begins",color:"blue"},
+      {id:"decorator",x:500,y:145,title:"my_decorator()",sub:"Decorator function",color:"purple"},
+      {id:"original",x:230,y:265,title:"greet()",sub:"Original function",color:"blue"},
+      {id:"wrapper",x:500,y:265,title:"wrapper()",sub:"Inner function",color:"purple"},
+      {id:"return",x:770,y:265,title:"return wrapper",sub:"Modified function",color:"orange"},
+      {id:"call",x:500,y:385,title:"greet()",sub:"Function is called",color:"blue"},
+      {id:"before",x:230,y:485,title:"Before",sub:"Extra behavior",color:"orange"},
+      {id:"execute",x:500,y:485,title:"Hello, Python!",sub:"Original code runs",color:"green"},
+      {id:"after",x:770,y:485,title:"After",sub:"Extra behavior",color:"orange"}
+    ],
+    edges:[
+      ["start","decorator"],["decorator","original"],["decorator","wrapper"],
+      ["decorator","return"],["original","wrapper"],["wrapper","return"],
+      ["return","call"],["call","before"],["call","execute"],["call","after"]
+    ],
+    steps:[
+      ["Program starts","Python reads the decorated function definition."],
+      ["Decorator is defined","Python creates the decorator function. It accepts another function as an argument."],
+      ["Original function is created","Python creates greet(). Its original code is stored as a function object."],
+      ["Decorator is applied","The @my_decorator syntax passes greet into the decorator."],
+      ["Wrapper is created","The decorator defines an inner wrapper function."],
+      ["Wrapper is returned","The decorator returns wrapper, replacing the name greet."],
+      ["Function is called","When greet() is called, the wrapper executes."],
+      ["Before function","The wrapper prints its additional message."],
+      ["Original function runs","The wrapper calls the original greet function."],
+      ["After function","The wrapper prints the final message. Execution is complete."]
+    ],
+    codeSteps:[
+      '@my_decorator',
+      'def my_decorator(func):',
+      'def greet():',
+      'return wrapper',
+      'def wrapper():',
+      'return wrapper',
+      'greet()',
+      'print("Before function")',
+      'func()',
+      'print("After function")'
+    ],
+    outputSteps:[
+      "Program initialized",
+      "Decorator is ready",
+      "Original function created",
+      "Decorator receives greet",
+      "Wrapper function created",
+      "Wrapper returned",
+      "Calling greet()",
+      "Before function",
+      "Hello, Python!",
+      "After function"
+    ],
+    sequence:["Program starts","Define decorator","Create original function","Apply decorator","Create wrapper","Return wrapper","Call function","Before code","Original code","After code"]
+  },
+  timer: {
+    title:"Timer Decorator",
+    output:"Timer started\nCalculating...\nExecution time measured",
+    code:[
+      '<span class="code-purple">@timer</span>',
+      '<span class="code-green">def</span> calculate():',
+      '    <span class="code-orange">sum</span>(range(100000))'
+    ],
+    nodes:[
+      {id:"start",x:500,y:45,title:"Start",sub:"Program begins",color:"blue"},
+      {id:"timer",x:500,y:145,title:"timer()",sub:"Timer decorator",color:"purple"},
+      {id:"function",x:230,y:265,title:"calculate()",sub:"Original function",color:"blue"},
+      {id:"wrapper",x:500,y:265,title:"wrapper()",sub:"Timing wrapper",color:"purple"},
+      {id:"return",x:770,y:265,title:"return wrapper",sub:"Wrapped function",color:"orange"},
+      {id:"call",x:500,y:385,title:"calculate()",sub:"Function call",color:"blue"},
+      {id:"begin",x:230,y:485,title:"Start timer",sub:"Record start time",color:"orange"},
+      {id:"work",x:500,y:485,title:"Calculate",sub:"Original work",color:"green"},
+      {id:"finish",x:770,y:485,title:"End timer",sub:"Measure duration",color:"orange"}
+    ],
+    edges:[
+      ["start","timer"],["timer","function"],["timer","wrapper"],["timer","return"],
+      ["function","wrapper"],["wrapper","return"],["return","call"],
+      ["call","begin"],["call","work"],["call","finish"]
+    ],
+    steps:[
+      ["Program starts","Python reads the timer decorator."],
+      ["Timer decorator is defined","The decorator accepts the calculate function."],
+      ["Original function is created","Python creates calculate()."],
+      ["Decorator is applied","The @timer syntax passes calculate to the decorator."],
+      ["Wrapper is created","The wrapper function is prepared to measure execution."],
+      ["Wrapper is returned","The original function name now refers to the wrapper."],
+      ["Function is called","calculate() starts the wrapper."],
+      ["Start timer","The wrapper records the start time."],
+      ["Original work runs","The calculate function performs its task."],
+      ["End timer","The wrapper measures the duration and can display it."]
+    ],
+    codeSteps:[
+      '@timer',
+      'def timer(func):',
+      'def calculate():',
+      'return wrapper',
+      'def wrapper():',
+      'return wrapper',
+      'calculate()',
+      'start = time.time()',
+      'func()',
+      'end = time.time()'
+    ],
+    outputSteps:[
+      "Program initialized",
+      "Timer decorator ready",
+      "calculate() created",
+      "Decorator receives calculate",
+      "Timing wrapper created",
+      "Wrapper returned",
+      "Calling calculate()",
+      "Timer started",
+      "Calculating...",
+      "Execution time measured"
+    ],
+    sequence:["Program starts","Define timer","Create function","Apply decorator","Create wrapper","Return wrapper","Call function","Start timer","Run calculation","Measure time"]
+  },
+  auth: {
+    title:"Authentication Decorator",
+    output:"Checking login...\nUser is authenticated\nDashboard opened",
+    code:[
+      '<span class="code-purple">@login_required</span>',
+      '<span class="code-green">def</span> dashboard():',
+      '    <span class="code-orange">print</span>("Welcome!")'
+    ],
+    nodes:[
+      {id:"start",x:500,y:45,title:"Start",sub:"Program begins",color:"blue"},
+      {id:"auth",x:500,y:145,title:"login_required()",sub:"Authentication decorator",color:"purple"},
+      {id:"dashboard",x:230,y:265,title:"dashboard()",sub:"Protected function",color:"blue"},
+      {id:"wrapper",x:500,y:265,title:"wrapper()",sub:"Access check",color:"purple"},
+      {id:"return",x:770,y:265,title:"return wrapper",sub:"Protected function",color:"orange"},
+      {id:"call",x:500,y:385,title:"dashboard()",sub:"User requests access",color:"blue"},
+      {id:"check",x:230,y:485,title:"Check login",sub:"Verify user",color:"orange"},
+      {id:"allow",x:500,y:485,title:"Access allowed",sub:"Run dashboard",color:"green"},
+      {id:"deny",x:770,y:485,title:"Access denied",sub:"Ask user to login",color:"pink"}
+    ],
+    edges:[
+      ["start","auth"],["auth","dashboard"],["auth","wrapper"],["auth","return"],
+      ["dashboard","wrapper"],["wrapper","return"],["return","call"],
+      ["call","check"],["check","allow"],["check","deny"]
+    ],
+    steps:[
+      ["Program starts","Python reads the authentication decorator."],
+      ["Decorator is defined","The decorator accepts the dashboard function."],
+      ["Dashboard function is created","Python creates the protected function."],
+      ["Decorator is applied","The @login_required syntax wraps dashboard."],
+      ["Access wrapper is created","The wrapper will check the login condition."],
+      ["Wrapper is returned","The protected function name refers to the wrapper."],
+      ["Dashboard is requested","A user calls dashboard()."],
+      ["Check login","The wrapper checks whether the user is authenticated."],
+      ["Access decision","If the user is authenticated, the original function runs."],
+      ["Request handled","If not authenticated, access is denied and login is required."]
+    ],
+    codeSteps:[
+      '@login_required',
+      'def login_required(func):',
+      'def dashboard():',
+      'return wrapper',
+      'def wrapper():',
+      'return wrapper',
+      'dashboard()',
+      'if is_logged_in:',
+      'return func()',
+      'else: deny access'
+    ],
+    outputSteps:[
+      "Program initialized",
+      "Authentication decorator ready",
+      "Dashboard created",
+      "Decorator receives dashboard",
+      "Access wrapper created",
+      "Wrapper returned",
+      "Dashboard requested",
+      "Checking login...",
+      "User is authenticated",
+      "Dashboard opened"
+    ],
+    sequence:["Program starts","Define decorator","Create dashboard","Apply decorator","Create wrapper","Return wrapper","Request dashboard","Check login","Allow access","Handle request"]
+  }
+};
+
+let mode="basic";
+let step=0;
+let timer=null;
+let selectedNode=null;
+
+function makeSvg(tag,attrs={}){
+  const el=document.createElementNS(svgNS,tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  return el;
+}
+function nodeById(id){
+  return examples[mode].nodes.find(n=>n.id===id);
+}
+function drawGraph(){
+  const data=examples[mode];
+  edgesLayer.innerHTML="";
+  nodesLayer.innerHTML="";
+
+  data.edges.forEach(([a,b])=>{
+    const n1=nodeById(a),n2=nodeById(b);
+    const dx=n2.x-n1.x,dy=n2.y-n1.y;
+    const line=makeSvg("path",{
+      d:`M ${n1.x} ${n1.y+27} C ${n1.x} ${n1.y+65}, ${n2.x} ${n2.y-65}, ${n2.x} ${n2.y-27}`,
+      class:"edge",
+      "data-from":a,
+      "data-to":b,
+      "marker-end":"url(#arrow)"
+    });
+    edgesLayer.appendChild(line);
+  });
+
+  data.nodes.forEach((n,index)=>{
+    const g=makeSvg("g",{class:"node","data-id":n.id});
+    const rect=makeSvg("rect",{x:n.x-72,y:n.y-27,width:144,height:54,rx:12});
+    const title=makeSvg("text",{x:n.x,y:n.y-3,class:"node-title"});
+    title.textContent=n.title;
+    const sub=makeSvg("text",{x:n.x,y:n.y+14,class:"node-sub"});
+    sub.textContent=n.sub;
+    const number=makeSvg("text",{x:n.x,y:n.y-36,class:"node-number"});
+    number.textContent=`NODE ${String(index+1).padStart(2,"0")}`;
+    g.append(rect,title,sub,number);
+    g.addEventListener("click",()=>inspectNode(n.id));
+    nodesLayer.appendChild(g);
+  });
+  updateGraph();
+}
+function updateGraph(){
+  const data=examples[mode];
+  const activeStep=Math.min(step,9);
+  const activeIds=[];
+  if(step>=1)activeIds.push("start");
+  if(step>=2)activeIds.push(mode==="basic"?"decorator":mode==="timer"?"timer":"auth");
+  if(step>=3)activeIds.push(mode==="basic"?"original":mode==="timer"?"function":"dashboard");
+  if(step>=4)activeIds.push("wrapper");
+  if(step>=5)activeIds.push("return");
+  if(step>=6)activeIds.push("call");
+  if(step>=7)activeIds.push("begin");
+  if(step>=8)activeIds.push("work");
+  if(step>=9)activeIds.push("finish");
+
+  document.querySelectorAll(".node").forEach(g=>{
+    const id=g.dataset.id;
+    g.classList.toggle("active",id===selectedNode || id===activeIds[activeIds.length-1]);
+    g.classList.toggle("done",activeIds.includes(id) && id!==activeIds[activeIds.length-1]);
+  });
+
+  document.querySelectorAll(".edge").forEach(edge=>{
+    const from=activeIds.indexOf(edge.dataset.from);
+    const to=activeIds.indexOf(edge.dataset.to);
+    const active=from!==-1 && to!==-1;
+    edge.classList.toggle("active",active);
+    edge.setAttribute("marker-end",active?"url(#arrowActive)":"url(#arrow)");
+  });
+
+  document.getElementById("progress").style.width=(step/10*100)+"%";
+  document.getElementById("progressText").textContent=step+" / 10";
+  document.getElementById("backBtn").disabled=step===0;
+  document.getElementById("nextBtn").disabled=step===10;
+  document.getElementById("playBtn").disabled=step===10;
+}
+function renderStep(){
+  const data=examples[mode];
+  const index=Math.max(0,Math.min(step,9));
+  document.getElementById("stepTitle").textContent=step===0?"Ready to explore":data.steps[index][0];
+  document.getElementById("stepDescription").textContent=step===0?
+    "Press Play or Next to follow the complete decorator execution from definition to function call.":
+    data.steps[index][1];
+  document.getElementById("status").textContent=step===10?"COMPLETED":step===0?"READY":"STEP "+step;
+  document.getElementById("codeBox").innerHTML=data.code.join("\n")+"\n\n<span style='color:#8cf0bc'>// "+(step===0?"Waiting...":data.codeSteps[index])+"</span>";
+  document.getElementById("output").textContent=step===0?"Waiting for execution...":data.outputSteps[index];
+  document.getElementById("flowList").innerHTML=data.sequence.map((item,i)=>
+    `<div class="flow-item ${i===step-1?"current":""}">
+      <span class="flow-icon">${i+1}</span>${item}
+    </div>`
+  ).join("");
+  updateGraph();
+}
+function next(){
+  if(step<10){step++;selectedNode=null;renderStep()}
+  if(step===10)pause();
+}
+function back(){
+  if(step>0){step--;selectedNode=null;renderStep()}
+}
+function play(){
+  if(timer)return;
+  if(step>=10)step=0;
+  next();
+  timer=setInterval(()=>{
+    if(step>=10){pause();return}
+    next();
+  },Number(document.getElementById("speed").value));
+}
+function pause(){
+  clearInterval(timer);
+  timer=null;
+}
+function reset(){
+  pause();
+  step=0;
+  selectedNode=null;
+  renderStep();
+}
+function inspectNode(id){
+  selectedNode=id;
+  const n=nodeById(id);
+  document.getElementById("stepTitle").textContent=n.title;
+  document.getElementById("stepDescription").textContent=
+    n.sub+". This node is part of the "+examples[mode].title+" execution flow. Follow the connected arrows to understand how it interacts with the other nodes.";
+  document.getElementById("status").textContent="NODE INSPECTOR";
+  updateGraph();
+}
+function changeMode(newMode){
+  pause();
+  mode=newMode;
+  step=0;
+  selectedNode=null;
+  document.querySelectorAll(".mode-btn").forEach(b=>
+    b.classList.toggle("selected",b.dataset.mode===mode)
+  );
+  drawGraph();
+  renderStep();
+}
+document.getElementById("nextBtn").addEventListener("click",()=>{pause();next()});
+document.getElementById("backBtn").addEventListener("click",()=>{pause();back()});
+document.getElementById("playBtn").addEventListener("click",play);
+document.getElementById("pauseBtn").addEventListener("click",pause);
+document.getElementById("resetBtn").addEventListener("click",reset);
+document.getElementById("speed").addEventListener("change",()=>{
+  if(timer){pause();play()}
+});
+document.querySelectorAll(".mode-btn").forEach(b=>{
+  b.addEventListener("click",()=>changeMode(b.dataset.mode));
+});
+drawGraph();
+renderStep();
+</script>
+
+</body>
+</html>
